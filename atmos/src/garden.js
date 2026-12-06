@@ -66,56 +66,59 @@ function greenFor(r, wx, base = '#3E7D3A') {
 }
 
 /* ---------------- the six mood plants ---------------- */
-/* ---------------- the six mood plants: chunky, round, toy-like ---------------- */
-const TOY = (c, o) => mat('toy' + c, Object.assign({ color: c, roughness: .55, side: THREE.FrontSide }, o));
-function ball(r0, c, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(G.toyBall || (G.toyBall = new THREE.SphereGeometry(1, 20, 14)), typeof c === 'string' ? TOY(c) : c); m.position.set(x, y, z); m.scale.set(r0 * sx, r0 * sy, r0 * sz); m.castShadow = true; m.receiveShadow = true; return m; }
-function stem(h, rad, c, bend = 0) { const pts = [0, .5, 1].map(t => new THREE.Vector3(Math.sin(t * 1.6) * bend * t, t * h, 0)); return tube(pts, rad, rad * .8, TOY(c), 10); }
-function toyLeaf(c, len, w) { const g = new THREE.Group(); const l = ball(1, c, 0, 0, len / 2, w, .28 * w, len / 2); g.add(l); return g; }
+/* ---------------- the six mood plants: soft-edged but still shaped like plants ---------------- */
+const TOY = (c, o) => mat('toy' + c, Object.assign({ color: c, roughness: .6, side: THREE.DoubleSide }, o));
+function ball(r0, c, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(G.toyBall || (G.toyBall = new THREE.SphereGeometry(1, 16, 12)), typeof c === 'string' ? TOY(c) : c); m.position.set(x, y, z); m.scale.set(r0 * sx, r0 * sy, r0 * sz); m.castShadow = true; m.receiveShadow = true; return m; }
+function stem(h, rad, c, bend = 0) { const pts = [0, .5, 1].map(t => new THREE.Vector3(Math.sin(t * 1.6) * bend * t, t * h, 0)); return tube(pts, rad, rad * .75, TOY(c), 10); }
+const _lq = new THREE.Quaternion(), _lq2 = new THREE.Quaternion();
+function leafM(geo, c, pos, dir, roll, sx, sy) { const m = new THREE.Mesh(geo, TOY(c)); _lq.setFromUnitVectors(UP, dir.clone().normalize()); _lq2.setFromAxisAngle(dir.clone().normalize(), roll); _lq.premultiply(_lq2); m.quaternion.copy(_lq); m.position.copy(pos); m.scale.set(sx, sy, sx); m.castShadow = true; m.receiveShadow = true; return m; }
 function hue(c, r, d = .03) { return '#' + col(c).offsetHSL((r() - .5) * d, 0, (r() - .5) * .05).getHexString(); }
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PLANTS = {
-  radiant(r, wx) {   // round sunflower
-    const g = new THREE.Group(), H = 1.25 + r() * .35 + (wx.wet ? .15 : 0);
-    const st = stem(H, .07, '#5BA343', (r() - .5) * .2); g.add(st.mesh);
-    [[.35, .9], [.6, -2.2]].forEach(([t, a]) => { const lf = toyLeaf('#6DBB4E', .42, .26); lf.position.copy(st.curve.getPointAt(t)); lf.rotation.set(-.5, a, 0); g.add(lf); });
-    const top = st.curve.getPointAt(1), head = new THREE.Group(); head.position.copy(top); head.rotation.x = -.35; g.add(head);
-    const n = 12, pc = hue('#FFC83A', r);
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const pt = ball(.17, pc, Math.cos(a) * .3, Math.sin(a) * .3, 0, 1, 1.05, .45); head.add(pt); }
-    head.add(ball(.24, '#8A5326', 0, 0, .05, 1, 1, .55)); head.add(ball(.2, '#6B3E1C', 0, 0, .1, 1, 1, .35));
+  radiant(r, wx) {   // sunflower
+    const g = new THREE.Group(), H = 1.45 + r() * .4 + (wx.wet ? .15 : 0);
+    const st = stem(H, .055, '#5FAE45', (r() - .5) * .2); g.add(st.mesh);
+    for (let i = 0; i < 4; i++) { const t = .2 + i * .15, a = i * 2.3 + r(); g.add(leafM(G.leafWide, hue('#6CC04C', r), st.curve.getPointAt(t), V(Math.cos(a), .55, Math.sin(a)), r() * 3, .5 - i * .05, .55 - i * .05)); }
+    const top = st.curve.getPointAt(1), head = new THREE.Group(); head.position.copy(top); head.quaternion.setFromUnitVectors(V(0, 0, 1), V(.15 + r() * .2, .4, .9).normalize()); g.add(head);
+    const np = 16, pc = hue('#FFC928', r);
+    for (let i = 0; i < np; i++) { const a = i / np * Math.PI * 2; const pt = new THREE.Mesh(G.petal, TOY(i % 2 ? pc : hue('#FFB21E', r))); pt.position.set(Math.cos(a) * .2, Math.sin(a) * .2, (i % 2) * -.01); pt.quaternion.setFromUnitVectors(UP, V(Math.cos(a), Math.sin(a), .25).normalize()); pt.scale.set(.42, .38, .42); pt.castShadow = true; head.add(pt); }
+    head.add(ball(.23, '#7A4A22', 0, 0, .03, 1, 1, .45)); head.add(ball(.17, '#5C3518', 0, 0, .08, 1, 1, .3));
     return g;
   },
-  calm(r, wx) {      // chubby leafy clump
-    const g = new THREE.Group(), n = 6 + (r() * 3 | 0), c = hue('#4FB585', r);
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * .4, len = .55 + r() * .25; const lf = toyLeaf(i % 2 ? c : hue('#6CCB9A', r), len, .3); lf.position.y = .08; lf.rotation.set(-(.55 + r() * .35), a, 0); g.add(lf); }
-    g.add(ball(.18, '#3FA374', 0, .14, 0, 1, .8, 1));
+  calm(r, wx) {      // fern
+    const g = new THREE.Group(), n = 8 + (r() * 3 | 0);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * .4, up = .55 + r() * .35, len = .85 + r() * .35;
+      g.add(leafM(G.leaf, hue(i % 2 ? '#4DBE88' : '#6CD39E', r), V(0, .05, 0), V(Math.cos(a), up, Math.sin(a)), r() * .4, .55, len)); }
+    for (let i = 0; i < 4; i++) { const a = r() * 6.28; g.add(leafM(G.leaf, '#86DDB0', V(0, .05, 0), V(Math.cos(a) * .3, 1, Math.sin(a) * .3), r() * 3, .4, .6)); }
     return g;
   },
-  cozy(r, wx) {      // round shrub with berries
-    const g = new THREE.Group(), gc = hue('#4E9A45', r);
-    [[0, .42, 0, .48], [-.28, .3, .1, .34], [.3, .3, -.05, .36], [.05, .7, -.05, .3]].forEach(([x, y, z, k]) => g.add(ball(k, gc, x, y, z, 1, .9, 1)));
-    for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, e = .1 + r() * .9; const d = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e) * .8, Math.sin(a) * Math.cos(e)).multiplyScalar(.52); g.add(ball(.075, i % 3 ? '#F2603E' : '#FF8A3D', d.x, .45 + d.y, d.z)); }
+  cozy(r, wx) {      // shrub with berries
+    const g = new THREE.Group(), gc = hue('#58AE4A', r), gm = TOY(gc, { flatShading: true });
+    [[0, .45, 0, .5], [-.3, .32, .1, .36], [.32, .32, -.05, .38], [.05, .72, -.05, .32], [-.1, .3, -.3, .3]].forEach(([x, y, z, k]) => { const b = new THREE.Mesh(G.ico, gm); b.position.set(x, y, z); b.scale.set(k, k * .9, k); b.rotation.set(r() * 3, r() * 3, 0); b.castShadow = b.receiveShadow = true; g.add(b); });
+    for (let i = 0; i < 11; i++) { const a = r() * Math.PI * 2, e = .05 + r() * .9; const d = V(Math.cos(a) * Math.cos(e), Math.sin(e) * .85, Math.sin(a) * Math.cos(e)).multiplyScalar(.55); g.add(ball(.06, i % 3 ? '#FF5A3C' : '#FF8A3D', d.x, .45 + d.y, d.z)); }
     return g;
   },
-  foggy(r, wx) {     // fluffy cotton puffs
+  foggy(r, wx) {     // pampas plumes
     const g = new THREE.Group();
-    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), b = (r() - .5) * .6; const h = .9 + r() * .4 - i * .12; const st = stem(h, .035, '#8FAE7A', b); st.mesh.rotation.y = a; g.add(st.mesh);
-      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); g.add(ball(.2, '#F4EFE3', tp.x, tp.y + .1, tp.z, 1, 1.35, 1)); g.add(ball(.13, '#FFFFFF', tp.x + .06, tp.y + .2, tp.z + .04)); }
-    for (let i = 0; i < 4; i++) { const lf = toyLeaf('#8FAE7A', .4, .14); lf.rotation.set(-.7, i * 1.6 + r(), 0); g.add(lf); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + r(), b = (r() - .5) * .5, h = 1 + r() * .45 - i * .08; const st = stem(h, .025, '#9DB87E', b); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); const pl = ball(.13, hue('#F6EEDC', r), tp.x, tp.y + .2, tp.z, 1, 2.6, 1); pl.material = TOY('#F3EAD6', { flatShading: true }); pl.geometry = G.ico; g.add(pl); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + r() * .3; g.add(leafM(G.leafThin, hue('#9DB87E', r), V(0, 0, 0), V(Math.cos(a) * .6, 1, Math.sin(a) * .6), r(), .9, .75 + r() * .3)); }
     return g;
   },
   blue(r, wx) {      // bluebells
-    const g = new THREE.Group(), bc = hue('#6E9BF0', r);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .8 + r() * .35; const st = stem(h, .035, '#5BA343', .25); st.mesh.rotation.y = a; g.add(st.mesh);
-      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); const bell = new THREE.Mesh(new THREE.SphereGeometry(.16, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), TOY(bc, { side: THREE.DoubleSide })); bell.position.set(tp.x, tp.y - .08, tp.z); bell.scale.set(1, 1.15, 1); bell.castShadow = true; g.add(bell);
-      g.add(ball(.05, '#FFF6C8', tp.x, tp.y - .2, tp.z)); }
-    for (let i = 0; i < 3; i++) { const lf = toyLeaf('#6DBB4E', .38, .2); lf.rotation.set(-.6, i * 2.1 + r(), 0); g.add(lf); }
+    const g = new THREE.Group(), bc = hue('#6F9CF5', r);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .85 + r() * .35; const st = stem(h, .03, '#5FAE45', .3); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); const bell = new THREE.Mesh(G.bell, TOY(bc)); bell.position.set(tp.x, tp.y + .02, tp.z); bell.scale.setScalar(1.15); bell.castShadow = true; g.add(bell);
+      g.add(ball(.035, '#FFF3B0', tp.x, tp.y - .32, tp.z)); }
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r(); g.add(leafM(G.leaf, hue('#6CC04C', r), V(0, 0, 0), V(Math.cos(a) * .7, 1, Math.sin(a) * .7), r(), .38, .55)); }
     return g;
   },
-  stormy(r, wx) {    // purple pom-pom flowers
-    const g = new THREE.Group(), pc = hue('#9A6AD8', r);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .9 + r() * .4; const st = stem(h, .04, '#4E8A4A', (r() - .5) * .3); st.mesh.rotation.y = a; g.add(st.mesh);
-      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); g.add(ball(.09, '#4E8A4A', tp.x, tp.y, tp.z));
-      const pom = new THREE.Group(); pom.position.set(tp.x, tp.y + .14, tp.z); pom.add(ball(.15, pc, 0, 0, 0)); for (let k = 0; k < 10; k++) { const v = new THREE.Vector3(r() - .5, r() * .8, r() - .5).normalize().multiplyScalar(.14); pom.add(ball(.06, '#B48CEB', v.x, v.y, v.z)); } g.add(pom); }
-    for (let i = 0; i < 5; i++) { const lf = toyLeaf('#5E9A55', .45, .2); lf.rotation.set(-.35, i * 1.26 + r(), 0); g.add(lf); }
+  stormy(r, wx) {    // thistle
+    const g = new THREE.Group(), pc = hue('#9B6BE0', r);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .95 + r() * .4; const st = stem(h, .035, '#5E9A55', (r() - .5) * .3); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); const bud = new THREE.Mesh(G.ico, TOY('#6FA867', { flatShading: true })); bud.position.copy(tp); bud.scale.set(.1, .09, .1); g.add(bud);
+      for (let k = 0; k < 14; k++) { const v = V((r() - .5) * .9, .6 + r() * .6, (r() - .5) * .9).normalize(); g.add(leafM(G.leafThin, k % 2 ? pc : '#B48CEB', tp.clone().add(V(0, .06, 0)), v, r(), .7, .22)); } }
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r(); g.add(leafM(G.spiky, hue('#6AA35F', r), V(0, .02, 0), V(Math.cos(a), .35, Math.sin(a)), r(), .45, .5)); }
     return g;
   },
 };
@@ -128,12 +131,11 @@ function birchTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); return t;
 }
 let BIRCH_TEX = null;
-function birch(r) {   // a round toy tree for each completed week
-  const g = new THREE.Group(), H = 1.5 + r() * .3;
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.11, .16, H, 12), TOY('#9A6A45')); tr.position.y = H / 2; tr.castShadow = true; g.add(tr);
-  const c1 = hue('#5DB14A', r), c2 = hue('#7CC95B', r);
-  [[0, H + .35, 0, .75], [-.42, H + .1, .15, .5], [.45, H + .15, -.1, .52], [.05, H + .72, -.05, .48]].forEach(([x, y, z, k], i) => g.add(ball(k, i % 2 ? c2 : c1, x, y, z)));
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(); g.add(ball(.09, '#F2603E', Math.cos(a) * .62, H + .2 + r() * .4, Math.sin(a) * .62)); }
+function birch(r) {   // a tree for each completed week
+  const g = new THREE.Group(), H = 1.6 + r() * .3;
+  const tr = tube([V(0, 0, 0), V((r() - .5) * .15, H * .5, 0), V((r() - .5) * .2, H, (r() - .5) * .1)], .14, .08, TOY('#A57650'), 10); g.add(tr.mesh);
+  const cm = TOY(hue('#62BC4E', r), { flatShading: true }), cm2 = TOY(hue('#86D263', r), { flatShading: true });
+  [[0, H + .35, 0, .78], [-.45, H + .1, .15, .52], [.48, H + .15, -.1, .55], [.05, H + .78, -.05, .5], [.1, H + .2, .45, .45]].forEach(([x, y, z, k], i) => { const b = new THREE.Mesh(G.ico, i % 2 ? cm2 : cm); b.position.set(x, y, z); b.scale.set(k, k * .92, k); b.rotation.set(r() * 3, r() * 3, 0); b.castShadow = b.receiveShadow = true; g.add(b); });
   return g;
 }
 
@@ -154,7 +156,7 @@ function cloudTex() {
 function dotTex() { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); const t = new THREE.CanvasTexture(c); return t; }
 
 /* ---------------- city themes: a light local flavour, not a costume ---------------- */
-const BASE_T = { g1: '#4F7A2C', g2: '#8FAA4A', top1: '#4B6B33', top2: '#6E8A42', soil: '#7A5A3E', soilB: '#5E4430', rock: '#9A958C', edge: null, accent: null };
+const BASE_T = { g1: '#5E9636', g2: '#A6C658', top1: '#64903F', top2: '#8CAE52', soil: '#8A6646', soilB: '#5E4430', rock: '#9A958C', edge: null, accent: null };
 const CITY_T = {
   jeju: { rock: '#4A484F', edge: '#3D3B42', g1: '#3F7A34', g2: '#86AE4C' },          // basalt shores
   busan: { edge: '#E6D7A8', accent: 'pine' }, seoul: { accent: 'pine', soil: '#8A6346' },
@@ -367,7 +369,7 @@ function mount(opts) {
   const canvas = el.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = slot === 'night' ? 1.15 : 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = slot === 'night' ? 1.3 : 1.22;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 200); camera.position.set(0, 8.5, 15.5);
@@ -377,8 +379,8 @@ function mount(opts) {
 
   scene.add(makeSky(sky)); const skyCols = sky; scene.fog = new THREE.Fog(col(sky[2]), cond === 'fog' ? 12 : 26, cond === 'fog' ? 40 : 90);
   const night = slot === 'night', warm = slot === 'dawn' || slot === 'dusk';
-  const hemi = new THREE.HemisphereLight(col(sky[1]).lerp(col('#ffffff'), .4), col('#5A4632'), night ? 1.0 : 1.1); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(night ? '#AFC3FF' : warm ? '#FFC58A' : '#FFF4DE', night ? 1.3 : /cloudy|rain|storm|fog/.test(cond) ? 1.2 : 2.6);
+  const hemi = new THREE.HemisphereLight(col(sky[1]).lerp(col('#ffffff'), .4), col('#8A7458'), night ? 1.25 : 1.45); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(night ? '#AFC3FF' : warm ? '#FFC58A' : '#FFF4DE', night ? 1.45 : /cloudy|rain|storm|fog/.test(cond) ? 1.75 : 2.8);
   sun.position.set(night ? -6 : 7, warm ? 4.5 : 11, 6); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun);
 
