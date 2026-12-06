@@ -990,10 +990,16 @@ const CITY_T = {
   vancouver: { accent: 'pine' }, seattle: { accent: 'pine' }, toronto: { accent: 'pine' }, mexicocity: { accent: 'cactus', soil: '#A0704A' }, cairo: { g1: '#8A8A48', g2: '#D2C278', soil: '#C29A68', rock: '#D8BE94', accent: 'palm' },
 };
 const SKY_K = { seoul: ['hills', 'namsan', 'city'], busan: ['sea', 'hills', 'bridge', 'city'], jeju: ['sea', 'halla'], tokyo: ['fuji', 'city'], kyoto: ['hills', 'pagoda'], osaka: ['city', 'castle'],
-  paris: ['eiffel', 'roofs'], london: ['wheel', 'clock', 'roofs'], nyc: ['sea', 'city', 'tall'], chicago: ['city', 'tall'], la: ['sea', 'hills', 'palms', 'city'], sf: ['sea', 'hills', 'gate'], seattle: ['sea', 'rainier', 'needle', 'city'],
+  paris: ['eiffel', 'roofs'], london: ['wheel', 'clock', 'roofs'], nyc: ['sea', 'city', 'tall', 'empire'], chicago: ['city', 'tall'], la: ['sea', 'hills', 'palms', 'city'], sf: ['sea', 'hills', 'gate'], seattle: ['sea', 'rainier', 'needle', 'city'],
   sydney: ['sea', 'opera', 'city'], dubai: ['dunes', 'spire', 'city'], cairo: ['dunes', 'pyramids'], rome: ['roofs', 'dome', 'cypress'], athens: ['hills', 'temple'], barcelona: ['sea', 'hills', 'roofs', 'spires'],
   lisbon: ['sea', 'hills', 'roofs'], berlin: ['roofs', 'tv'], stockholm: ['roofs', 'pines'], oslo: ['sea', 'fjord', 'pines'], helsinki: ['roofs', 'pines'], reykjavik: ['sea', 'fjord', 'church'], vancouver: ['sea', 'fjord', 'city'],
-  toronto: ['city', 'cn'], mexicocity: ['volcano', 'city'], honolulu: ['sea', 'halla', 'palms'], miami: ['sea', 'palms', 'city'], singapore: ['sea', 'city', 'tall'], hongkong: ['sea', 'hills', 'city', 'tall'], bangkok: ['city', 'pagoda'] };
+  toronto: ['city', 'cn'], mexicocity: ['volcano', 'city'], honolulu: ['sea', 'halla', 'palms'], miami: ['sea', 'palms', 'city'], singapore: ['sea', 'city', 'tall'], hongkong: ['sea', 'hills', 'city', 'tall'], bangkok: ['city', 'pagoda'],
+  slc: ['alps', 'city'], beijing: ['hills', 'pagoda', 'city', 'tall'], shanghai: ['sea', 'city', 'tall', 'tv'], taipei: ['hills', 'city', 'spire'], hanoi: ['hills', 'roofs', 'palms'],
+  hcmc: ['palms', 'city', 'tall'], manila: ['sea', 'palms', 'city'], jakarta: ['palms', 'city', 'tall'], bali: ['sea', 'volcano', 'palms'], delhi: ['dome', 'city', 'palms'],
+  mumbai: ['sea', 'palms', 'city', 'tall'], istanbul: ['sea', 'mosque', 'roofs'], madrid: ['roofs', 'dome'], milan: ['alps', 'roofs', 'spires'], amsterdam: ['gables'],
+  copenhagen: ['sea', 'gables', 'spires'], vienna: ['roofs', 'spires', 'wheel'], prague: ['hills', 'roofs', 'spires'], zurich: ['alps', 'roofs'], boston: ['sea', 'city', 'tall'],
+  dc: ['roofs', 'dome', 'obelisk'], austin: ['hills', 'city', 'dome'], saopaulo: ['hills', 'city', 'tall'], buenosaires: ['roofs', 'obelisk', 'city'], melbourne: ['sea', 'city', 'tall'],
+  auckland: ['sea', 'volcano', 'city', 'cn'], capetown: ['sea', 'table', 'city'], nairobi: ['hills', 'city', 'palms'], marrakesh: ['dunes', 'palms', 'mosque'] };
 function themeFor(o) {
   o = o || {}; const lat = Math.abs(o.lat ?? 40), r = rngOf(hash(String(o.id || 'home')));
   let T = { ...BASE_T };
@@ -1067,6 +1073,13 @@ function buildBackdrop(kinds, sky) {
     case 'spires': for (let i = 0; i < 4; i++) { const s2 = cone(.7, 9 + i % 2 * 2, accent, 8); put(s2, .1 + i * .02, D - 4, Y0 + 3); } break;
     case 'pagoda': { const p = new THREE.Group(); for (let i = 0; i < 5; i++) { const t = box(3 - i * .4, .9, 3 - i * .4, accent); t.position.y = i * 1.6; p.add(t); const rf = cone(2.6 - i * .35, .7, accent, 4); rf.position.y = i * 1.6 + .9; rf.rotation.y = Math.PI / 4; p.add(rf); } const sp = box(.12, 2, .12, accent); sp.position.y = 8.3; p.add(sp); put(p, -.12, D - 4, Y0 + 3); break; }
     case 'castle': { const c = new THREE.Group(); const b = box(4, 3, 3, accent); c.add(b); for (let i = 0; i < 3; i++) { const rf = cone(3.2 - i * .7, 1.3, accent, 4); rf.position.y = 3 + i * 1.6; rf.rotation.y = Math.PI / 4; c.add(rf); if (i < 2) { const t = box(2.4 - i * .6, 1, 2 - i * .5, accent); t.position.y = 3.9 + i * 1.6; c.add(t); } } put(c, .1, D - 4, Y0 + 3); break; }
+    case 'alps': { ridge(far, D + 8, 7, 6, 6, r() * 6); for (let i = 0; i < 6; i++) { const a = (r() - .5) * 2.2, h = 9 + r() * 6; put(cone(6 + r() * 3, h, far, 5), a, D + 6); put(cone(2.2, h * .3, cap, 5), a, D + 5.9, Y0 + h * .7); } break; }
+    case 'table': { const t = new THREE.Mesh(new THREE.CylinderGeometry(14, 18, 10, 6), far); t.scale.z = .35; t.geometry.translate(0, 5, 0); put(t, .05, D + 6); break; }
+    case 'obelisk': { const o = new THREE.Group(); o.add(box(.9, 14, .9, accent)); const tp = cone(.65, 1.4, accent, 4); tp.position.y = 14; tp.rotation.y = Math.PI / 4; o.add(tp); put(o, -.1, D - 4, Y0 + 2); break; }
+    case 'mosque': { const m = new THREE.Group(); m.add(box(8, 3, 4, accent)); const dm = new THREE.Mesh(new THREE.SphereGeometry(3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), accent); dm.position.y = 3; m.add(dm);
+      [-5, 5, -6.5, 6.5].forEach((x, i) => { const mn = new THREE.Mesh(new THREE.CylinderGeometry(.3, .35, 10 - (i > 1 ? 2 : 0), 8), accent); mn.position.set(x, 5 - (i > 1 ? 1 : 0), 0); m.add(mn); const tp = cone(.4, 1.4, accent, 8); tp.position.set(x, 10 - (i > 1 ? 2 : 0), 0); m.add(tp); }); put(m, .06, D - 4, Y0 + 2.5); break; }
+    case 'gables': for (let i = 0; i < 34; i++) { const a = (r() - .5) * 1.4, h = 4 + r() * 2.5, w = 1.2 + r() * .6; const hs = new THREE.Group(); hs.add(box(w, h, 1.2, near)); const rf = cone(w * .72, 1.6, near, 4); rf.position.y = h; rf.rotation.y = Math.PI / 4; rf.scale.z = .5; hs.add(rf); put(hs, a, D - 3 + r() * 2, Y0 + 1); } break;
+    case 'empire': { const e = new THREE.Group(); [[5, 12], [3.8, 6], [2.6, 5], [1.6, 3]].reduce((y, [w, h]) => { const b = box(w, h, w * .8, accent); b.position.y = y; e.add(b); return y + h; }, 0); const sp = new THREE.Mesh(new THREE.CylinderGeometry(.12, .5, 5, 8), accent); sp.position.y = 28.5; e.add(sp); put(e, .1, D - 2, Y0 + 1); break; }
     case 'church': { const c = cone(2.4, 11, accent, 4); c.scale.z = .5; put(c, .05, D - 4, Y0 + 3); break; }
   }
   if (kinds.includes('sea')) { const sea = new THREE.Mesh(new THREE.RingGeometry(14, 140, 96), new THREE.MeshBasicMaterial({ color: bot.clone().lerp(col(night ? '#1C2E58' : '#3E78A8'), .45), fog: false })); sea.rotation.x = -Math.PI / 2; sea.position.y = Y0 + .6; g.add(sea);
@@ -1912,8 +1925,9 @@ function openSeedSheet(){ const sd=seedOffer(); if(!sd) return; const d=shown(sd
     <div class="seed-acts"><button class="btn" data-plantseed="${esc(sd.id)}" style="height:44px;font-size:15px">Plant this ${esc(PLANT_NAMES[sd.mood])}</button><button class="chip" data-skipseed="${esc(sd.id)}">Let it drift</button></div></div></div></div>`; }
 
 /* ---- places and residents ---- */
-function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?'':c.id}; }
-function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:p&&p.city}; }
+function nearestCityId(lat,lon){ let best=null, bd=1e9; for(const c of CITIES){ const d=Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*Math.PI/180)); if(d<bd){bd=d;best=c;} } return bd<1.6?best.id:''; }  // within ~150 km
+function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?nearestCityId(c.lat,c.lon):c.id}; }
+function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:(p&&CITY[p.city])?p.city:(ll?nearestCityId(ll[0],ll[1]):'')}; }
 function myResident(){ const ents=myEntries(), t=ents.find(e=>dKey(e.createdAt)===todayKey()), li=landInfo(), say=[];
   say.push(t?`Feeling ${L.moods[t.mood].toLowerCase()} today`:'Shall we plant today’s mood?');
   if(ents[0]) say.push(`“${shown(ents[0]).text.slice(0,40)}”`);

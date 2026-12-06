@@ -1212,8 +1212,9 @@ function openSeedSheet(){ const sd=seedOffer(); if(!sd) return; const d=shown(sd
     <div class="seed-acts"><button class="btn" data-plantseed="${esc(sd.id)}" style="height:44px;font-size:15px">Plant this ${esc(PLANT_NAMES[sd.mood])}</button><button class="chip" data-skipseed="${esc(sd.id)}">Let it drift</button></div></div></div></div>`; }
 
 /* ---- places and residents ---- */
-function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?'':c.id}; }
-function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:p&&p.city}; }
+function nearestCityId(lat,lon){ let best=null, bd=1e9; for(const c of CITIES){ const d=Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*Math.PI/180)); if(d<bd){bd=d;best=c;} } return bd<1.6?best.id:''; }  // within ~150 km
+function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?nearestCityId(c.lat,c.lon):c.id}; }
+function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:(p&&CITY[p.city])?p.city:(ll?nearestCityId(ll[0],ll[1]):'')}; }
 function myResident(){ const ents=myEntries(), t=ents.find(e=>dKey(e.createdAt)===todayKey()), li=landInfo(), say=[];
   say.push(t?`Feeling ${L.moods[t.mood].toLowerCase()} today`:'Shall we plant today’s mood?');
   if(ents[0]) say.push(`“${shown(ents[0]).text.slice(0,40)}”`);
