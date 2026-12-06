@@ -1481,11 +1481,11 @@ function selectDecor(id) {
   S.edit && S.edit.onSelect && S.edit.onSelect(d ? d.item.type : null);
 }
 /* ---------------- mowing: grass grows back over a few days ---------------- */
-const MOW_CELL = .8, REGROW = 4 * 864e5;
+const MOW_CELL = .8, REGROW = 864e5;
 const cellKey = (x, z) => Math.floor(x / MOW_CELL) + ',' + Math.floor(z / MOW_CELL);
 function indexGrass() { const g = S.grass; if (!g) return; const pos = g.userData.pos, n = pos.length / 2, idx = new Map();
   for (let i = 0; i < n; i++) { const k = cellKey(pos[i * 2], pos[i * 2 + 1]); let a = idx.get(k); if (!a) idx.set(k, a = []); a.push(i); } g.userData.idx = idx; }
-function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age < .35 ? 0 : age >= 1 ? 1 : Math.pow((age - .35) / .65, 1.5); }
+function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age < .25 ? 0 : age >= 1 ? 1 : Math.pow((age - .25) / .75, 1.5); }
 function applyMow(keys) { const g = S.grass; if (!g || !g.userData.idx) return; const cut = g.userData.cut, now = Date.now(), cells = S.mowCells || {};
   const ks = keys || g.userData.idx.keys(); for (const k of ks) { const f = cutFactor(cells[k], now), list = g.userData.idx.get(k); if (list) for (const i of list) cut[i] = f; }
   g.geometry.attributes.aCut.needsUpdate = true; }
@@ -1873,7 +1873,7 @@ function heroUIHTML(){
       <p class="v-hint">Tap any plant to read it. Watered plants grow taller.</p><button class="btn" id="homeBtn">${ICO.back} Fly home</button></div></div>`;
     return h; }
   if(mode==='mow'){ const vn=S.visit&&neighbors().find(n=>n.key===S.visit), done=S.visit?store.get('helpMow',[]).includes(todayKey()+':'+S.visit):store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100), rw=S.visit?1:2;
-    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back over a few days.</small>
+    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back every day, so come back tomorrow.</small>
       <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+${rw}</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
     return h; }
   if(mode==='deco'){ const sel=S.decoSel, cat=S.shopCat||'all', owned={}; (DECO.list||[]).forEach(d=>owned[d.type]=(owned[d.type]||0)+1);
@@ -1954,7 +1954,7 @@ function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.vis
 }
 /* ---- decorating ---- */
 function mowKey(k){ return k?'mow:'+k:'mow'; }
-function mowData(k){ const d=store.get(mowKey(k),{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<4*864e5) o[k]=d[k]; return o; }
+function mowData(k){ const d=store.get(mowKey(k),{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<864e5) o[k]=d[k]; return o; }
 function enterMow(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; S.mowing=true; S.tidy=0; G.setMow(true,(t,end)=>{ S.tidy=t; const b=$('#tidyBar'); if(b){ b.style.width=Math.round(t*100)+'%'; $('#tidyN').textContent=Math.round(t*100)+'%'; }
     if(end){ store.set(mowKey(S.visit),Object.assign(mowData(S.visit),G.mowCells?G.mowCells():{})); }
     const day=todayKey();

@@ -1160,7 +1160,7 @@ function heroUIHTML(){
       <p class="v-hint">Tap any plant to read it. Watered plants grow taller.</p><button class="btn" id="homeBtn">${ICO.back} Fly home</button></div></div>`;
     return h; }
   if(mode==='mow'){ const vn=S.visit&&neighbors().find(n=>n.key===S.visit), done=S.visit?store.get('helpMow',[]).includes(todayKey()+':'+S.visit):store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100), rw=S.visit?1:2;
-    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back over a few days.</small>
+    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back every day, so come back tomorrow.</small>
       <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+${rw}</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
     return h; }
   if(mode==='deco'){ const sel=S.decoSel, cat=S.shopCat||'all', owned={}; (DECO.list||[]).forEach(d=>owned[d.type]=(owned[d.type]||0)+1);
@@ -1241,7 +1241,7 @@ function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.vis
 }
 /* ---- decorating ---- */
 function mowKey(k){ return k?'mow:'+k:'mow'; }
-function mowData(k){ const d=store.get(mowKey(k),{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<4*864e5) o[k]=d[k]; return o; }
+function mowData(k){ const d=store.get(mowKey(k),{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<864e5) o[k]=d[k]; return o; }
 function enterMow(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; S.mowing=true; S.tidy=0; G.setMow(true,(t,end)=>{ S.tidy=t; const b=$('#tidyBar'); if(b){ b.style.width=Math.round(t*100)+'%'; $('#tidyN').textContent=Math.round(t*100)+'%'; }
     if(end){ store.set(mowKey(S.visit),Object.assign(mowData(S.visit),G.mowCells?G.mowCells():{})); }
     const day=todayKey();

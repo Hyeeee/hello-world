@@ -659,11 +659,11 @@ function selectDecor(id) {
   S.edit && S.edit.onSelect && S.edit.onSelect(d ? d.item.type : null);
 }
 /* ---------------- mowing: grass grows back over a few days ---------------- */
-const MOW_CELL = .8, REGROW = 4 * 864e5;
+const MOW_CELL = .8, REGROW = 864e5;
 const cellKey = (x, z) => Math.floor(x / MOW_CELL) + ',' + Math.floor(z / MOW_CELL);
 function indexGrass() { const g = S.grass; if (!g) return; const pos = g.userData.pos, n = pos.length / 2, idx = new Map();
   for (let i = 0; i < n; i++) { const k = cellKey(pos[i * 2], pos[i * 2 + 1]); let a = idx.get(k); if (!a) idx.set(k, a = []); a.push(i); } g.userData.idx = idx; }
-function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age < .35 ? 0 : age >= 1 ? 1 : Math.pow((age - .35) / .65, 1.5); }
+function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age < .25 ? 0 : age >= 1 ? 1 : Math.pow((age - .25) / .75, 1.5); }
 function applyMow(keys) { const g = S.grass; if (!g || !g.userData.idx) return; const cut = g.userData.cut, now = Date.now(), cells = S.mowCells || {};
   const ks = keys || g.userData.idx.keys(); for (const k of ks) { const f = cutFactor(cells[k], now), list = g.userData.idx.get(k); if (list) for (const i of list) cut[i] = f; }
   g.geometry.attributes.aCut.needsUpdate = true; }
