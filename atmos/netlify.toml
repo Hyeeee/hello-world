@@ -1,0 +1,5 @@
+[build]
+  publish = "."
+  command = ""
+
+# Netlify serves only this folder (set Base directory to "atmos"). Source files live in src/; run src/build.sh there and copy index.html up a level.
