@@ -267,6 +267,7 @@ function buildBackdrop(kinds, sky) {
   if (lights.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3)); g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#FFD98A', size: .32, sizeAttenuation: true, fog: false, transparent: true, opacity: .9 }))); }
   g.scale.set(1.25, 1.5, 1.25); g.renderOrder = -0.5; return g;
 }
+function tagProp(m, key) { m.userData.posKey = key; const v = S && S.pos && S.pos[key]; if (v) m.position.set(v[0], m.position.y, v[1]); if (S) (S.props || (S.props = [])).push(m); }
 function buildGround(scene, snowy, R = 7.2, T = BASE_T) {
   const island = new THREE.Group(), K = R / 7.2;
   const topG = new THREE.CircleGeometry(R, 96, 0, Math.PI * 2); topG.rotateX(-Math.PI / 2);
@@ -279,8 +280,8 @@ function buildGround(scene, snowy, R = 7.2, T = BASE_T) {
   const bottom = new THREE.Mesh(new THREE.CircleGeometry(R * .82, 64), new THREE.MeshStandardMaterial({ color: col(T.soil).multiplyScalar(.75), roughness: 1 })); bottom.rotation.x = Math.PI / 2; bottom.position.y = -1.65; island.add(bottom);
   // stepping stones and rocks
   const r = rngOf(7), stoneM = new THREE.MeshStandardMaterial({ color: T.rock, roughness: .95 });
-  for (let i = 0, nS = Math.round(9 * K); i < nS; i++) { const t = i / (nS - 1), x = (-5.8 + t * 11.6) * K, z = (Math.sin(t * 3.2) * 1.4 + 2.6) * K; const s = new THREE.Mesh(new THREE.CylinderGeometry(.42, .46, .08, 9), stoneM); s.position.set(x, .02, z); s.rotation.y = r() * 3; s.scale.set(1, 1, .75 + r() * .3); s.receiveShadow = true; s.castShadow = true; island.add(s); }
-  for (let i = 0; i < 5; i++) { const a = r() * Math.PI * 2, rr = (4.5 + r() * 2.2) * K; const k = new THREE.Mesh(new THREE.DodecahedronGeometry(.35 + r() * .45, 1), stoneM); k.position.set(Math.cos(a) * rr, .05, Math.sin(a) * rr); k.scale.y = .6; k.rotation.set(r(), r(), r()); k.castShadow = k.receiveShadow = true; island.add(k); }
+  for (let i = 0, nS = Math.round(9 * K); i < nS; i++) { const t = i / (nS - 1), x = (-5.8 + t * 11.6) * K, z = (Math.sin(t * 3.2) * 1.4 + 2.6) * K; const s = new THREE.Mesh(new THREE.CylinderGeometry(.42, .46, .08, 9), stoneM); s.position.set(x, .02, z); s.rotation.y = r() * 3; s.scale.set(1, 1, .75 + r() * .3); s.receiveShadow = true; s.castShadow = true; tagProp(s, 'stone:' + i); island.add(s); }
+  for (let i = 0; i < 5; i++) { const a = r() * Math.PI * 2, rr = (4.5 + r() * 2.2) * K; const k = new THREE.Mesh(new THREE.DodecahedronGeometry(.35 + r() * .45, 1), stoneM); k.position.set(Math.cos(a) * rr, .05, Math.sin(a) * rr); k.scale.y = .6; k.rotation.set(r(), r(), r()); k.castShadow = k.receiveShadow = true; tagProp(k, 'rock:' + i); island.add(k); }
   scene.add(island);
   return island;
 }
@@ -324,6 +325,7 @@ function layout(all, R) {
   const weeks = new Map(); for (const e of list) { const w = weekKey(e.createdAt); if (!weeks.has(w)) weeks.set(w, new Map()); weeks.get(w).set(dayKey(e.createdAt), e.createdAt); }
   let wi = 0; for (const [w, days] of weeks) if (days.size >= 7) { const a = -2.2 + wi * .9 * 7.2 / R, rr = R - 1; out.push({ tree: true, id: 'tree:' + w, x: Math.cos(a) * rr, z: Math.sin(a) * rr, rot: wi, at: Math.max(...days.values()) }); wi++; }
   for (const e of seeds) { const r = rngOf(hash(String(e.id))); const a = r() * Math.PI * 2, rr = R - .85 + r() * .45; out.push({ e, kind: e.mood, seed: true, x: Math.cos(a) * rr, z: Math.sin(a) * rr, rot: r() * 6.28, at: e.createdAt }); }
+  const P = (S && S.pos) || {}; for (const o of out) { const k = o.tree ? o.id : String(o.e.id), v = P[k]; if (v) { o.x = v[0]; o.z = v[1]; } }
   return out;
 }
 
@@ -404,7 +406,7 @@ function mount(opts) {
     const lamp = new THREE.PointLight('#FFD58A', 6, 9, 1.6); lamp.position.set(0, 2.2, 0); scene.add(lamp); }
   const plants = new THREE.Group(); scene.add(plants);
   const decorG = new THREE.Group(); scene.add(decorG);
-  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, theme: themeFor(opts.place), skyCols };
+  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, pos: opts.pos || {}, theme: themeFor(opts.place), skyCols };
   setBackdrop();
   setEntries(entries); setDecor(opts.decor || []); setNeighbors(opts.neighbors); S.ready = true;
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const asp = w / h; camera.fov = asp < .75 ? 46 : 34; camera.updateProjectionMatrix(); S.asp = asp; S.vw = w; S.vh = h; fitCamera(); });
@@ -420,17 +422,25 @@ function mount(opts) {
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY];
     if (S.anim) return;
     if (S.mow) { const p = mowRay(e); if (p) { S.mow.pid = e.pointerId; controls.enabled = false; canvas.setPointerCapture(e.pointerId); mowAt(p.x, p.z); } return; }
+    if (S.arrange) { setRay(e); const roots = [...plants.children, ...(S.props || []), ...S.decorG.children]; const h = ray.intersectObjects(roots, true)[0]; let o = h && h.object;
+      while (o && !o.userData.posKey && !o.userData.decorId && o.parent) o = o.parent;
+      if (o && (o.userData.posKey || o.userData.decorId)) { drag = { arr: o, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); S.arrange.sel = o; } return; }
     if (S.edit) { setRay(e); const id = decorAt(); if (id) { selectDecor(id); drag = { id, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); } } });
   canvas.addEventListener('pointermove', e => {
     if (!S.mow && !drag && e.pointerType === 'mouse') { setRay(e); const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; let q = ih && ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent;
       for (const it of S.isles) { const lb = it.obj.userData.label; if (lb) lb.visible = it.obj.userData.labelOn || it.obj === q; } canvas.style.cursor = q ? 'pointer' : ''; }
     if (S.mow) { const p = mowRay(e); if (S.mowRing) { S.mowRing.visible = !!p; if (p) S.mowRing.position.set(p.x, .04, p.z); } if (p && S.mow.pid === e.pointerId) mowAt(p.x, p.z); return; }
-    if (!drag || e.pointerId !== drag.pid) return; setRay(e); if (!ray.ray.intersectPlane(ground, gp)) return;
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (drag.arr) { setRay(e); if (!ray.ray.intersectPlane(ground, gp)) return; const lim = S.R - .6, rr = Math.hypot(gp.x, gp.z); if (rr > lim) gp.multiplyScalar(lim / rr);
+      const o = drag.arr; o.position.x = gp.x; o.position.z = gp.z; drag.moved = true;
+      if (o.userData.decorId) { const d = S.decor.get(o.userData.decorId); if (d) { d.item.x = gp.x; d.item.z = gp.z; } }
+      else { S.pos = S.pos || {}; S.pos[o.userData.posKey] = [+gp.x.toFixed(2), +gp.z.toFixed(2)]; const L = (S.lay || []).find(l => (l.tree ? l.id : String(l.e && l.e.id)) === o.userData.posKey); if (L) { L.x = gp.x; L.z = gp.z; } }
+      return; } setRay(e); if (!ray.ray.intersectPlane(ground, gp)) return;
     const d = S.decor.get(drag.id); if (!d) return; const lim = S.R - .9, r = Math.hypot(gp.x, gp.z); if (r > lim) gp.multiplyScalar(lim / r);
     d.item.x = gp.x; d.item.z = gp.z; d.obj.position.set(gp.x, 0, gp.z); drag.moved = true; });
-  const endDrag = () => { if (!drag) return; const m = drag.moved; drag = null; controls.enabled = true; if (m) emitDecor(); };
+  const endDrag = () => { if (!drag) return; const m = drag.moved, a = drag.arr; drag = null; controls.enabled = true; if (!m) return; if (a) { if (a.userData.decorId) emitDecor(); else if (S.arrange && S.arrange.onChange) S.arrange.onChange({ ...S.pos }); } else emitDecor(); };
   canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerup', e => { if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
+  canvas.addEventListener('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
     const wasDrag = drag; endDrag(); if (wasDrag) return; if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || S.anim) return; setRay(e);
     if (S.edit) { const id = decorAt(); selectDecor(id || null); return; }
     if (S.res && ray.intersectObject(S.res.obj, true)[0]) { pokeResident(); return; }
@@ -461,7 +471,7 @@ function mount(opts) {
 }
 function fitCamera() {
   if (!S) return; const { camera, controls } = S, asp = S.asp || 1, K = S.R / 7.2;
-  const hv = camera.fov * Math.PI / 360, hh = Math.atan(Math.tan(hv) * asp), dist = Math.max(13 * K, S.R * 1.05 / Math.tan(hv), S.R * (asp < .75 ? .9 : 1.12) / Math.tan(hh));
+  const baseFov = asp < .75 ? 46 : 34, hv = baseFov * Math.PI / 360, hh = Math.atan(Math.tan(hv) * asp), dist = Math.max(13 * K, S.R * 1.05 / Math.tan(hv), S.R * (asp < .75 ? .9 : 1.12) / Math.tan(hh));
   // orbit around the island's centre; lift the picture with a view offset so the bottom card doesn't cover it
   S.homeTgt = new THREE.Vector3(0, .4, 0);
   if (S.vw && S.vh) { const lift = Math.round(S.vh * (asp < .75 ? .1 : .07)); camera.setViewOffset(S.vw, S.vh, 0, lift, S.vw, S.vh); camera.updateProjectionMatrix(); } if (!S.anim && !S.visitAnim) controls.target.copy(S.homeTgt);
@@ -471,7 +481,7 @@ function fitCamera() {
   const dir = S.userMoved ? camera.position.clone().sub(controls.target).normalize() : S.homeDir.clone(); camera.position.copy(controls.target).add(dir.multiplyScalar(dist));
 }
 function setLand(R) {
-  const grow = S.R && R > S.R && S.ready, T = S.theme || BASE_T;
+  const grow = S.R && R > S.R && S.ready, T = S.theme || BASE_T; S.props = [];
   if (S.landG) { S.scene.remove(S.landG); S.landG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   const g = new THREE.Group(), snowy = S.cond === 'snow'; g.add(buildGround(new THREE.Group(), snowy, R, T)); S.grass = buildGrass(new THREE.Group(), S.U, snowy, S.mobile, R, T); g.add(S.grass); indexGrass(); applyMow();
   if (T.accent) { const rr = rngOf(hash(T.accent + R)); [2.35, 2.95, 1.75].slice(0, R > 9 ? 3 : 2).forEach((a, i) => { const t = accentTree(T.accent, rr); const d = R - (T.edge ? 1.4 : 1.1); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d - .2); t.rotation.y = rr() * 6; t.scale.setScalar(.7 + rr() * .2 - i * .08); g.add(t); }); }
@@ -493,7 +503,7 @@ function setEntries(entries) {
     const r = rngOf(hash(id)); let obj, wx = { wet: false, sun: true, snow: false, wind: .2, fog: false };
     if (L.tree) obj = birch(r); else { wx = wxOf(L.e); obj = (PLANTS[L.kind] || PLANTS.calm)(r, wx); obj.userData.entry = L.e; }
     if (!L.tree) { const pad = new THREE.Mesh(new THREE.CircleGeometry(.42, 20).rotateX(-Math.PI / 2), mat('pad', { color: '#6B5038', side: THREE.FrontSide, roughness: 1 })); pad.position.y = .012; pad.receiveShadow = true; obj.add(pad); }
-    obj.position.set(L.x, 0, L.z); obj.rotation.y = L.rot; obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    obj.userData.posKey = L.tree ? L.id : String(L.e.id); obj.position.set(L.x, 0, L.z); obj.rotation.y = L.rot; obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     let sizeK = L.tree ? 1 : (1.45 + Math.min(240, (L.e.text || '').length) / 240 * .45) * ({ radiant: .95, calm: 1.25, cozy: 1.15, foggy: 1.05, blue: 1.2, stormy: 1.2 }[L.kind] || 1);
     if (L.seed) sizeK *= .62;
     const water = L.tree ? 0 : (L.e.metooCount || 0); sizeK *= 1 + Math.min(.35, water * .07);
@@ -535,7 +545,7 @@ function flyTo(key, done) {
 }
 function arrive(done) {
   if (!S) return; const { camera, controls } = S; const tgt = S.homeTgt.clone();
-  camera.fov = (S.asp || 1) < .75 ? 46 : 34; const base = camera.fov;
+  camera.fov = (S.asp || 1) < .75 ? 46 : 34; const base = camera.fov; S.anim = null; fitCamera(); const tgt2 = S.homeTgt.clone(); tgt.copy(tgt2);
   camera.position.set(0, S.homeDist * 1.9, S.homeDist * .25); controls.target.copy(tgt); camera.fov = base + 16; camera.updateProjectionMatrix(); camera.lookAt(tgt); S.userMoved = false;
   const dir = S.homeDir.clone().applyAxisAngle(UP, -.5);
   animCam(tgt.clone().add(dir.multiplyScalar(S.homeDist)), tgt, 1700, 'out', () => { controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; done && done(); }, base);
@@ -678,6 +688,9 @@ function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date
 function spawnClippings(x, z, n) { const m = mat('clip', { color: '#7FA448', side: THREE.DoubleSide }); for (let i = 0; i < Math.min(6, n * 2); i++) { const c = new THREE.Mesh(G.clip || (G.clip = new THREE.PlaneGeometry(.07, .03)), m);
     c.position.set(x + (Math.random() - .5) * .8, .15, z + (Math.random() - .5) * .8); c.userData.v = new THREE.Vector3((Math.random() - .5) * 1.2, 1.4 + Math.random(), (Math.random() - .5) * 1.2); c.userData.life = .7 + Math.random() * .4; S.scene.add(c); (S.clips || (S.clips = [])).push(c); } }
 function stepClips(dt) { if (!S.clips || !S.clips.length) return; S.clips = S.clips.filter(c => { c.userData.life -= dt; c.userData.v.y -= 6 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 9; c.rotation.y += dt * 7; if (c.userData.life <= 0 || c.position.y < 0) { S.scene.remove(c); return false; } return true; }); }
+function setArrange(on, onChange) { if (!S) return; S.arrange = on ? { onChange } : null; S.controls.autoRotate = false; S.controls.enabled = true; }
+function setPositions(map) { if (!S) return; S.pos = map || {}; for (const p of S.props || []) { const v = S.pos[p.userData.posKey]; if (v) p.position.set(v[0], p.position.y, v[1]); } }
+function resetPositions() { if (!S) return; S.pos = {}; const R = S.R; S.R = 0; setLand(R); S.landAnim = null; if (S.lay) { const ents = [...S.byId.values()].map(v => v.L && v.L.e).filter(Boolean); } }
 function setMow(on, onChange) {
   if (!S) return; if (!on) { S.mow = null; if (S.mowRing) S.mowRing.visible = false; S.controls.enabled = true; return; }
   S.mow = { onChange }; S.controls.autoRotate = false;
@@ -706,5 +719,5 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, setMow, setMowData, tidyness, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));
