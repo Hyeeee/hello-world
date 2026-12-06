@@ -720,6 +720,12 @@ input,textarea{font:inherit;color:inherit}
 .city-q input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
 .city-none{padding:18px 12px;color:var(--mut);font-size:14px}
 .sheet .row[hidden],.sheet .gh[hidden]{display:none}
+
+.flow.ck{animation:none}.flow.ck.enter{animation:fade .2s}
+.flow.ck .flow-in{animation:none}.flow.ck.enter .flow-in{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.f-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0}
+.f-bar .icon-btn{background:#ECE9E2}
+.flow.ck .f-body{padding-top:4px}
 </style>
 </head>
 <body>
@@ -2308,7 +2314,7 @@ function openFlow(){ S.flow={step:1,mood:null,text:'',photo:null,priv:!!SET.priv
 function closeFlow(){ S.flow=null; closeLayer(); }
 function renderFlow(){
   const F=S.flow; const cw=curWx(); const n=nowHour(); const s=skyFor(n.h+n.m/60,cw?cw.cond:'clear'); const dark=lum(s.c[1])<.42;
-  const head=`<div class="f-sky" style="background:${skyCss(s.c)};color:${dark?'#fff':'#141414'}">${F.step===2?`<button class="icon-btn" data-fback style="margin:0;background:rgba(255,255,255,.25)">${ICO.back}</button>`:''}<span>${cw?tR(cw.t)+'° · '+esc(L.cond[cw.cond]):''}</span><button class="icon-btn" data-fclose aria-label="close">${ICO.x}</button></div>`;
+  const head=`<div class="f-bar">${F.step===2?`<button class="icon-btn" data-fback aria-label="back">${ICO.back}</button>`:'<span></span>'}<button class="icon-btn" data-fclose aria-label="close">${ICO.x}</button></div>`;
   const steps=`<span class="lbl">${L.step(F.step,2)}</span><div class="steps"><i class="on"></i><i class="${F.step>1?'on':''}"></i></div>`;
   let body='';
   if(F.step===1){
@@ -2324,7 +2330,9 @@ function renderFlow(){
       <div class="f-foot"><button class="btn" data-fsave ${F.text.trim()?'':'disabled'}>${F.saving?L.saving:L.save}</button></div>`;
   }
   const enter=!F._shown; F._shown=true; const sc=$('#layer .flow')?.scrollTop||0;
-  $('#layer').innerHTML=`<div class="flow ck${enter?' enter':''}" role="dialog" aria-modal="true" data-flowbg><div class="flow-in">${head}${body}</div></div>`;
+  const cur=$('#layer .flow.ck .flow-in');
+  if(cur && !enter){ cur.innerHTML=head+body; } // swap the content only: no re-mount, no flash
+  else $('#layer').innerHTML=`<div class="flow ck${enter?' enter':''}" role="dialog" aria-modal="true" data-flowbg><div class="flow-in">${head}${body}</div></div>`;
   if(!enter && F._lastStep===F.step) $('#layer .flow').scrollTop=sc; F._lastStep=F.step;
   const ta=$('#fText'); if(ta && !F._focused){ setTimeout(()=>ta.focus({preventScroll:true}),250); F._focused=true; }
 }
