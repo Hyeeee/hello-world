@@ -340,7 +340,9 @@ function buildGrass(scene, U, snowy, mobile, RL = 7.2, T = BASE_T) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uTime = U.time; sh.uniforms.uWind = U.wind;
     sh.vertexShader = 'uniform float uTime; uniform float uWind; attribute float aCut;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      transformed.y *= aCut;
+      // a mown blade is the lower part of the same blade: shorter, upright, blunt tip
+      float yo = position.y; float wd = position.x / max(1. - yo * .92, .08);
+      transformed = vec3(wd * (1. - yo * aCut * .92), yo * aCut, yo * yo * aCut * aCut * aCut * .18);
       vec4 ip = instanceMatrix[3]; float h = position.y * aCut; float ph = ip.x*.7 + ip.z*.9;
       float sw = (sin(uTime*1.7+ph)*.6 + sin(uTime*2.9+ph*1.7)*.25) * uWind;
       transformed.x += sw*h*h*.32; transformed.z += sw*h*h*.12;`);
@@ -406,7 +408,7 @@ function setNeighbors(list) {
     if (!many) { a = [-2.35, -1.05, -1.75, -.45][i]; R = [14, 14, 17.5, 17][i] * K; y = [1.7, 2, 3, 2.8][i] * K; sc = 1.15; }
     else { const rr = rngOf(hash(n.key)), ring = i % 3; a = -Math.PI / 2 + i * 2.39996 + (rr() - .5) * .3; R = (S.R + 7 + ring * 4.5 + rr() * 2.5) * Math.max(1, K * .9); y = (2 + ring * 1.6 + rr() * 2.2) * Math.sqrt(K); sc = 1.05 - ring * .12; }
     obj.position.set(Math.cos(a) * R, y, Math.sin(a) * R); obj.userData.neighbor = n.key; obj.scale.setScalar(sc * Math.sqrt(K));
-    if (n.label) { const lb = labelSprite(n.label); lb.position.y = 1.9; if (many && i >= 10) lb.material.opacity = .75; obj.add(lb); }
+    if (n.label) { const lb = labelSprite(n.label); lb.position.y = 1.9; lb.userData.isLabel = true; lb.visible = !many || i < 6; obj.userData.label = lb; obj.userData.labelOn = lb.visible; obj.add(lb); }
     S.scene.add(obj); S.isles.push({ obj, base: obj.position.y, ph: i * 1.7 });
   });
 }
@@ -472,6 +474,8 @@ function mount(opts) {
     if (S.mow) { const p = mowRay(e); if (p) { S.mow.pid = e.pointerId; controls.enabled = false; canvas.setPointerCapture(e.pointerId); mowAt(p.x, p.z); } return; }
     if (S.edit) { setRay(e); const id = decorAt(); if (id) { selectDecor(id); drag = { id, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); } } });
   canvas.addEventListener('pointermove', e => {
+    if (!S.mow && !drag && e.pointerType === 'mouse') { setRay(e); const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; let q = ih && ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent;
+      for (const it of S.isles) { const lb = it.obj.userData.label; if (lb) lb.visible = it.obj.userData.labelOn || it.obj === q; } canvas.style.cursor = q ? 'pointer' : ''; }
     if (S.mow) { const p = mowRay(e); if (S.mowRing) { S.mowRing.visible = !!p; if (p) S.mowRing.position.set(p.x, .04, p.z); } if (p && S.mow.pid === e.pointerId) mowAt(p.x, p.z); return; }
     if (!drag || e.pointerId !== drag.pid) return; setRay(e); if (!ray.ray.intersectPlane(ground, gp)) return;
     const d = S.decor.get(drag.id); if (!d) return; const lim = S.R - .9, r = Math.hypot(gp.x, gp.z); if (r > lim) gp.multiplyScalar(lim / r);
@@ -713,12 +717,12 @@ const MOW_CELL = .8, REGROW = 4 * 864e5;
 const cellKey = (x, z) => Math.floor(x / MOW_CELL) + ',' + Math.floor(z / MOW_CELL);
 function indexGrass() { const g = S.grass; if (!g) return; const pos = g.userData.pos, n = pos.length / 2, idx = new Map();
   for (let i = 0; i < n; i++) { const k = cellKey(pos[i * 2], pos[i * 2 + 1]); let a = idx.get(k); if (!a) idx.set(k, a = []); a.push(i); } g.userData.idx = idx; }
-function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age >= 1 ? 1 : .3 + .7 * age * age; }
+function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age >= 1 ? 1 : .42 + .58 * age * age; }
 function applyMow(keys) { const g = S.grass; if (!g || !g.userData.idx) return; const cut = g.userData.cut, now = Date.now(), cells = S.mowCells || {};
   const ks = keys || g.userData.idx.keys(); for (const k of ks) { const f = cutFactor(cells[k], now), list = g.userData.idx.get(k); if (list) for (const i of list) cut[i] = f * (.92 + (i % 7) * .02); }
   g.geometry.attributes.aCut.needsUpdate = true; }
 function setMowData(cells) { if (!S) return; S.mowCells = cells || {}; applyMow(); }
-function tidyness() { const g = S && S.grass; if (!g || !g.userData.idx) return 0; const now = Date.now(); let t = 0, n = 0; for (const k of g.userData.idx.keys()) { t += 1 - (cutFactor((S.mowCells || {})[k], now) - .3) / .7; n++; } return n ? t / n : 0; }
+function tidyness() { const g = S && S.grass; if (!g || !g.userData.idx) return 0; const now = Date.now(); let t = 0, n = 0; for (const k of g.userData.idx.keys()) { t += 1 - (cutFactor((S.mowCells || {})[k], now) - .42) / .58; n++; } return n ? t / n : 0; }
 function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date.now(), rad = 1.05, changed = [];
   for (let cx = Math.floor((x - rad) / MOW_CELL); cx <= Math.floor((x + rad) / MOW_CELL); cx++) for (let cz = Math.floor((z - rad) / MOW_CELL); cz <= Math.floor((z + rad) / MOW_CELL); cz++) {
     const mx = (cx + .5) * MOW_CELL, mz = (cz + .5) * MOW_CELL; if (Math.hypot(mx - x, mz - z) > rad) continue; const k = cx + ',' + cz; if (cells[k] && now - cells[k] < 6e4) continue; cells[k] = now; changed.push(k); }
