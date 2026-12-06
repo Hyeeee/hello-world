@@ -374,7 +374,7 @@ function mount(opts) {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = slot === 'night' ? 1.3 : 1.22;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, .1, 200); camera.position.set(0, 8.5, 15.5);
+  const camera = new THREE.PerspectiveCamera(34, 1, .5, 220); camera.position.set(0, 8.5, 15.5);
   const controls = new OrbitControls(camera, canvas); controls.target.set(0, .6, 0); controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = false;
   controls.minDistance = 5; controls.maxDistance = 26; controls.maxPolarAngle = 1.38; controls.minPolarAngle = .25; controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = .35;
   controls.addEventListener('start', () => { controls.autoRotate = false; if (S) S.userMoved = true; });
