@@ -787,7 +787,7 @@ input,textarea{font:inherit;color:inherit}
 }
 /* mower sits above the bottom card, on the right */
 .hero-bottom{position:absolute}
-.mow-fab{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(0,0,0,.14);color:#2F5A2A;font-size:14px;font-weight:500}
+.mow-fab{position:absolute;right:0;bottom:calc(100% + 20px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(0,0,0,.14);color:#2F5A2A;font-size:14px;font-weight:500}
 .mow-fab svg{width:22px;height:22px}
 .mow-fab:hover{background:#fff}
 @media (max-width:999px){.mow-fab{height:42px;padding:0 14px 0 12px}}
@@ -1133,14 +1133,14 @@ const DECOR_ICO={
 const decoIcon=(t,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><g filter="url(#paint)">${DECOR_ICO[t]}</g></svg>`;
 const DECO={ list: store.get('decor',[]) };
 function petals(){ const ents=myEntries(); const waters=S.posts.filter(p=>p.mine).reduce((a,p)=>a+(p.metooCount||0),0);
-  const earned=6+ents.length*3+waters+fullWeeks(ents)*10+SEEDS.list.length*2+store.get('mowDays',[]).length*2; const spent=DECO.list.reduce((a,d)=>a+(DECOR_INFO[d.type]?.[1]||0),0); return {earned,spent,left:earned-spent}; }
+  const earned=6+ents.length*3+waters+fullWeeks(ents)*10+SEEDS.list.length*2+store.get('mowDays',[]).length*2+store.get('helpMow',[]).length; const spent=DECO.list.reduce((a,d)=>a+(DECOR_INFO[d.type]?.[1]||0),0); return {earned,spent,left:earned-spent}; }
 const PETAL='<svg viewBox="0 0 24 24" width="16" height="16"><g fill="#F08FA0"><ellipse cx="12" cy="7" rx="3.4" ry="4.6"/><ellipse cx="12" cy="17" rx="3.4" ry="4.6"/><ellipse cx="7" cy="12" rx="4.6" ry="3.4"/><ellipse cx="17" cy="12" rx="4.6" ry="3.4"/></g><circle cx="12" cy="12" r="2.6" fill="#F5C33B"/></svg>';
 function landInfo(){ const G=window.AtmosGarden, nE=myEntries().length; if(!G) return null; const t=G.landTier(nE), next=G.TIERS[t+1]; return {ring:t+1, next, left: next? next-nE : 0}; }
 
 function heroUIHTML(){
   const c=curCity(), n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', W=S.W;
   const dateS=new Intl.DateTimeFormat(LOCALE(),{timeZone:c.tz,weekday:'short',month:'short',day:'numeric'}).format(new Date());
-  const mode=S.visit?'visit':S.deco?'deco':S.mowing?'mow':'home';
+  const mode=S.mowing?'mow':S.visit?'visit':S.deco?'deco':'home';
   // weather chip that unfolds into the details
   let wx=`<div class="wx${S.wxOpen?' open':''}"><div class="wx-head"><button class="wx-city" id="cityBtn">${ICO.pin.replace('<svg','<svg width="13" height="13"')}<span>${esc(cityName(SET.city==='here'?'here':c.id))}</span>${ICO.down}</button></div><button class="wx-chip" id="wxBtn" aria-expanded="${!!S.wxOpen}"><div class="wt">${cw?tR(cw.t):'—'}<span class="deg">°</span></div><div class="wd"><b>${cw?esc(L.cond[cond]):''}</b><span>${esc(dateS)} · ${pad(n.h)}:${pad(n.m)}</span></div><span class="wx-car">${ICO.down}</span></button>`;
   if(S.wxOpen && W && cw){ const idx=W.hours.findIndex(x=>x.day===0&&x.h===n.h), seq=W.hours.slice(Math.max(0,idx),Math.max(0,idx)+6), mp=moonPhase();
@@ -1155,13 +1155,13 @@ function heroUIHTML(){
   if(mode==='visit'){ const nb=neighbors().find(x=>x.key===S.visit)||{nick:S.visit.split('|')[0],place:'',posts:[]};
     h+=`<div class="visit-bar"><span class="lbl">Visiting</span><b>${esc(nb.nick||'someone')}’s garden</b><small>${esc(nb.place||'')} · ${nb.posts.length} plant${nb.posts.length===1?'':'s'}</small></div>`;
     const p=nb.posts[0];
-    h+=`<div class="hero-bottom"><div class="card hero-cta visit-card">${p?`<div class="cta-row">${mark(p.mood,44)}<div><span class="lbl">${esc(L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)))} · ${esc(L.moods[p.mood])}</span><p class="v-q">“${esc(shown(p).text)}”</p></div></div>
+    h+=`<div class="hero-bottom"><button class="mow-fab" id="mowBtn" aria-label="Mow their lawn">${ICO.mow}<span>Help mow</span></button><div class="card hero-cta visit-card">${p?`<div class="cta-row">${mark(p.mood,44)}<div><span class="lbl">${esc(L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)))} · ${esc(L.moods[p.mood])}</span><p class="v-q">“${esc(shown(p).text)}”</p></div></div>
       <div class="v-acts"><button class="chip water" data-metoo="${esc(p.id)}" aria-pressed="${!!p.metooMine}">${ICO.drop}${p.metooMine?L.watered:'Water'}${p.metooCount?' · '+p.metooCount:''}</button><button class="chip" data-plantpost="${esc(p.id)}" ${SEEDS.list.some(x=>x.srcId===p.id)?'disabled style="opacity:.5"':''}>${ICO.seed}${SEEDS.list.some(x=>x.srcId===p.id)?'Seed taken':'Take a seed'}</button></div>`:''}
       <p class="v-hint">Tap any plant to read it. Watered plants grow taller.</p><button class="btn" id="homeBtn">${ICO.back} Fly home</button></div></div>`;
     return h; }
-  if(mode==='mow'){ const done=store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100);
-    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>Mow the lawn</b><small>Drag across the grass to trim it. It grows back over a few days.</small>
-      <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+2</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
+  if(mode==='mow'){ const vn=S.visit&&neighbors().find(n=>n.key===S.visit), done=S.visit?store.get('helpMow',[]).includes(todayKey()+':'+S.visit):store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100), rw=S.visit?1:2;
+    h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back over a few days.</small>
+      <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+${rw}</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
     return h; }
   if(mode==='deco'){ const sel=S.decoSel, cat=S.shopCat||'all', owned={}; (DECO.list||[]).forEach(d=>owned[d.type]=(owned[d.type]||0)+1);
     const items=Object.entries(DECOR_INFO).filter(([t])=>cat==='all'||SHOP_CAT[t]===cat);
@@ -1231,7 +1231,7 @@ function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) re
   closeLayer(); if(S.deco) exitDeco();
   if(!(neighbors().slice(0,48).some(n=>n.key===key))) G.setNeighbors([nb,...neighbors().filter(n=>n.key!==key)].slice(0,48));
   G.cloudRush(true); setTimeout(()=>whoosh(true,`Flying to ${nb.nick||'someone'}’s garden`),850);
-  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData({}); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
+  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
 function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.visit) return; closeLayer();
@@ -1240,11 +1240,14 @@ function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.vis
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
 /* ---- decorating ---- */
-function mowData(){ const d=store.get('mow',{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<4*864e5) o[k]=d[k]; return o; }
+function mowKey(k){ return k?'mow:'+k:'mow'; }
+function mowData(k){ const d=store.get(mowKey(k),{}), now=Date.now(), o={}; for(const k in d) if(now-d[k]<4*864e5) o[k]=d[k]; return o; }
 function enterMow(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; S.mowing=true; S.tidy=0; G.setMow(true,(t,end)=>{ S.tidy=t; const b=$('#tidyBar'); if(b){ b.style.width=Math.round(t*100)+'%'; $('#tidyN').textContent=Math.round(t*100)+'%'; }
-    if(end){ store.set('mow',Object.assign(mowData(),G.mowCells?G.mowCells():{})); }
-    const day=todayKey(), md=store.get('mowDays',[]); if(t>=.8 && !md.includes(day)){ md.push(day); store.set('mowDays',md.slice(-60)); toast('So tidy! +2 petals'); const pb=$('#tidyPet'); if(pb) pb.hidden=false; } }); refreshHero(); }
-function exitMow(){ const G=window.AtmosGarden; S.mowing=false; if(G){ store.set('mow',Object.assign(mowData(),G.mowCells())); G.setMow(false); } refreshHero(); }
+    if(end){ store.set(mowKey(S.visit),Object.assign(mowData(S.visit),G.mowCells?G.mowCells():{})); }
+    const day=todayKey();
+    if(S.visit){ const tag=day+':'+S.visit, hd=store.get('helpMow',[]); if(t>=.8 && !hd.includes(tag)){ hd.push(tag); store.set('helpMow',hd.slice(-200)); toast('A tidy gift for your neighbor! +1 petal'); const pb=$('#tidyPet'); if(pb) pb.hidden=false; } return; }
+    const md=store.get('mowDays',[]); if(t>=.8 && !md.includes(day)){ md.push(day); store.set('mowDays',md.slice(-60)); toast('So tidy! +2 petals'); const pb=$('#tidyPet'); if(pb) pb.hidden=false; } }); refreshHero(); }
+function exitMow(){ const G=window.AtmosGarden; S.mowing=false; if(G){ store.set(mowKey(S.visit),Object.assign(mowData(S.visit),G.mowCells())); G.setMow(false); } refreshHero(); }
 function enterDeco(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; S.deco=true; S.decoSel=null; G.setEdit(true,t=>{ S.decoSel=t; refreshHero(); }); refreshHero(); }
 function exitDeco(){ const G=window.AtmosGarden; S.deco=false; S.decoSel=null; if(G) G.setEdit(false); refreshHero(); }
 function saveDecor(list){ DECO.list=list; store.set('decor',list); if(S.deco) refreshHero(); }

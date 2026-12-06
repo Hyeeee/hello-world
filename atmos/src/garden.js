@@ -206,8 +206,8 @@ function accentTree(kind, r) {
 /* ---------------- distant skyline: soft silhouettes in the haze ---------------- */
 function buildBackdrop(kinds, sky) {
   const g = new THREE.Group(), r = rngOf(hash(kinds.join())), bot = col(sky[2]), mid = col(sky[1]), ink = col('#2A3040');
-  const far = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(mid, .3).lerp(ink, .14), fog: false }), near = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(ink, .36), fog: false }),
-    accent = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(ink, .5), fog: false }), cap = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(col('#ffffff'), .55), fog: false });
+  const far = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(mid, .3).lerp(ink, .22), fog: false }), near = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(ink, .46), fog: false }),
+    accent = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(ink, .6), fog: false }), cap = new THREE.MeshBasicMaterial({ color: bot.clone().lerp(col('#ffffff'), .55), fog: false });
   const D = 46, Y0 = -13, night = bot.r * .3 + bot.g * .59 + bot.b * .11 < .42, lights = []; const at = (a, d = D) => [Math.sin(a) * d, Math.cos(a) * -d];   // a = 0 straight behind the island
   const put = (m, a, d, y = Y0, s = 1) => { const [x, z] = at(a, d); m.position.set(x, y, z); m.lookAt(0, y, 0); m.scale.multiplyScalar(s); g.add(m); return m; };
   const box = (w, h, d2, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d2), m); b.geometry.translate(0, h / 2, 0); return b; };
@@ -256,7 +256,7 @@ function buildBackdrop(kinds, sky) {
     case 'obelisk': { const o = new THREE.Group(); o.add(box(.9, 14, .9, accent)); const tp = cone(.65, 1.4, accent, 4); tp.position.y = 14; tp.rotation.y = Math.PI / 4; o.add(tp); put(o, -.1, D - 4, Y0 + 2); break; }
     case 'mosque': { const m = new THREE.Group(); m.add(box(8, 3, 4, accent)); const dm = new THREE.Mesh(new THREE.SphereGeometry(3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), accent); dm.position.y = 3; m.add(dm);
       [-5, 5, -6.5, 6.5].forEach((x, i) => { const mn = new THREE.Mesh(new THREE.CylinderGeometry(.3, .35, 10 - (i > 1 ? 2 : 0), 8), accent); mn.position.set(x, 5 - (i > 1 ? 1 : 0), 0); m.add(mn); const tp = cone(.4, 1.4, accent, 8); tp.position.set(x, 10 - (i > 1 ? 2 : 0), 0); m.add(tp); }); put(m, .06, D - 4, Y0 + 2.5); break; }
-    case 'gables': for (let i = 0; i < 34; i++) { const a = (r() - .5) * 1.4, h = 4 + r() * 2.5, w = 1.2 + r() * .6; const hs = new THREE.Group(); hs.add(box(w, h, 1.2, near)); const rf = cone(w * .72, 1.6, near, 4); rf.position.y = h; rf.rotation.y = Math.PI / 4; rf.scale.z = .5; hs.add(rf); put(hs, a, D - 3 + r() * 2, Y0 + 1); } break;
+    case 'gables': for (let i = 0; i < 34; i++) { const a = (r() - .5) * 1.4, h = 2.6 + r() * 1.6, w = 1.3 + r() * .6; const hs = new THREE.Group(); hs.add(box(w, h, 1.2, near)); const rf = cone(w * .72, 1.6, near, 4); rf.position.y = h; rf.rotation.y = Math.PI / 4; rf.scale.z = .5; hs.add(rf); put(hs, a, D - 3 + r() * 2, Y0 + 1); } break;
     case 'empire': { const e = new THREE.Group(); [[5, 12], [3.8, 6], [2.6, 5], [1.6, 3]].reduce((y, [w, h]) => { const b = box(w, h, w * .8, accent); b.position.y = y; e.add(b); return y + h; }, 0); const sp = new THREE.Mesh(new THREE.CylinderGeometry(.12, .5, 5, 8), accent); sp.position.y = 28.5; e.add(sp); put(e, .1, D - 2, Y0 + 1); break; }
     case 'church': { const c = cone(2.4, 11, accent, 4); c.scale.z = .5; put(c, .05, D - 4, Y0 + 3); break; }
   }
