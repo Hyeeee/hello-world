@@ -793,6 +793,13 @@ input,textarea{font:inherit;color:inherit}
 @media (max-width:999px){.mow-fab{height:42px;padding:0 14px 0 12px}}
 .sheet>h2,.sheet>.grab,.city-q{flex:none!important}
 .city-q{min-height:56px}
+
+.wx-head{justify-content:space-between}
+.wx-loc{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--ink2);background:rgba(20,20,20,.05)}
+.wx-loc:hover{background:rgba(20,20,20,.1)}
+.wx-loc.on{background:#141414;color:#fff}
+.wx-loc.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1675,6 +1682,7 @@ function mark(m,size=48,force){
 function scribble(w=120,color='currentColor'){return `<svg class="scrib" viewBox="0 0 120 10" preserveAspectRatio="none" style="width:${w}px;color:${color}"><path d="M2 6c18-4 30 2 46-1s32-4 46 0 18 1 24-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" filter="url(#rough)"/></svg>`}
 const HANDRING = `<svg class="ring" viewBox="0 0 50 54" preserveAspectRatio="none"><path d="M27 4C13 3 4 13 4 27s9 24 22 23 21-10 21-24S38 5 24 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" filter="url(#rough)"/></svg>`;
 const ICO = {
+  locate:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>',
   search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
   mow:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l3 9"/><rect x="7" y="11" width="12" height="5" rx="1.5"/><circle cx="9" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/><path d="M12 11V8.5M15 11V9M18 11V8"/></svg>',
   shop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.4 4.8A1 1 0 0 1 6.4 4h11.2a1 1 0 0 1 1 .8L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.1 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1 2.5 2.6 2.5S20 10.9 20 9.5"/><path d="M5.5 12v7a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7"/><path d="M10 20v-4.5h4V20"/></svg>',
@@ -1859,7 +1867,7 @@ function heroUIHTML(){
   const dateS=new Intl.DateTimeFormat(LOCALE(),{timeZone:c.tz,weekday:'short',month:'short',day:'numeric'}).format(new Date());
   const mode=S.mowing?'mow':S.visit?'visit':S.deco?'deco':'home';
   // weather chip that unfolds into the details
-  let wx=`<div class="wx${S.wxOpen?' open':''}"><div class="wx-head"><button class="wx-city" id="cityBtn">${ICO.pin.replace('<svg','<svg width="13" height="13"')}<span>${esc(cityName(SET.city==='here'?'here':c.id))}</span>${ICO.down}</button></div><button class="wx-chip" id="wxBtn" aria-expanded="${!!S.wxOpen}"><div class="wt">${cw?tR(cw.t):'—'}<span class="deg">°</span></div><div class="wd"><b>${cw?esc(L.cond[cond]):''}</b><span>${esc(dateS)} · ${pad(n.h)}:${pad(n.m)}</span></div><span class="wx-car">${ICO.down}</span></button>`;
+  let wx=`<div class="wx${S.wxOpen?' open':''}"><div class="wx-head"><button class="wx-city" id="cityBtn">${ICO.pin.replace('<svg','<svg width="13" height="13"')}<span>${esc(cityName(SET.city==='here'?'here':c.id))}</span>${ICO.down}</button><button class="wx-loc${SET.city==='here'?' on':''}" id="locBtn" aria-label="Use my location" title="Use my location">${ICO.locate}</button></div><button class="wx-chip" id="wxBtn" aria-expanded="${!!S.wxOpen}"><div class="wt">${cw?tR(cw.t):'—'}<span class="deg">°</span></div><div class="wd"><b>${cw?esc(L.cond[cond]):''}</b><span>${esc(dateS)} · ${pad(n.h)}:${pad(n.m)}</span></div><span class="wx-car">${ICO.down}</span></button>`;
   if(S.wxOpen && W && cw){ const idx=W.hours.findIndex(x=>x.day===0&&x.h===n.h), seq=W.hours.slice(Math.max(0,idx),Math.max(0,idx)+6), mp=moonPhase();
     const aqi=W.aqi?Math.round(W.aqi[n.h]??W.aqi[0]):null;
     wx+=`<div class="wx-panel"><div class="wx-det"><span>${L.feels} <b>${tR(cw.feels)}°</b></span><span>H <b>${tR(W.hi)}°</b> · L <b>${tR(W.lo)}°</b></span><span>${L.hum} <b>${Math.round(cw.hum)}%</b></span></div>
@@ -2265,6 +2273,7 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#beginBtn')||t.closest('#orb')) return openFlow();
   if(t.closest('#cityBtn')) return openCitySheet();
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
+  if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
   if(t.closest('#mowBtn')){ enterMow(); return; }
   if(t.closest('#mowDone')){ exitMow(); return; }
   const sc=t.closest('[data-shopcat]'); if(sc){ S.shopCat=sc.dataset.shopcat; refreshHero(); return; }
