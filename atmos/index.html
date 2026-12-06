@@ -847,6 +847,21 @@ input,textarea{font:inherit;color:inherit}
 }
 @media (max-width:999px){.tabs{height:auto!important;min-height:0!important;padding-bottom:4px!important}}
 @media (max-width:999px){body[data-tab=today] .hero-bottom{transform:translateY(7px)}}
+
+/* account card */
+.acct{padding:18px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.acct-t b{display:block;font-size:17px;font-weight:500}.acct-t small{display:block;font-size:13px;color:var(--mut);margin-top:3px;line-height:1.4}
+.acct-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#141414!important;box-shadow:inset 0 0 0 1px var(--line);height:48px}
+.acct-g svg{width:18px;height:18px}
+.acct-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px}.acct-or::before,.acct-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.acct-mail{display:flex;gap:8px}.acct-mail input{flex:1;min-width:0;height:48px;border-radius:24px;border:1px solid var(--line);background:#FAF9F6;padding:0 18px;font:inherit;font-size:15px}
+.acct-mail .btn{width:auto;flex:none;height:48px;padding:0 18px}
+.acct-sent{color:#3E7D3A;font-size:13px}
+.acct.on{flex-direction:row;align-items:center;justify-content:space-between}
+.acct-me{display:flex;align-items:center;gap:12px;min-width:0}.acct-me img,.acct-av{width:42px;height:42px;border-radius:21px;flex:none;object-fit:cover}
+.acct-av{display:grid;place-items:center;background:#141414;color:#fff;font-weight:600}
+.acct-me b{display:block;font-size:15px;font-weight:500}.acct-me small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.acct-mail{flex-direction:column}.acct-mail .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -1742,6 +1757,7 @@ function mark(m,size=48,force){
 function scribble(w=120,color='currentColor'){return `<svg class="scrib" viewBox="0 0 120 10" preserveAspectRatio="none" style="width:${w}px;color:${color}"><path d="M2 6c18-4 30 2 46-1s32-4 46 0 18 1 24-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" filter="url(#rough)"/></svg>`}
 const HANDRING = `<svg class="ring" viewBox="0 0 50 54" preserveAspectRatio="none"><path d="M27 4C13 3 4 13 4 27s9 24 22 23 21-10 21-24S38 5 24 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" filter="url(#rough)"/></svg>`;
 const ICO = {
+  google:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>',
   move:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="m9 5.5 3-2.5 3 2.5M9 18.5l3 2.5 3-2.5M5.5 9 3 12l2.5 3M18.5 9l2.5 3-2.5 3"/></svg>',
   locate:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>',
   search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
@@ -2004,6 +2020,7 @@ function openSeedSheet(){ const sd=seedOffer(); if(!sd) return; const d=shown(sd
 
 /* ---- places and residents ---- */
 function nearestCityId(lat,lon){ let best=null, bd=1e9; for(const c of CITIES){ const d=Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*Math.PI/180)); if(d<bd){bd=d;best=c;} } return bd<1.6?best.id:''; }  // within ~150 km
+function confirmSoft(m){ try{ return window.confirm(m); }catch(e){ return true; } }
 function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?nearestCityId(c.lat,c.lon):c.id}; }
 function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:(p&&CITY[p.city])?p.city:(ll?nearestCityId(ll[0],ll[1]):'')}; }
 function myResident(){ const ents=myEntries(), t=ents.find(e=>dKey(e.createdAt)===todayKey()), li=landInfo(), say=[];
@@ -2319,12 +2336,23 @@ function startGlobe(){
 }
 
 /* =============================== Me =============================== */
+function accountHTML(){
+  const u=AUTH.user;
+  if(u){ const nm=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||u.email||'Signed in', av=u.user_metadata&&u.user_metadata.avatar_url;
+    return `<div class="card acct on"><div class="acct-me">${av?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">`:`<span class="acct-av">${esc((nm[0]||'?').toUpperCase())}</span>`}<div><b>${esc(nm)}</b><small>${esc(u.email||'')} · garden synced on every device</small></div></div><button class="chip" id="outBtn">Sign out</button></div>`; }
+  return `<div class="card acct"><div class="acct-t"><b>Keep your garden everywhere</b><small>Sign in to see the same garden on your phone and computer. Your entries on this device come with you.</small></div>
+    <button class="btn acct-g" id="gBtn">${ICO.google}Continue with Google</button>
+    <div class="acct-or"><span>or</span></div>
+    <form class="acct-mail" id="mailForm"><input id="mailIn" type="email" placeholder="you@example.com" autocomplete="email" required><button class="btn" id="mailBtn" type="submit">Email me a link</button></form>
+    ${AUTH.sent?`<small class="acct-sent">Check ${esc(AUTH.sent)} for your sign-in link.</small>`:''}</div>`;
+}
 function meHTML(){
   const ents=myEntries(), pt=petals(), li=landInfo();
   const seg=(key,items,val)=>`<div class="seg in" data-seg="${key}">${items.map((t,i)=>`<button data-v="${i}" aria-pressed="${val===i}">${esc(t)}</button>`).join('')}</div>`;
   const tg=(key,on)=>`<button class="tg" role="switch" aria-checked="${on}" data-tg="${key}"></button>`;
   return `<div class="me"><header class="ph"><h1>${esc(SET.nick||'Me')}</h1></header>
   <div class="mstats"><div class="card"><span class="lbl">${L.total}</span><div class="big-n">${ents.length}</div></div><div class="card"><span class="lbl">${L.streak}</span><div class="big-n">${streak(ents)}</div></div><div class="card"><span class="lbl">Petals</span><div class="big-n pn">${PETAL}${pt.left}</div></div><div class="card"><span class="lbl">Island</span><div class="big-n">Ring ${li?li.ring:1}</div><small class="mut">${li&&li.next?`${li.left} more entr${li.left===1?'y':'ies'} to grow`:''}</small></div></div>
+  ${accountHTML()}
   <div class="me-list card">
    <section class="set"><h3>${L.name}</h3><input class="field" id="nickIn" maxlength="24" placeholder="${esc(L.namePh)}" value="${esc(SET.nick)}"></section>
    <section class="set"><h3>${L.tone}</h3>${seg('tone',L.toneN,SET.tone)}<p class="mut" style="margin-top:10px;font-size:14px">“${esc(L.q[SET.tone].calm)}”</p></section>
@@ -2340,6 +2368,8 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#cityBtn')) return openCitySheet();
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
   if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
+  if(t.closest('#gBtn')){ signInGoogle(); return; }
+  if(t.closest('#outBtn')){ if(confirmSoft('Sign out? This device will start a fresh garden until you sign in again.')) signOut(); return; }
   if(t.closest('#arrBtnM')){ $('#arrBtn')&&$('#arrBtn').click(); return; }
   if(t.closest('#mowBtnM')){ enterMow(); return; }
   if(t.closest('#arrBtn')){ const G=window.AtmosGarden; if(!G||!G.mounted) return; S.arranging=true; G.setArrange(true,m=>store.set('pos',m)); refreshHero(); return; }
@@ -2379,6 +2409,7 @@ $('#view').addEventListener('click',async e=>{
     if(key==='marks') SET.marks=v; else if(key==='tone') SET.tone=v; else if(key==='unit') SET.unit=v?'F':'C'; else if(key==='lang'){ SET.lang=v?'ko':'en'; L=I18N[SET.lang]; }
     saveSet(); render(); return; }
 });
+$('#view').addEventListener('submit',e=>{ if(e.target.id==='mailForm'){ e.preventDefault(); const v=($('#mailIn')||{}).value; if(v) signInEmail(v.trim()); } });
 $('#view').addEventListener('change',e=>{ if(e.target.id==='nickIn'){ SET.nick=e.target.value.trim().slice(0,24); saveSet(); if(sb) rpc('set_nick',{...sbAuth(),p_nick:SET.nick||null}).catch(()=>{}); } });
 
 /* =============================== city sheet =============================== */
@@ -2507,6 +2538,26 @@ function newDevice(){ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomVa
 const mapRow=r=>({id:r.id,mine:!!r.is_mine,nick:r.nick,mood:r.mood,text:r.body,city:r.city,place:r.place,temp:r.temp,cond:r.cond,createdAt:Date.parse(r.created_at),metooCount:r.metoo_count||0,metooMine:!!r.metoo_mine,photo:r.photo||null});
 async function sbLoadFeed(){ let rows; try{rows=await rpc('feed_v2',{p_device:sb.id,p_limit:150})}catch(e){rows=await rpc('feed',{p_device:sb.id,p_limit:150})} const first=!S.feedLoaded; S.feedLoaded=true; S.posts=(rows||[]).map(mapRow); if(first) S.forceHome=true; if(!S.flow && !$('#layer').innerHTML) render(); }
 async function sbLoadPrivate(){ let rows; try{rows=await rpc('my_private_v2',sbAuth())}catch(e){rows=await rpc('my_private',sbAuth())} S.priv=(rows||[]).map(r=>({...mapRow(r),mine:true})); if(!S.flow) render(); }
+/* ---- accounts: Supabase Auth on top of the device key ---- */
+let SBA=null; const AUTH={user:null,sent:null};
+const AUTH_BACK=()=>location.origin+location.pathname;
+async function authClient(){ if(SBA) return SBA; const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  SBA=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  SBA.auth.onAuthStateChange((ev,ses)=>{ const was=AUTH.user&&AUTH.user.id; AUTH.user=ses?ses.user:null; if(AUTH.user&&AUTH.user.id!==was) setTimeout(claimAccount,0); if(!AUTH.user||AUTH.user.id!==was) render(); });
+  return SBA; }
+async function initAuth(){ try{ const c=await authClient(); const {data}=await c.auth.getSession(); AUTH.user=data&&data.session?data.session.user:null;
+    if(/[?&](code|error)=/.test(location.search)) history.replaceState(null,'',location.pathname+location.hash);
+    if(AUTH.user) await claimAccount(); render(); }catch(e){ console.warn('auth',e); } }
+async function claimAccount(){ if(!sb||!SBA||!AUTH.user||S.claiming) return; S.claiming=true;
+  try{ const {data,error}=await SBA.rpc('claim_account',{p_device:sb.id,p_secret:sb.secret}); if(error) throw error; const row=Array.isArray(data)?data[0]:data;
+    if(row&&row.acct_device){ const moved=row.acct_device!==sb.id; if(moved){ sb={id:row.acct_device,secret:row.acct_secret}; try{localStorage.setItem('atmos.device',JSON.stringify(sb))}catch(e){} }
+      if(moved||row.is_new){ try{const n=await rpc('get_nick',sbAuth()); if(n){SET.nick=String(n).slice(0,24);saveSet()}}catch(e){}
+        await Promise.allSettled([sbLoadFeed(),sbLoadPrivate()]); S.forceHome=true; toast(row.is_new?'Your garden is saved to your account':'Your garden is here — synced'); render(); } } }
+  catch(e){ console.warn('claim',e); toast('Signed in, but syncing failed. Try again later.'); }
+  finally{ S.claiming=false; } }
+async function signInGoogle(){ try{ const c=await authClient(); const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_BACK()}}); if(error) throw error; }catch(e){ toast('Google sign-in is not available yet'); console.warn(e); } }
+async function signInEmail(email){ try{ const c=await authClient(); const {error}=await c.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_BACK()}}); if(error) throw error; AUTH.sent=email; render(); }catch(e){ toast(/rate/i.test(e.message||'')?'Too many emails — try again in a bit':'Could not send the link'); console.warn(e); } }
+async function signOut(){ try{ const c=await authClient(); await c.auth.signOut(); }catch(e){} try{localStorage.removeItem('atmos.device')}catch(e){} AUTH.user=null; location.reload(); }
 async function startSupabase(){
   if(typeof fetch!=='function'||!window.crypto) return;
   let dev=null; try{dev=JSON.parse(localStorage.getItem('atmos.device')||'null')}catch(e){}   // same device as v1/v2, so old entries carry over
@@ -2523,6 +2574,7 @@ async function startSupabase(){
   if(S.local.length){ const pending=[...S.local].reverse(); for(const p of pending){ try{ await rpc('create_post_v2',{...sbAuth(),p_nick:p.nick||'anon',p_mood:p.mood,p_body:p.text,p_city:p.city,p_place:p.place,p_temp:p.temp??0,p_cond:p.cond,p_private:!!p.private,p_photo:p.photo||null}); S.local=S.local.filter(x=>x.id!==p.id); store.set('local',S.local); }catch(e){ break; } } }
   await Promise.allSettled([sbLoadFeed(),sbLoadPrivate()]);
   rpc('track_visit',{p_device:sb.id}).catch(()=>{});
+  initAuth();
   setInterval(()=>{ if(!document.hidden && !S.flow) sbLoadFeed().catch(()=>{}); },30000);
 }
 
