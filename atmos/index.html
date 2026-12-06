@@ -779,6 +779,18 @@ input,textarea{font:inherit;color:inherit}
 .city-q svg{width:20px;height:20px;flex:none}
 .city-q input{font-size:17px;height:100%}
 .city-q input::-webkit-search-cancel-button{cursor:pointer}
+
+/* shop: same height as the nav pill */
+@media (min-width:1000px){
+  .hero-right .shop-btn{height:56px!important;border-radius:28px!important;padding:0 6px 0 18px!important;gap:10px;font-size:15px}
+  .hero-right .shop-btn b{height:44px;border-radius:22px;padding:0 14px 0 10px;font-size:15px}
+}
+/* mower sits above the bottom card, on the right */
+.hero-bottom{position:absolute}
+.mow-fab{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(0,0,0,.14);color:#2F5A2A;font-size:14px;font-weight:500}
+.mow-fab svg{width:22px;height:22px}
+.mow-fab:hover{background:#fff}
+@media (max-width:999px){.mow-fab{height:42px;padding:0 14px 0 12px}}
 </style>
 </head>
 <body>
@@ -876,111 +888,57 @@ function greenFor(r, wx, base = '#3E7D3A') {
 }
 
 /* ---------------- the six mood plants ---------------- */
+/* ---------------- the six mood plants: chunky, round, toy-like ---------------- */
+const TOY = (c, o) => mat('toy' + c, Object.assign({ color: c, roughness: .55, side: THREE.FrontSide }, o));
+function ball(r0, c, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(G.toyBall || (G.toyBall = new THREE.SphereGeometry(1, 20, 14)), typeof c === 'string' ? TOY(c) : c); m.position.set(x, y, z); m.scale.set(r0 * sx, r0 * sy, r0 * sz); m.castShadow = true; m.receiveShadow = true; return m; }
+function stem(h, rad, c, bend = 0) { const pts = [0, .5, 1].map(t => new THREE.Vector3(Math.sin(t * 1.6) * bend * t, t * h, 0)); return tube(pts, rad, rad * .8, TOY(c), 10); }
+function toyLeaf(c, len, w) { const g = new THREE.Group(); const l = ball(1, c, 0, 0, len / 2, w, .28 * w, len / 2); g.add(l); return g; }
+function hue(c, r, d = .03) { return '#' + col(c).offsetHSL((r() - .5) * d, 0, (r() - .5) * .05).getHexString(); }
 const PLANTS = {
-  radiant(r, wx) {   // sunflower
-    const g = new THREE.Group(), H = 1.7 + r() * .7 + (wx.wet ? .25 : 0), lean = (r() - .5) * .25;
-    const pts = [0, .33, .66, 1].map(t => new THREE.Vector3(Math.sin(t * 2) * lean * t, t * H, Math.cos(t * 3) * lean * .5 * t));
-    const st = tube(pts, .045, .028, mat('sunStem', { color: '#4F7A2E' })); g.add(st.mesh);
-    const L = inst(G.leafWide, mat('sunLeaf', { color: '#fff' }), 7);
-    for (let i = 0; i < 7; i++) { const t = .15 + i * .1, p = st.curve.getPointAt(t), a = i * 2.4 + r(); const d = new THREE.Vector3(Math.cos(a), .45, Math.sin(a));
-      placeInst(L, i, p, d, r() * 3, .42 - i * .03, .5 - i * .035, null, greenFor(r, wx, '#4D8A33')); }
-    g.add(L);
-    const top = st.curve.getPointAt(1), face = new THREE.Vector3(.2 + r() * .3, .35, .9).normalize();
-    const head = new THREE.Group(); head.position.copy(top); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), face); g.add(head);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .08, 28), mat('sunDisc', { color: '#3A2412', roughness: 1 })); disc.rotation.x = Math.PI / 2; disc.castShadow = true; head.add(disc);
-    const seeds = inst(G.sphere, mat('sunSeed', { color: '#24160A', roughness: 1 }), 90);
-    for (let i = 0; i < 90; i++) { const rr = .22 * Math.sqrt(i / 90), a = i * 2.39996; placeInst(seeds, i, new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, .045), new THREE.Vector3(0, 0, 1), 0, .018, .018, .018, col(i % 3 ? '#3B2510' : '#5A3A16')); }
-    head.add(seeds);
-    const open = wx.sun ? 1 : wx.wet ? .55 : .8, np = 30, P = inst(G.petal, mat('sunPetal', { color: '#fff' }), np);
-    for (let i = 0; i < np; i++) { const a = i / np * Math.PI * 2 + (i % 2) * .1, rr = .2 + (i % 2) * .02; const d = new THREE.Vector3(Math.cos(a), Math.sin(a), (1 - open) * 1.4 + (i % 2) * .15);
-      placeInst(P, i, new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, (i % 2) * -.015), d, Math.PI / 2, .3, .36 + r() * .06, null, col(i % 2 ? '#F2A900' : '#FFC21A').offsetHSL(0, 0, (r() - .5) * .08)); }
-    head.add(P); head.scale.setScalar(1.25);
+  radiant(r, wx) {   // round sunflower
+    const g = new THREE.Group(), H = 1.25 + r() * .35 + (wx.wet ? .15 : 0);
+    const st = stem(H, .07, '#5BA343', (r() - .5) * .2); g.add(st.mesh);
+    [[.35, .9], [.6, -2.2]].forEach(([t, a]) => { const lf = toyLeaf('#6DBB4E', .42, .26); lf.position.copy(st.curve.getPointAt(t)); lf.rotation.set(-.5, a, 0); g.add(lf); });
+    const top = st.curve.getPointAt(1), head = new THREE.Group(); head.position.copy(top); head.rotation.x = -.35; g.add(head);
+    const n = 12, pc = hue('#FFC83A', r);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const pt = ball(.17, pc, Math.cos(a) * .3, Math.sin(a) * .3, 0, 1, 1.05, .45); head.add(pt); }
+    head.add(ball(.24, '#8A5326', 0, 0, .05, 1, 1, .55)); head.add(ball(.2, '#6B3E1C', 0, 0, .1, 1, 1, .35));
     return g;
   },
-  calm(r, wx) {      // fern
-    const g = new THREE.Group(), n = 11 + Math.floor(r() * 5), len = 1.1 + r() * .5 + (wx.wet ? .2 : 0);
-    const per = 26, LF = inst(G.leaflet, mat('fernLeaf', { color: '#fff' }), n * per * 2);
-    let k = 0;
-    for (let f = 0; f < n; f++) {
-      const a = f / n * Math.PI * 2 + r() * .4, rise = .55 + r() * .35;
-      const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-      const pts = [0, .35, .7, 1].map(t => dir.clone().multiplyScalar(t * len * .9).add(new THREE.Vector3(0, Math.sin(t * Math.PI * .85) * len * rise, 0)));
-      const st = tube(pts, .014, .004, mat('fernStem', { color: '#3C5E2A' }), 14); g.add(st.mesh);
-      for (let i = 0; i < per; i++) {
-        const t = .12 + i / per * .86, p = st.curve.getPointAt(t), tan = st.curve.getTangentAt(t), side = new THREE.Vector3().crossVectors(tan, UP).normalize();
-        const sz = (1 - t) * .22 + .04;
-        for (const sgn of [1, -1]) { const d = side.clone().multiplyScalar(sgn).add(tan.clone().multiplyScalar(.35)).add(new THREE.Vector3(0, .25, 0));
-          placeInst(LF, k++, p, d, 0, sz * .55, sz, null, greenFor(r, wx, '#3F8F4E')); }
-      }
-    }
-    LF.count = k; g.add(LF); return g;
+  calm(r, wx) {      // chubby leafy clump
+    const g = new THREE.Group(), n = 6 + (r() * 3 | 0), c = hue('#4FB585', r);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * .4, len = .55 + r() * .25; const lf = toyLeaf(i % 2 ? c : hue('#6CCB9A', r), len, .3); lf.position.y = .08; lf.rotation.set(-(.55 + r() * .35), a, 0); g.add(lf); }
+    g.add(ball(.18, '#3FA374', 0, .14, 0, 1, .8, 1));
+    return g;
   },
   cozy(r, wx) {      // round shrub with berries
-    const g = new THREE.Group(), R = .55 + r() * .25, H = .75 + r() * .2 + (wx.wet ? .1 : 0), n = 520;
-    const LF = inst(G.leaf, mat('shrubLeaf', { color: '#fff' }), n);
-    const twigs = tube([new THREE.Vector3(0, 0, 0), new THREE.Vector3(.05, .3, 0), new THREE.Vector3(0, .6, .05)], .05, .02, mat('bark', { color: '#5B4532' }), 8); g.add(twigs.mesh);
-    for (let i = 0; i < n; i++) {
-      const u = r() * 2 - 1, th = r() * Math.PI * 2, s = Math.sqrt(1 - u * u), rr = .75 + r() * .3;
-      const nrm = new THREE.Vector3(s * Math.cos(th), Math.abs(u) * .9 + .1, s * Math.sin(th)).normalize();
-      const p = new THREE.Vector3(nrm.x * R * rr, H * .55 + nrm.y * H * .55 * rr, nrm.z * R * rr);
-      const autumn = r() < .14; placeInst(LF, i, p, nrm.clone().add(new THREE.Vector3((r() - .5), r() * .5, (r() - .5))), r() * 6, .1, .16, null, autumn ? col(r() < .5 ? '#E07A3A' : '#C9562B') : greenFor(r, wx, '#356B33'));
-    }
-    g.add(LF);
-    const nb = 34, B = inst(G.sphere, mat('berry', { color: '#fff', roughness: .35 }), nb);
-    for (let i = 0; i < nb; i++) { const u = r() * 1.6 - .6, th = r() * Math.PI * 2, s = Math.sqrt(Math.max(0, 1 - u * u)); const p = new THREE.Vector3(s * Math.cos(th) * R * 1.02, H * .55 + u * H * .55, s * Math.sin(th) * R * 1.02);
-      placeInst(B, i, p, UP, 0, .045, .045, .045, col(r() < .7 ? '#C8361B' : '#EE6A2E')); }
-    g.add(B); return g;
+    const g = new THREE.Group(), gc = hue('#4E9A45', r);
+    [[0, .42, 0, .48], [-.28, .3, .1, .34], [.3, .3, -.05, .36], [.05, .7, -.05, .3]].forEach(([x, y, z, k]) => g.add(ball(k, gc, x, y, z, 1, .9, 1)));
+    for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, e = .1 + r() * .9; const d = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e) * .8, Math.sin(a) * Math.cos(e)).multiplyScalar(.52); g.add(ball(.075, i % 3 ? '#F2603E' : '#FF8A3D', d.x, .45 + d.y, d.z)); }
+    return g;
   },
-  foggy(r, wx) {     // pampas grass
-    const g = new THREE.Group(), n = 70, H = 1.1 + r() * .3;
-    const B = inst(G.blade, mat('pampasBlade', { color: '#fff' }), n);
-    for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, out = .35 + r() * .6; const d = new THREE.Vector3(Math.cos(a) * out, 1, Math.sin(a) * out);
-      placeInst(B, i, new THREE.Vector3(Math.cos(a) * .06, 0, Math.sin(a) * .06), d, a, 1.4, H * (.7 + r() * .5), 1.4, lerpC('#7D8B5A', '#B8AE80', r() * .6)); }
-    g.add(B);
-    const np = 7, per = 70, P = inst(G.plume, mat('plume', { color: '#fff', roughness: 1, transparent: true, opacity: .92 }), np * per); let k = 0;
-    for (let j = 0; j < np; j++) {
-      const a = r() * Math.PI * 2, lean = .1 + r() * .25, h = H * (1.45 + r() * .5);
-      const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * lean * .3, h * .5, Math.sin(a) * lean * .3), new THREE.Vector3(Math.cos(a) * lean, h, Math.sin(a) * lean)];
-      const st = tube(pts, .012, .007, mat('pampasStem', { color: '#A8A07A' }), 10); g.add(st.mesh);
-      for (let i = 0; i < per; i++) { const t = .72 + (i / per) * .28, p = st.curve.getPointAt(t), w = Math.sin((t - .72) / .28 * Math.PI) * .09 + .02;
-        const off = new THREE.Vector3((r() - .5) * w * 2, (r() - .5) * .05, (r() - .5) * w * 2);
-        placeInst(P, k++, p.clone().add(off), new THREE.Vector3(off.x, 1, off.z), r() * 6, .028, .09 + r() * .05, .028, lerpC('#EFE6D0', wx.fog ? '#DADDE0' : '#E3CFA5', r())); }
-    }
-    g.add(P); return g;
+  foggy(r, wx) {     // fluffy cotton puffs
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), b = (r() - .5) * .6; const h = .9 + r() * .4 - i * .12; const st = stem(h, .035, '#8FAE7A', b); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); g.add(ball(.2, '#F4EFE3', tp.x, tp.y + .1, tp.z, 1, 1.35, 1)); g.add(ball(.13, '#FFFFFF', tp.x + .06, tp.y + .2, tp.z + .04)); }
+    for (let i = 0; i < 4; i++) { const lf = toyLeaf('#8FAE7A', .4, .14); lf.rotation.set(-.7, i * 1.6 + r(), 0); g.add(lf); }
+    return g;
   },
   blue(r, wx) {      // bluebells
-    const g = new THREE.Group(), ns = 6 + Math.floor(r() * 4);
-    const LV = inst(G.leafThin, mat('bbLeaf', { color: '#fff' }), 12);
-    for (let i = 0; i < 12; i++) { const a = r() * Math.PI * 2; placeInst(LV, i, new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * .55, 1, Math.sin(a) * .55), a, .12, .55 + r() * .35, null, greenFor(r, wx, '#3D7A45')); }
-    g.add(LV);
-    const per = 7, BL = inst(G.bell, mat('bell', { color: '#fff', roughness: .5 }), ns * per); let k = 0;
-    for (let s = 0; s < ns; s++) {
-      const a = r() * Math.PI * 2, out = .08 + r() * .2, h = .55 + r() * .35 + (wx.wet ? .1 : 0), arch = .22 + r() * .12;
-      const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-      const pts = [new THREE.Vector3(0, 0, 0), dir.clone().multiplyScalar(out).setY(h * .7), dir.clone().multiplyScalar(out + arch * .8).setY(h), dir.clone().multiplyScalar(out + arch * 1.3).setY(h * .86)];
-      const st = tube(pts, .012, .006, mat('bbStem', { color: '#3F6B3A' }), 14); g.add(st.mesh);
-      for (let i = 0; i < per; i++) { const t = .55 + i / per * .45, p = st.curve.getPointAt(t);
-        _m.compose(p.clone().add(new THREE.Vector3(0, -.03, 0)), new THREE.Quaternion().setFromAxisAngle(dir, (r() - .5) * .5), new THREE.Vector3(1, 1, 1).multiplyScalar(.38 + (1 - t) * .3));
-        BL.setMatrixAt(k, _m); BL.setColorAt(k, lerpC('#3550C8', '#6E7FE6', r()).lerp(col('#C9D3FF'), wx.snow ? .3 : 0)); k++; }
-    }
-    BL.count = k; g.add(BL); return g;
+    const g = new THREE.Group(), bc = hue('#6E9BF0', r);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .8 + r() * .35; const st = stem(h, .035, '#5BA343', .25); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); const bell = new THREE.Mesh(new THREE.SphereGeometry(.16, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), TOY(bc, { side: THREE.DoubleSide })); bell.position.set(tp.x, tp.y - .08, tp.z); bell.scale.set(1, 1.15, 1); bell.castShadow = true; g.add(bell);
+      g.add(ball(.05, '#FFF6C8', tp.x, tp.y - .2, tp.z)); }
+    for (let i = 0; i < 3; i++) { const lf = toyLeaf('#6DBB4E', .38, .2); lf.rotation.set(-.6, i * 2.1 + r(), 0); g.add(lf); }
+    return g;
   },
-  stormy(r, wx) {    // thistle
-    const g = new THREE.Group(), nh = 3 + Math.floor(r() * 3), H = 1.0 + r() * .5;
-    const LV = inst(G.spiky, mat('thLeaf', { color: '#fff' }), 10);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + r() * .3; placeInst(LV, i, new THREE.Vector3(0, .02, 0), new THREE.Vector3(Math.cos(a), .35, Math.sin(a)), a, .3, .55 + r() * .2, null, greenFor(r, wx, '#5E7F57').lerp(col('#8FA39A'), .25)); }
-    g.add(LV);
-    const per = 60, BR = inst(G.needle, mat('thBrush', { color: '#fff', roughness: .6 }), nh * per), BS = inst(G.ico, mat('thBase', { color: '#fff', flatShading: true }), nh); let k = 0;
-    for (let j = 0; j < nh; j++) {
-      const a = r() * Math.PI * 2, lean = .1 + r() * .3, h = H * (.75 + r() * .35);
-      const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * lean * .3, h * .5, Math.sin(a) * lean * .3), new THREE.Vector3(Math.cos(a) * lean, h, Math.sin(a) * lean)];
-      const st = tube(pts, .022, .012, mat('thStem', { color: '#617A4F' }), 10); g.add(st.mesh);
-      const top = st.curve.getPointAt(1);
-      placeInst(BS, j, top, UP, 0, .085, .1, .085, col('#6E8B5E'));
-      for (let i = 0; i < per; i++) { const u = r() * .9 + .1, th = r() * Math.PI * 2, s = Math.sqrt(1 - u * u); const d = new THREE.Vector3(s * Math.cos(th) * .6, u, s * Math.sin(th) * .6);
-        placeInst(BR, k++, top.clone().add(new THREE.Vector3(0, .05, 0)), d, 0, 1.4, .16 + r() * .05, 1.4, lerpC('#7B3FA0', '#B25BD0', r())); }
-    }
-    BR.count = k; g.add(BR, BS); return g;
+  stormy(r, wx) {    // purple pom-pom flowers
+    const g = new THREE.Group(), pc = hue('#9A6AD8', r);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + r(), h = .9 + r() * .4; const st = stem(h, .04, '#4E8A4A', (r() - .5) * .3); st.mesh.rotation.y = a; g.add(st.mesh);
+      const tp = st.curve.getPointAt(1).applyAxisAngle(UP, a); g.add(ball(.09, '#4E8A4A', tp.x, tp.y, tp.z));
+      const pom = new THREE.Group(); pom.position.set(tp.x, tp.y + .14, tp.z); pom.add(ball(.15, pc, 0, 0, 0)); for (let k = 0; k < 10; k++) { const v = new THREE.Vector3(r() - .5, r() * .8, r() - .5).normalize().multiplyScalar(.14); pom.add(ball(.06, '#B48CEB', v.x, v.y, v.z)); } g.add(pom); }
+    for (let i = 0; i < 5; i++) { const lf = toyLeaf('#5E9A55', .45, .2); lf.rotation.set(-.35, i * 1.26 + r(), 0); g.add(lf); }
+    return g;
   },
 };
 
@@ -992,25 +950,13 @@ function birchTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); return t;
 }
 let BIRCH_TEX = null;
-function birch(r) {
-  BIRCH_TEX ||= birchTexture();
-  const g = new THREE.Group(), barkM = mat('birch', { map: BIRCH_TEX, roughness: .9, side: THREE.FrontSide });
-  const tips = [];
-  function branch(from, dir, len, rad, depth) {
-    const end = from.clone().add(dir.clone().multiplyScalar(len));
-    const mid = from.clone().lerp(end, .5).add(new THREE.Vector3((r() - .5) * len * .15, 0, (r() - .5) * len * .15));
-    g.add(tube([from, mid, end], rad, rad * .62, barkM, 8).mesh);
-    if (depth === 0 || len < .35) { tips.push(end); return; }
-    const nb = depth > 2 ? 2 : 3;
-    for (let i = 0; i < nb; i++) { const a = r() * Math.PI * 2, d = dir.clone().add(new THREE.Vector3(Math.cos(a) * .7, .35 + r() * .3, Math.sin(a) * .7)).normalize();
-      branch(end, d, len * (.62 + r() * .15), rad * .6, depth - 1); }
-    if (depth > 1) tips.push(end);
-  }
-  branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3((r() - .5) * .1, 1, (r() - .5) * .1).normalize(), 2.0 + r() * .5, .11, 4);
-  const per = 110, LF = inst(G.leaf, mat('birchLeaf', { color: '#fff' }), tips.length * per); let k = 0;
-  for (const t of tips) for (let i = 0; i < per; i++) { const off = new THREE.Vector3((r() - .5) * .9, (r() - .4) * .7, (r() - .5) * .9);
-    placeInst(LF, k++, t.clone().add(off), off.clone().add(new THREE.Vector3(0, .6, 0)), r() * 6, .11, .16, null, lerpC('#7FA641', '#B9C95A', r()).offsetHSL(0, 0, (r() - .5) * .08)); }
-  LF.count = k; g.add(LF); g.scale.setScalar(1.15); return g;
+function birch(r) {   // a round toy tree for each completed week
+  const g = new THREE.Group(), H = 1.5 + r() * .3;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.11, .16, H, 12), TOY('#9A6A45')); tr.position.y = H / 2; tr.castShadow = true; g.add(tr);
+  const c1 = hue('#5DB14A', r), c2 = hue('#7CC95B', r);
+  [[0, H + .35, 0, .75], [-.42, H + .1, .15, .5], [.45, H + .15, -.1, .52], [.05, H + .72, -.05, .48]].forEach(([x, y, z, k], i) => g.add(ball(k, i % 2 ? c2 : c1, x, y, z)));
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(); g.add(ball(.09, '#F2603E', Math.cos(a) * .62, H + .2 + r() * .4, Math.sin(a) * .62)); }
+  return g;
 }
 
 /* ---------------- scene ---------------- */
@@ -1150,10 +1096,8 @@ function buildGrass(scene, U, snowy, mobile, RL = 7.2, T = BASE_T) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uTime = U.time; sh.uniforms.uWind = U.wind;
     sh.vertexShader = 'uniform float uTime; uniform float uWind; attribute float aCut;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      // a mown blade is the lower part of the same blade: shorter, upright, blunt tip
-      float yo = position.y; float wd = position.x / max(1. - yo * .92, .08);
-      transformed = vec3(wd * (1. - yo * aCut * .92), yo * aCut, yo * yo * aCut * aCut * aCut * .18);
-      vec4 ip = instanceMatrix[3]; float h = position.y * aCut; float ph = ip.x*.7 + ip.z*.9;
+      transformed *= aCut;   // mown blades are gone; they grow back whole
+      vec4 ip = instanceMatrix[3]; float h = position.y; float ph = ip.x*.7 + ip.z*.9;
       float sw = (sin(uTime*1.7+ph)*.6 + sin(uTime*2.9+ph*1.7)*.25) * uWind;
       transformed.x += sw*h*h*.32; transformed.z += sw*h*h*.12;`);
   };
@@ -1193,9 +1137,10 @@ function layout(all, R) {
 /* ---------------- neighbour islands ---------------- */
 function island(moods, seed) {
   const g = new THREE.Group(), r = rngOf(seed);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(1.35, 28).rotateX(-Math.PI / 2), mat('nbGrass', { color: '#6E8A42', side: THREE.FrontSide })); top.receiveShadow = true; g.add(top);
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.25, .16, 28, 1, true), mat('nbRim', { color: '#5E7A37' })); rim.position.y = -.08; g.add(rim);
-  const under = new THREE.Mesh(new THREE.ConeGeometry(1.25, 1.5, 24).rotateX(Math.PI), mat('nbSoil', { color: '#9A7552', side: THREE.FrontSide, flatShading: true, emissive: '#3A2A1C' })); under.position.y = -.9; g.add(under);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(1.35, 28).rotateX(-Math.PI / 2), mat('nbGrass', { color: '#7DB04E', side: THREE.FrontSide })); top.receiveShadow = true; g.add(top);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.25, .16, 28, 1, true), mat('nbRim', { color: '#6A9A42' })); rim.position.y = -.08; g.add(rim);
+  const under = new THREE.Mesh(new THREE.SphereGeometry(1.27, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('nbSoil2', { color: '#A27A55', side: THREE.FrontSide, roughness: .9, emissive: '#2A1E14' })); under.scale.y = .62; under.position.y = -.15; g.add(under);
+  for (let i = 0; i < 4; i++) { const a = r() * 6.28; const rk = new THREE.Mesh(G.toyBall || (G.toyBall = new THREE.SphereGeometry(1, 20, 14)), mat('nbRock', { color: '#B8AFA2', roughness: .9 })); rk.scale.set(.18, .13, .16); rk.position.set(Math.cos(a) * .95, -.42 - r() * .2, Math.sin(a) * .95); g.add(rk); }
   moods.slice(0, 3).forEach((m, i) => { const p = (PLANTS[m] || PLANTS.calm)(r, { wet: false, sun: true, snow: false, wind: .2, fog: false }); const a = i / 3 * 6.28 + r(), rr = i ? .65 : 0; p.position.set(Math.cos(a) * rr, 0, Math.sin(a) * rr); p.scale.setScalar(.42); g.add(p); });
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
@@ -1527,12 +1472,12 @@ const MOW_CELL = .8, REGROW = 4 * 864e5;
 const cellKey = (x, z) => Math.floor(x / MOW_CELL) + ',' + Math.floor(z / MOW_CELL);
 function indexGrass() { const g = S.grass; if (!g) return; const pos = g.userData.pos, n = pos.length / 2, idx = new Map();
   for (let i = 0; i < n; i++) { const k = cellKey(pos[i * 2], pos[i * 2 + 1]); let a = idx.get(k); if (!a) idx.set(k, a = []); a.push(i); } g.userData.idx = idx; }
-function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age >= 1 ? 1 : .42 + .58 * age * age; }
+function cutFactor(ts, now) { if (!ts) return 1; const age = (now - ts) / REGROW; return age < .35 ? 0 : age >= 1 ? 1 : Math.pow((age - .35) / .65, 1.5); }
 function applyMow(keys) { const g = S.grass; if (!g || !g.userData.idx) return; const cut = g.userData.cut, now = Date.now(), cells = S.mowCells || {};
-  const ks = keys || g.userData.idx.keys(); for (const k of ks) { const f = cutFactor(cells[k], now), list = g.userData.idx.get(k); if (list) for (const i of list) cut[i] = f * (.92 + (i % 7) * .02); }
+  const ks = keys || g.userData.idx.keys(); for (const k of ks) { const f = cutFactor(cells[k], now), list = g.userData.idx.get(k); if (list) for (const i of list) cut[i] = f; }
   g.geometry.attributes.aCut.needsUpdate = true; }
 function setMowData(cells) { if (!S) return; S.mowCells = cells || {}; applyMow(); }
-function tidyness() { const g = S && S.grass; if (!g || !g.userData.idx) return 0; const now = Date.now(); let t = 0, n = 0; for (const k of g.userData.idx.keys()) { t += 1 - (cutFactor((S.mowCells || {})[k], now) - .42) / .58; n++; } return n ? t / n : 0; }
+function tidyness() { const g = S && S.grass; if (!g || !g.userData.idx) return 0; const now = Date.now(); let t = 0, n = 0; for (const k of g.userData.idx.keys()) { t += 1 - cutFactor((S.mowCells || {})[k], now); n++; } return n ? t / n : 0; }
 function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date.now(), rad = 1.05, changed = [];
   for (let cx = Math.floor((x - rad) / MOW_CELL); cx <= Math.floor((x + rad) / MOW_CELL); cx++) for (let cz = Math.floor((z - rad) / MOW_CELL); cz <= Math.floor((z + rad) / MOW_CELL); cz++) {
     const mx = (cx + .5) * MOW_CELL, mz = (cz + .5) * MOW_CELL; if (Math.hypot(mx - x, mz - z) > rad) continue; const k = cx + ',' + cz; if (cells[k] && now - cells[k] < 6e4) continue; cells[k] = now; changed.push(k); }
@@ -1935,7 +1880,7 @@ function heroUIHTML(){
     return h; }
   // home: neighbours + notifications on the right, check-in + timeline at the bottom
   const nbs=neighbors(), same=nbs.filter(x=>x.same).length, w=newWaters(), sd=seedOffer();
-  h+=`<div class="hero-right"><div class="tools"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button><i class="tools-sep"></i><button class="mow-btn" id="mowBtn" aria-label="Mow the lawn" title="Mow the lawn">${ICO.mow}</button></div>`;
+  h+=`<div class="hero-right"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button>`;
   if(w.total) h+=`<button class="pill water" data-ackwater>${ICO.drop}<span>Your ${esc(w.names[0])} got ${w.total} drop${w.total===1?'':'s'}</span></button>`;
   if(sd) h+=`<button class="pill seed" data-seedopen>${ICO.seed}<span>A seed from ${esc(postPlace(sd)||'far away')}</span></button>`;
   h+=`</div>`;
@@ -1943,7 +1888,7 @@ function heroUIHTML(){
   if(todays.length){ const t=todays[0]; cta=`<div class="cta-row">${mark(t.mood,40)}<div class="cta-t"><span class="lbl">${esc(L.todayIs(L.moods[t.mood]))}</span><h2>Your ${esc(PLANT_NAMES[t.mood])} is growing</h2></div><button class="chip" id="beginBtn">+ ${esc(L.another)}</button></div>`; }
   else cta=`<span class="lbl">${L.checkin}</span><h2>${esc(L.inner)}</h2><button class="btn" id="beginBtn">Plant today’s mood ${ICO.arrow}</button>`;
   const rg=gardenRange(), li=landInfo();
-  h+=`<div class="hero-bottom"><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
+  h+=`<div class="hero-bottom"><button class="mow-fab" id="mowBtn" aria-label="Mow the lawn">${ICO.mow}<span>Mow</span></button><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
   return h;
 }
 function dayStripHTML(){

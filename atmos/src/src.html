@@ -779,6 +779,18 @@ input,textarea{font:inherit;color:inherit}
 .city-q svg{width:20px;height:20px;flex:none}
 .city-q input{font-size:17px;height:100%}
 .city-q input::-webkit-search-cancel-button{cursor:pointer}
+
+/* shop: same height as the nav pill */
+@media (min-width:1000px){
+  .hero-right .shop-btn{height:56px!important;border-radius:28px!important;padding:0 6px 0 18px!important;gap:10px;font-size:15px}
+  .hero-right .shop-btn b{height:44px;border-radius:22px;padding:0 14px 0 10px;font-size:15px}
+}
+/* mower sits above the bottom card, on the right */
+.hero-bottom{position:absolute}
+.mow-fab{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(0,0,0,.14);color:#2F5A2A;font-size:14px;font-weight:500}
+.mow-fab svg{width:22px;height:22px}
+.mow-fab:hover{background:#fff}
+@media (max-width:999px){.mow-fab{height:42px;padding:0 14px 0 12px}}
 </style>
 </head>
 <body>
@@ -1168,7 +1180,7 @@ function heroUIHTML(){
     return h; }
   // home: neighbours + notifications on the right, check-in + timeline at the bottom
   const nbs=neighbors(), same=nbs.filter(x=>x.same).length, w=newWaters(), sd=seedOffer();
-  h+=`<div class="hero-right"><div class="tools"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button><i class="tools-sep"></i><button class="mow-btn" id="mowBtn" aria-label="Mow the lawn" title="Mow the lawn">${ICO.mow}</button></div>`;
+  h+=`<div class="hero-right"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button>`;
   if(w.total) h+=`<button class="pill water" data-ackwater>${ICO.drop}<span>Your ${esc(w.names[0])} got ${w.total} drop${w.total===1?'':'s'}</span></button>`;
   if(sd) h+=`<button class="pill seed" data-seedopen>${ICO.seed}<span>A seed from ${esc(postPlace(sd)||'far away')}</span></button>`;
   h+=`</div>`;
@@ -1176,7 +1188,7 @@ function heroUIHTML(){
   if(todays.length){ const t=todays[0]; cta=`<div class="cta-row">${mark(t.mood,40)}<div class="cta-t"><span class="lbl">${esc(L.todayIs(L.moods[t.mood]))}</span><h2>Your ${esc(PLANT_NAMES[t.mood])} is growing</h2></div><button class="chip" id="beginBtn">+ ${esc(L.another)}</button></div>`; }
   else cta=`<span class="lbl">${L.checkin}</span><h2>${esc(L.inner)}</h2><button class="btn" id="beginBtn">Plant today’s mood ${ICO.arrow}</button>`;
   const rg=gardenRange(), li=landInfo();
-  h+=`<div class="hero-bottom"><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
+  h+=`<div class="hero-bottom"><button class="mow-fab" id="mowBtn" aria-label="Mow the lawn">${ICO.mow}<span>Mow</span></button><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
   return h;
 }
 function dayStripHTML(){
