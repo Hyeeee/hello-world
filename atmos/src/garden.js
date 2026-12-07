@@ -580,11 +580,13 @@ function stepRush(t, dt) {
 
 /* ---------------- the little resident ---------------- */
 const HAIR = ['#3A2A22', '#1E1A1A', '#7A4A2A', '#C8925A', '#8A3A2A', '#E3C27A'], SHIRT = ['#E8735A', '#5B8FD6', '#F2C14E', '#7FB685', '#B48AD6', '#F09BB4', '#F4F1EA'];
-function buildResident(seed) {
-  const r = rngOf(hash(String(seed || 'me'))), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const skin = mat('skin' + (r() * 3 | 0), { color: ['#F4D6BC', '#E9C29E', '#C99772'][r() * 3 | 0], roughness: .7 });
-  const hairC = HAIR[r() * HAIR.length | 0], shirtC = SHIRT[r() * SHIRT.length | 0];
-  const hair = mat('hair' + hairC, { color: hairC, roughness: .6 }), shirt = mat('shirt' + shirtC, { color: shirtC, roughness: .8 }), dark = mat('eye', { color: '#1E1A1A', roughness: .4 }), pants = mat('pants', { color: '#4A5368', roughness: .9 });
+const SKIN = ['#F7DDC6', '#F4D6BC', '#E9C29E', '#D6A57E', '#B98160', '#8A5A3E'];
+function buildResident(seed, look) {
+  const r = rngOf(hash(String(seed || 'me'))), g = new THREE.Group(), body = new THREE.Group(); g.add(body); look = look || {};
+  const skinC = look.skin || SKIN[1 + (r() * 3 | 0)], skin = mat('skin' + skinC, { color: skinC, roughness: .7 });
+  const hairC = look.hair || HAIR[r() * HAIR.length | 0], shirtC = look.shirt || SHIRT[r() * SHIRT.length | 0];
+  const style = look.style || (r() < .5 ? 'bun' : 'short'), pantsC = look.pants || '#4A5368';
+  const hair = mat('hair' + hairC, { color: hairC, roughness: .6 }), shirt = mat('shirt' + shirtC, { color: shirtC, roughness: .8 }), dark = mat('eye', { color: '#1E1A1A', roughness: .4 }), pants = mat('pants' + pantsC, { color: pantsC, roughness: .9 });
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .16, 4, 12), shirt); torso.position.y = .42; body.add(torso);
   const legs = []; [-.08, .08].forEach(x => { const l = new THREE.Mesh(new THREE.CapsuleGeometry(.06, .12, 3, 8), pants); l.position.set(x, .14, 0); l.geometry.translate(0, -.04, 0); body.add(l); legs.push(l); });
   const arms = []; [-1, 1].forEach(sd => { const a = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .16, 3, 8), shirt); a.geometry.translate(0, -.1, 0); a.position.set(sd * .21, .52, 0); a.rotation.z = sd * .25; body.add(a); arms.push(a); });
@@ -592,7 +594,12 @@ function buildResident(seed) {
   head.add(new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 16), skin));
   const cap = new THREE.Mesh(new THREE.SphereGeometry(.315, 20, 12, 0, Math.PI * 2, 0, 1.45), hair); cap.rotation.x = -.35; cap.position.set(0, .02, -.02); head.add(cap);
   const fringe = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), hair); fringe.scale.set(1.5, .5, .6); fringe.position.set(.06, .17, .22); fringe.rotation.z = -.3; head.add(fringe);
-  if (r() < .5) { const bun = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), hair); bun.position.set(0, .28, -.12); head.add(bun); }
+  if (style === 'bun') { const bun = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), hair); bun.position.set(0, .28, -.12); head.add(bun); }
+  if (style === 'long') { const back = new THREE.Mesh(new THREE.CapsuleGeometry(.24, .22, 4, 12), hair); back.position.set(0, -.12, -.12); back.scale.z = .6; head.add(back); }
+  if (style === 'pigtails') [-1, 1].forEach(sd => { const t = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), hair); t.position.set(sd * .3, .02, -.05); t.scale.y = 1.4; head.add(t); });
+  if (look.hat === 'beanie') { const b = new THREE.Mesh(new THREE.SphereGeometry(.33, 18, 10, 0, Math.PI * 2, 0, 1.25), mat('hat' + (look.hatC || '#E8735A'), { color: look.hatC || '#E8735A', roughness: .9 })); b.position.y = .05; b.rotation.x = -.15; head.add(b); const pom = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), mat('pom', { color: '#F4F1EA' })); pom.position.set(0, .36, -.02); head.add(pom); }
+  if (look.hat === 'straw') { const hm = mat('straw', { color: '#E8C97A', roughness: .9 }); const brim = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .03, 28), hm); brim.position.y = .2; const top = new THREE.Mesh(new THREE.CylinderGeometry(.24, .28, .2, 20), hm); top.position.y = .3; const band = new THREE.Mesh(new THREE.CylinderGeometry(.285, .285, .05, 20), mat('band', { color: look.hatC || '#E8735A' })); band.position.y = .24; head.add(brim, top, band); }
+  if (look.hat === 'flower') { const f = new THREE.Group(); for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), mat('fl' + (look.hatC || '#F09BB4'), { color: look.hatC || '#F09BB4' })); p.position.set(Math.cos(i * 1.256) * .06, Math.sin(i * 1.256) * .06, 0); f.add(p); } const c = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), mat('flc', { color: '#FFD45A' })); c.position.z = .02; f.add(c); f.position.set(.2, .22, .14); f.rotation.y = .5; head.add(f); }
   [-.1, .1].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 8), dark); e.scale.set(1, 1.3, .5); e.position.set(x, .0, .28); head.add(e);
     const ch = new THREE.Mesh(new THREE.CircleGeometry(.045, 12), mat('cheek', { color: '#F2A0A0', transparent: true, opacity: .7 })); ch.position.set(x * 1.45, -.07, .272); head.add(ch); });
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
@@ -609,7 +616,7 @@ function bubbleSprite(text) {
 }
 function setResident(o) {
   if (!S) return; if (S.res) { S.scene.remove(S.res.obj); S.res = null; } if (!o) return;
-  const obj = buildResident(o.seed); obj.userData.resident = true; S.scene.add(obj);
+  const obj = buildResident(o.seed, o.look); obj.userData.resident = true; S.scene.add(obj);
   const a = Math.random() * 6.28, d = Math.min(2.5, S.R * .3); obj.position.set(Math.cos(a) * d, 0, Math.sin(a) * d + 1);
   S.res = { obj, say: o.say || [], tgt: null, idle: 1.5, jump: 0, bub: null, bubT: 0, walk: 0 };
 }
@@ -687,6 +694,9 @@ function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date
   if (changed.length) { applyMow(changed); spawnClippings(x, z, changed.length); if (S.mow && S.mow.onChange) S.mow.onChange(tidyness()); } }
 function spawnClippings(x, z, n) { const m = mat('clip', { color: '#7FA448', side: THREE.DoubleSide }); for (let i = 0; i < Math.min(6, n * 2); i++) { const c = new THREE.Mesh(G.clip || (G.clip = new THREE.PlaneGeometry(.07, .03)), m);
     c.position.set(x + (Math.random() - .5) * .8, .15, z + (Math.random() - .5) * .8); c.userData.v = new THREE.Vector3((Math.random() - .5) * 1.2, 1.4 + Math.random(), (Math.random() - .5) * 1.2); c.userData.life = .7 + Math.random() * .4; S.scene.add(c); (S.clips || (S.clips = [])).push(c); } }
+function splash(key) { if (!S || !S.plants) return; const o = S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 });
+  for (let i = 0; i < 16; i++) { const d = new THREE.Mesh(G.drop || (G.drop = new THREE.SphereGeometry(.045, 8, 6)), m); d.position.set(o.position.x + (Math.random() - .5) * .5, 2.2 + Math.random() * .6, o.position.z + (Math.random() - .5) * .5); d.userData.v = new THREE.Vector3((Math.random() - .5) * .3, -1 - Math.random(), (Math.random() - .5) * .3); d.userData.life = 1.4; d.scale.y = 1.6; S.scene.add(d); (S.clips || (S.clips = [])).push(d); }
+  o.userData.bounce = 1; }
 function stepClips(dt) { if (!S.clips || !S.clips.length) return; S.clips = S.clips.filter(c => { c.userData.life -= dt; c.userData.v.y -= 6 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 9; c.rotation.y += dt * 7; if (c.userData.life <= 0 || c.position.y < 0) { S.scene.remove(c); return false; } return true; }); }
 function setArrange(on, onChange) { if (!S) return; S.arrange = on ? { onChange } : null; S.controls.autoRotate = false; S.controls.enabled = true; }
 function setPositions(map) { if (!S) return; S.pos = map || {}; for (const p of S.props || []) { const v = S.pos[p.userData.posKey]; if (v) p.position.set(v[0], p.position.y, v[1]); } }
@@ -719,5 +729,5 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));

@@ -862,6 +862,30 @@ input,textarea{font:inherit;color:inherit}
 .acct-av{display:grid;place-items:center;background:#141414;color:#fff;font-weight:600}
 .acct-me b{display:block;font-size:15px;font-weight:500}.acct-me small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){.acct-mail{flex-direction:column}.acct-mail .btn{width:100%}}
+
+.g-msg{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.12);pointer-events:auto;z-index:4}
+.g-msg[hidden]{display:none!important}
+.g-msg-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:18px;background:#141414;color:#fff;font-size:13px;font-weight:500}
+.g-msg-btn svg{width:15px;height:15px}
+@media (max-width:999px){.g-msg{display:flex!important;top:42%;max-width:86%;font-size:13px}.g-msg[hidden]{display:none!important}}
+
+.selfw{display:flex;align-items:center;gap:12px;margin:0 2px 10px;padding:14px 14px 14px 16px;border-radius:20px;background:#EAF3FB}
+.selfw>div{flex:1;min-width:0}.selfw b{display:block;font-size:15px;font-weight:500}.selfw small{display:block;font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.35}
+.selfw-btn{width:auto!important;flex:none;height:42px;padding:0 18px;gap:6px;display:inline-flex;align-items:center;background:#2F7FD8!important}
+.selfw-btn svg{width:16px;height:16px}.selfw-btn:disabled{background:#BFD6EE!important;color:#fff}
+
+/* character */
+.look{display:flex;gap:18px;padding:18px;margin-bottom:14px}
+.lk-prev{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:18px;background:linear-gradient(180deg,#E4F0FA,#EAF3E2);padding:14px 8px}
+.lk-prev small{font-size:11px;color:var(--mut);text-align:center}
+.lk-opts{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.lk-row{display:flex;align-items:center;gap:12px}.lk-row .lbl{flex:none;width:86px;font-size:12px}
+.lk-sw{display:flex;flex-wrap:wrap;gap:6px}
+.lk-sw .sw{width:26px;height:26px;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lk-sw .sw[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #141414}
+.lk-ch{display:flex;flex-wrap:wrap;gap:6px}.lk-ch button{height:30px;padding:0 12px;border-radius:15px;background:#F3F1EC;font-size:12.5px;font-weight:500}
+.lk-ch button[aria-pressed=true]{background:#141414;color:#fff}
+@media (max-width:640px){.look{flex-direction:column}.lk-prev{width:auto;flex-direction:row}.lk-row{flex-direction:column;align-items:flex-start;gap:6px}.lk-row .lbl{width:auto}}
 </style>
 </head>
 <body>
@@ -1171,7 +1195,7 @@ function render(){
     pop.querySelector('.pop-body').scrollTop=sc; return;
   }
   { const pop=$('#pop'); if(pop){ pop.innerHTML=''; pop.dataset.open=''; } }
-  if(S.tab==='today' && S.gardenShown && G && G.mounted && S.gardenKey===gardenKey() && !S.forceHome){ if(!G.busy){ if(S.visit) G.setEntries(visitEntries(S.visit)); else { G.setEntries(gardenEntries()); G.setNeighbors(gardenNeighbors()); } } refreshHero(); scrollStrip(); const gm=$('#gMsg'); if(gm) gm.hidden=!!S.visit||gardenEntries().length>0; return; }
+  if(S.tab==='today' && S.gardenShown && G && G.mounted && S.gardenKey===gardenKey() && !S.forceHome){ if(!G.busy){ if(S.visit) G.setEntries(visitEntries(S.visit)); else { G.setEntries(gardenEntries()); G.setNeighbors(gardenNeighbors()); } } else { clearTimeout(S.retryT); S.retryT=setTimeout(render,500); } refreshHero(); scrollStrip(); const gm=$('#gMsg'); if(gm) gm.hidden=!!S.visit||gardenEntries().length>0; return; }
   S.forceHome=false; S.visit=null; S.deco=false; S.gardenShown=false; if(window.AtmosGarden) window.AtmosGarden.unmount();
   stopGlobe();
   if(S.tab==='today') v.innerHTML=todayHTML()+'<div id="pop"></div>'; else if(S.tab==='days') v.innerHTML=daysHTML(); else if(S.tab==='globe') v.innerHTML=globeHTML(); else v.innerHTML=meHTML();
@@ -1185,7 +1209,7 @@ function todayHTML(){
   const rg=gardenRange(); if(!S.gTime || S.gTime<rg.min || S.gTime>rg.max-2*3600e3) S.gTime=rg.max;
   return `<div class="home"><section class="hero" id="hero">
      <div class="gwrap" id="gwrap" style="background:${skyCss(sk.c)}"><canvas id="gcv" aria-label="Your 3D mood garden. Drag to turn it, tap a plant to read its entry, tap a floating island to visit."></canvas>
-       <div class="g-msg" id="gMsg">${ents.length?esc(L.gardenLoading):'Your garden is empty — your first entry plants the first seed.'}</div>
+       <div class="g-msg" id="gMsg">${ents.length?esc(L.gardenLoading):`<span>Leave today’s mood and a plant grows right here.</span><button class="g-msg-btn" id="gMsgBtn">${ICO.sprout||''}Plant a mood</button>`}</div>
        <div class="whoosh" id="whoosh" aria-hidden="true"><span id="whooshTxt"></span></div></div>
      <div class="hero-ui" id="heroUI">${heroUIHTML()}</div>
    </section></div>`;
@@ -1300,7 +1324,7 @@ function myResident(){ const ents=myEntries(), t=ents.find(e=>dKey(e.createdAt)=
   if(ents[0]) say.push(`“${shown(ents[0]).text.slice(0,40)}”`);
   if(li&&li.next) say.push(`${li.left} more and our island grows!`);
   say.push(`I have ${petals().left} petals`);
-  return {seed:SET.nick||'me', say}; }
+  return {seed:SET.nick||'me', say, look:SET.look||null}; }
 function visitorResident(key){ const nb=neighbors().find(n=>n.key===key); const say=[`Welcome to ${nb&&nb.place||'my garden'}!`];
   if(nb) nb.posts.slice(0,3).forEach(p=>say.push(`“${shown(p).text.slice(0,40)}”`)); return {seed:key, say}; }
 /* ---- visiting a neighbour ---- */
@@ -1481,10 +1505,12 @@ function mountGarden(){
     catch(err){ $('#gMsg').textContent=L.gardenFail; } };
   if(window.AtmosGarden) go(); else { window.addEventListener('atmos-garden-ready',go,{once:true}); setTimeout(()=>{ if(!window.AtmosGarden && $('#gMsg')) $('#gMsg').textContent=L.gardenFail; },15000); }
 }
+function selfWaterHTML(e){ const done=(store.get('selfWater',{})[e.id]||[]).includes(todayKey()), n=selfWaters(e.id);
+  return `<div class="selfw"><div><b>Your ${esc(PLANT_NAMES[e.mood])}</b><small>${done?'Watered today — come back tomorrow.':'Give it a drink. Each day you water it, it grows a little taller.'}${n?` · watered ${n} time${n===1?'':'s'}`:''}</small></div><button class="btn selfw-btn" data-selfwater="${esc(e.id)}" ${done?'disabled':''}>${ICO.drop}${done?'Watered':'Water'}</button></div>`; }
 function openEntrySheet(e){
   if(e.seed){ const src=S.posts.find(p=>p.id===e.srcId)||{...e,id:e.srcId,mine:false};
     $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><h2>A seed from ${esc(e.from||'far away')}</h2><p class="mut" style="padding:0 22px 10px;font-size:14px">Planted ${esc(new Intl.DateTimeFormat(LOCALE(),{month:'short',day:'numeric'}).format(new Date(e.createdAt)))} · a ${esc(PLANT_NAMES[e.mood])} at the edge of your garden</p><div class="sc"><div class="list" style="padding:0 2px 8px">${feedCardHTML(src)}</div></div></div>`; return; }
-  $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><div class="sc" style="padding-top:8px"><div class="list" style="padding:0 2px 8px">${e.mine?entryHTML(e):feedCardHTML(S.posts.find(p=>p.id===e.id)||e)}</div></div></div>`;
+  $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><div class="sc" style="padding-top:8px">${e.mine?selfWaterHTML(e):''}<div class="list" style="padding:0 2px 8px">${e.mine?entryHTML(e):feedCardHTML(S.posts.find(p=>p.id===e.id)||e)}</div></div></div>`;
 }
 let playT=0;
 $('#view').addEventListener('input',e=>{ if(e.target.id!=='gRange') return; S.gTime=+e.target.value; $('#gDate').textContent=periodLabel(S.gTime); if(window.AtmosGarden){ window.AtmosGarden.setTime(S.gTime); gardenLabel(); } });
@@ -1522,7 +1548,9 @@ function plantSeed(p){
   SEEDS.seen.add(p.id); saveSeeds();
   toast(`A ${PLANT_NAMES[p.mood]} from ${postPlace(p)||'far away'} is growing at the edge of your garden`);
 }
-function gardenEntries(){ return myEntries().concat(SEEDS.list); }
+function selfWaters(id){ const w=store.get('selfWater',{})[id]; return w?w.length:0; }
+function gardenEntries(){ return myEntries().map(e=>{ const n=selfWaters(e.id); return n?{...e,metooCount:(e.metooCount||0)+n}:e; }).concat(SEEDS.list); }
+function waterOwn(id){ const all=store.get('selfWater',{}), day=todayKey(), list=all[id]||[]; if(list.includes(day)) return false; list.push(day); all[id]=list.slice(-30); store.set('selfWater',all); return true; }
 function newWaters(){
   const seen=store.get('waterSeen',{}); let total=0; const names=[];
   for(const p of S.posts) if(p.mine && (p.metooCount||0)>(seen[p.id]||0)){ total+=p.metooCount-(seen[p.id]||0); names.push(PLANT_NAMES[p.mood]); }
@@ -1608,6 +1636,39 @@ function startGlobe(){
 }
 
 /* =============================== Me =============================== */
+const LOOK_OPTS={
+  skin:['#F7DDC6','#F4D6BC','#E9C29E','#D6A57E','#B98160','#8A5A3E'],
+  hair:['#1E1A1A','#3A2A22','#7A4A2A','#C8925A','#E3C27A','#8A3A2A','#6B7FD6','#E79BC0'],
+  style:[['short','Short'],['bun','Bun'],['long','Long'],['pigtails','Pigtails']],
+  shirt:['#E8735A','#F2C14E','#7FB685','#5B8FD6','#B48AD6','#F09BB4','#F4F1EA','#2E3440'],
+  pants:['#4A5368','#2E3440','#8A6A4A','#6E8FB8'],
+  hat:[['none','None'],['beanie','Beanie'],['straw','Straw hat'],['flower','Flower']],
+};
+function curLook(){ return Object.assign({skin:'#F4D6BC',hair:'#3A2A22',style:'bun',shirt:'#F2C14E',pants:'#4A5368',hat:'none',hatC:'#E8735A'},SET.look||{}); }
+function lookSVG(L0){ const h=L0.hair, hat=L0.hat;
+  return `<svg viewBox="0 0 120 150" width="120" height="150" aria-hidden="true">
+    <ellipse cx="60" cy="142" rx="30" ry="5" fill="rgba(0,0,0,.12)"/>
+    <rect x="46" y="112" width="11" height="26" rx="5" fill="${L0.pants}"/><rect x="63" y="112" width="11" height="26" rx="5" fill="${L0.pants}"/>
+    <rect x="38" y="80" width="44" height="40" rx="18" fill="${L0.shirt}"/>
+    <rect x="28" y="84" width="11" height="26" rx="5.5" fill="${L0.shirt}" transform="rotate(14 33 86)"/><rect x="81" y="84" width="11" height="26" rx="5.5" fill="${L0.shirt}" transform="rotate(-14 87 86)"/>
+    ${L0.style==='long'?`<rect x="30" y="40" width="60" height="52" rx="22" fill="${h}"/>`:''}
+    ${L0.style==='pigtails'?`<ellipse cx="27" cy="56" rx="9" ry="13" fill="${h}"/><ellipse cx="93" cy="56" rx="9" ry="13" fill="${h}"/>`:''}
+    <circle cx="60" cy="52" r="32" fill="${L0.skin}"/>
+    <path d="M28 50a32 32 0 0 1 64 0c-10-8-22-11-34-9-10 2-20 6-30 9z" fill="${h}"/>
+    ${L0.style==='bun'?`<circle cx="60" cy="18" r="11" fill="${h}"/>`:''}
+    <ellipse cx="49" cy="56" rx="3.4" ry="4.6" fill="#1E1A1A"/><ellipse cx="71" cy="56" rx="3.4" ry="4.6" fill="#1E1A1A"/>
+    <circle cx="43" cy="65" r="4.5" fill="#F2A0A0" opacity=".7"/><circle cx="77" cy="65" r="4.5" fill="#F2A0A0" opacity=".7"/>
+    ${hat==='beanie'?`<path d="M27 46a33 33 0 0 1 66 0z" fill="${L0.hatC}"/><circle cx="60" cy="12" r="7" fill="#F4F1EA"/>`:''}
+    ${hat==='straw'?`<ellipse cx="60" cy="34" rx="46" ry="7" fill="#E8C97A"/><rect x="38" y="16" width="44" height="18" rx="8" fill="#E8C97A"/><rect x="38" y="27" width="44" height="5" fill="${L0.hatC}"/>`:''}
+    ${hat==='flower'?`<g transform="translate(82 30)">${[0,1,2,3,4].map(i=>`<circle cx="${(Math.cos(i*1.256)*6).toFixed(1)}" cy="${(Math.sin(i*1.256)*6).toFixed(1)}" r="5" fill="${L0.hatC}"/>`).join('')}<circle r="3.5" fill="#FFD45A"/></g>`:''}
+  </svg>`; }
+function lookHTML(){ const L0=curLook();
+  const sw=(k,arr)=>`<div class="lk-row"><span class="lbl">${{skin:'Skin',hair:'Hair colour',shirt:'Top',pants:'Bottoms'}[k]}</span><div class="lk-sw">${arr.map(c=>`<button class="sw" style="background:${c}" data-look="${k}" data-v="${c}" aria-pressed="${L0[k]===c}" aria-label="${c}"></button>`).join('')}</div></div>`;
+  const ch=(k,arr,label)=>`<div class="lk-row"><span class="lbl">${label}</span><div class="lk-ch">${arr.map(([v,n])=>`<button data-look="${k}" data-v="${v}" aria-pressed="${L0[k]===v}">${n}</button>`).join('')}</div></div>`;
+  return `<div class="card look"><div class="lk-prev">${lookSVG(L0)}<small>Your character lives in your garden</small></div><div class="lk-opts">
+    ${sw('skin',LOOK_OPTS.skin)}${sw('hair',LOOK_OPTS.hair)}${ch('style',LOOK_OPTS.style,'Hairstyle')}${sw('shirt',LOOK_OPTS.shirt)}${sw('pants',LOOK_OPTS.pants)}${ch('hat',LOOK_OPTS.hat,'Hat')}
+    ${L0.hat!=='none'?`<div class="lk-row"><span class="lbl">Hat colour</span><div class="lk-sw">${['#E8735A','#5B8FD6','#7FB685','#F09BB4','#F2C14E','#2E3440'].map(c=>`<button class="sw" style="background:${c}" data-look="hatC" data-v="${c}" aria-pressed="${L0.hatC===c}"></button>`).join('')}</div></div>`:''}
+  </div></div>`; }
 function accountHTML(){
   const u=AUTH.user;
   if(u){ const nm=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||u.email||'Signed in', av=u.user_metadata&&u.user_metadata.avatar_url;
@@ -1625,6 +1686,7 @@ function meHTML(){
   return `<div class="me"><header class="ph"><h1>${esc(SET.nick||'Me')}</h1></header>
   <div class="mstats"><div class="card"><span class="lbl">${L.total}</span><div class="big-n">${ents.length}</div></div><div class="card"><span class="lbl">${L.streak}</span><div class="big-n">${streak(ents)}</div></div><div class="card"><span class="lbl">Petals</span><div class="big-n pn">${PETAL}${pt.left}</div></div><div class="card"><span class="lbl">Island</span><div class="big-n">Ring ${li?li.ring:1}</div><small class="mut">${li&&li.next?`${li.left} more entr${li.left===1?'y':'ies'} to grow`:''}</small></div></div>
   ${accountHTML()}
+  ${lookHTML()}
   <div class="me-list card">
    <section class="set"><h3>${L.name}</h3><input class="field" id="nickIn" maxlength="24" placeholder="${esc(L.namePh)}" value="${esc(SET.nick)}"></section>
    <section class="set"><h3>${L.tone}</h3>${seg('tone',L.toneN,SET.tone)}<p class="mut" style="margin-top:10px;font-size:14px">“${esc(L.q[SET.tone].calm)}”</p></section>
@@ -1636,10 +1698,11 @@ function meHTML(){
 /* =============================== events (delegated) =============================== */
 $('#view').addEventListener('click',async e=>{
   const t=e.target;
-  if(t.closest('#beginBtn')||t.closest('#orb')) return openFlow();
+  if(t.closest('#beginBtn')||t.closest('#orb')||t.closest('#gMsgBtn')) return openFlow();
   if(t.closest('#cityBtn')) return openCitySheet();
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
   if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
+  const lk=t.closest('[data-look]'); if(lk){ SET.look=Object.assign(curLook(),{[lk.dataset.look]:lk.dataset.v}); saveSet(); const G=window.AtmosGarden; if(G&&G.mounted&&!S.visit) G.setResident(myResident()); render(); return; }
   if(t.closest('#gBtn')){ signInGoogle(); return; }
   if(t.closest('#outBtn')){ if(confirmSoft('Sign out? This device will start a fresh garden until you sign in again.')) signOut(); return; }
   if(t.closest('#arrBtnM')){ $('#arrBtn')&&$('#arrBtn').click(); return; }
@@ -1701,7 +1764,7 @@ function openCitySheet(){
     q.addEventListener('input',filt);
     q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const f=sc.querySelector('.row[data-city]:not([hidden]):not([data-city=here])'); if(f) f.click(); } }); }
 }
-$('#layer').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches('[data-flowbg]')){ closeFlow(); return; }
+$('#layer').addEventListener('click',e=>{ const sw=e.target.closest&&e.target.closest('[data-selfwater]'); if(sw){ const id=sw.dataset.selfwater; if(waterOwn(id)){ $('#layer').innerHTML=''; document.body.style.overflow=''; render(); setTimeout(()=>{ const G=window.AtmosGarden; G&&G.splash&&G.splash(id); },60); const en=myEntries().find(x=>String(x.id)===String(id)); toast(`Your ${en?PLANT_NAMES[en.mood]:'plant'} drank it all up`); } return; } if(e.target.matches&&e.target.matches('[data-flowbg]')){ closeFlow(); return; }
   if(e.target.closest('[data-close]')) return closeLayer();
   const c=e.target.closest('[data-city]'); if(c){ const id=c.dataset.city; closeLayer(); if(id==='here') useLocation(); else { SET.city=id; saveSet(); S.W=null; render(); loadWeather(); } }
 });
