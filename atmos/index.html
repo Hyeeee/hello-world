@@ -923,6 +923,8 @@ input,textarea{font:inherit;color:inherit}
 .fr-av{flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#141414;color:#fff;font-weight:600;font-size:14px}
 .fr-tag{font-size:12px;color:var(--mut);padding:0 8px}.fr-none{font-size:12.5px;color:var(--mut)}
 .fr .acct-g{height:46px}
+
+.v-empty{font-size:14px;color:var(--ink2);line-height:1.45;margin:2px 0 10px}
 </style>
 </head>
 <body>
@@ -2106,10 +2108,10 @@ function heroUIHTML(){
   wx+=`</div>`;
   const pt=petals();
   let h=mode==='visit'?'':wx;
-  if(mode==='visit'){ const nb=neighbors().find(x=>x.key===S.visit)||{nick:S.visit.split('|')[0],place:'',posts:[]};
-    h+=`<div class="visit-bar"><span class="lbl">Visiting</span><b>${esc(nb.nick||'someone')}’s garden</b><small>${esc(nb.place||'')} · ${nb.posts.length} plant${nb.posts.length===1?'':'s'}</small></div>`;
+  if(mode==='visit'){ const nb=allNb().find(x=>x.key===S.visit)||{nick:S.visit.split('|')[0],place:'',posts:[]};
+    h+=`<div class="visit-bar"><span class="lbl">Visiting</span><b>${esc(nb.nick||'someone')}’s garden</b><small>${[nb.place,`${nb.posts.length} plant${nb.posts.length===1?'':'s'}`].filter(Boolean).map(esc).join(' · ')}</small></div>`;
     const p=nb.posts[0];
-    h+=`<div class="hero-bottom"><div class="card hero-cta visit-card">${p?`<div class="cta-row">${mark(p.mood,44)}<div><span class="lbl">${esc(L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)))} · ${esc(L.moods[p.mood])}</span><p class="v-q">“${esc(shown(p).text)}”</p></div></div>
+    h+=`<div class="hero-bottom"><div class="card hero-cta visit-card">${!p?`<p class="v-empty">${esc(nb.nick||'Your friend')} hasn’t shared a public entry yet — their garden is still waiting for its first plant.</p>`:''}${p?`<div class="cta-row">${mark(p.mood,44)}<div><span class="lbl">${esc(L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)))} · ${esc(L.moods[p.mood])}</span><p class="v-q">“${esc(shown(p).text)}”</p></div></div>
       <div class="v-acts"><button class="chip water" data-metoo="${esc(p.id)}" aria-pressed="${!!p.metooMine}">${ICO.drop}${p.metooMine?L.watered:'Water'}${p.metooCount?' · '+p.metooCount:''}</button><button class="chip" data-plantpost="${esc(p.id)}" ${SEEDS.list.some(x=>x.srcId===p.id)?'disabled style="opacity:.5"':''}>${ICO.seed}${SEEDS.list.some(x=>x.srcId===p.id)?'Seed taken':'Take a seed'}</button><button class="chip" id="mowBtn">${ICO.mow}Help mow</button><button class="chip" id="stallBtn">${ICO.shop}Stall</button></div>`:''}
       <p class="v-hint">Tap any plant to read it. Watered plants grow taller.</p><button class="btn" id="homeBtn">${ICO.back} Fly home</button></div></div>`;
     return h; }
@@ -2120,7 +2122,7 @@ function heroUIHTML(){
   if(mode==='arrange'){
     h+=`<div class="hero-bottom"><div class="card mow-card arr-card"><span class="mow-ic arr-ic">${ICO.move}</span><div class="mow-t"><b>Arrange your garden</b><small>Drag any plant, tree, stone, rock or decoration to move it. Spin the garden by dragging the sky.</small></div><button class="chip" id="arrReset">Reset</button><button class="btn mow-done" id="arrDone">Done</button></div></div>`;
     return h; }
-  if(mode==='mow'){ const vn=S.visit&&neighbors().find(n=>n.key===S.visit), done=S.visit?store.get('helpMow',[]).includes(todayKey()+':'+S.visit):store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100), rw=S.visit?1:2;
+  if(mode==='mow'){ const vn=S.visit&&allNb().find(n=>n.key===S.visit), done=S.visit?store.get('helpMow',[]).includes(todayKey()+':'+S.visit):store.get('mowDays',[]).includes(todayKey()), t=Math.round((S.tidy||0)*100), rw=S.visit?1:2;
     h+=`<div class="hero-bottom"><div class="card mow-card"><span class="mow-ic">${ICO.mow}</span><div class="mow-t"><b>${vn?`Mow ${esc(vn.label)}’s lawn`:'Mow the lawn'}</b><small>Drag across the grass to trim it. It grows back every day, so come back tomorrow.</small>
       <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+${rw}</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
     return h; }
@@ -2178,20 +2180,20 @@ function openSeedSheet(){ const sd=seedOffer(); if(!sd) return; const d=shown(sd
 function nearestCityId(lat,lon){ let best=null, bd=1e9; for(const c of CITIES){ const d=Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*Math.PI/180)); if(d<bd){bd=d;best=c;} } return bd<1.6?best.id:''; }  // within ~150 km
 function confirmSoft(m){ try{ return window.confirm(m); }catch(e){ return true; } }
 function homePlace(){ const c=curCity(); return {lat:c.lat, id:c.id==='here'?nearestCityId(c.lat,c.lon):c.id}; }
-function placeOf(p){ const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:(p&&CITY[p.city])?p.city:(ll?nearestCityId(ll[0],ll[1]):'')}; }
+function placeOf(p){ if(!p) return {lat:40,id:''}; const ll=postLatLon(p); return {lat:ll?ll[0]:40, id:(p&&CITY[p.city])?p.city:(ll?nearestCityId(ll[0],ll[1]):'')}; }
 function myResident(){ const ents=myEntries(), t=ents.find(e=>dKey(e.createdAt)===todayKey()), li=landInfo(), say=[];
   say.push(t?`Feeling ${L.moods[t.mood].toLowerCase()} today`:'Shall we plant today’s mood?');
   if(ents[0]) say.push(`“${shown(ents[0]).text.slice(0,40)}”`);
   if(li&&li.next) say.push(`${li.left} more and our island grows!`);
   say.push(`I have ${petals().left} petals`);
   return {seed:SET.nick||'me', say, look:SET.look||null}; }
-function visitorResident(key){ const nb=neighbors().find(n=>n.key===key); const say=[`Welcome to ${nb&&nb.place||'my garden'}!`];
+function visitorResident(key){ const nb=allNb().find(n=>n.key===key); const say=[`Welcome to ${nb&&nb.place||'my garden'}!`];
   if(nb) nb.posts.slice(0,3).forEach(p=>say.push(`“${shown(p).text.slice(0,40)}”`)); return {seed:key, say}; }
 /* ---- visiting a neighbour ---- */
 function visitEntries(key){ return othersPosts().filter(p=>personKey(p)===key).map(p=>({...p})); }
 function gardenNeighbors(){ return S.visit ? [{key:'__home',moods:myEntries().slice(0,3).map(e=>e.mood),label:'Your garden'}] : neighbors(); }
 function whoosh(on,txt){ const w=$('#whoosh'); if(!w) return; if(txt!=null) $('#whooshTxt').textContent=txt; w.classList.toggle('on',on); }
-function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) return; const nb=neighbors().find(n=>n.key===key); if(!nb) return;
+function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) return; const nb=allNb().find(n=>n.key===key); if(!nb) return;
   closeLayer(); if(S.deco) exitDeco();
   if(!(neighbors().slice(0,48).some(n=>n.key===key))) G.setNeighbors([nb,...neighbors().filter(n=>n.key!==key)].slice(0,48));
   G.cloudRush(true); setTimeout(()=>whoosh(true,`Flying to ${nb.nick||'someone'}’s garden`),850);
@@ -2221,7 +2223,7 @@ function startFishing(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; 
     else if(ev==='land') set('','Tap the water, not the island.');
     else if(ev==='catch'){ const id=pickFish(); POCK.add(id); S.fishLog.push(id); const it=ITEMS[id]; set('',`You caught a ${it.n.toLowerCase()}! Worth ${it.v} petals. Cast again?`); toast(`${it.v>=20?'Wow — ':''}You caught a ${it.n.toLowerCase()}!`); } });
   refreshHero(); }
-async function openStall(){ const nb=neighbors().find(n=>n.key===S.visit); if(!nb||!sb) return; const post=nb.posts[0];
+async function openStall(){ const nb=allNb().find(n=>n.key===S.visit); if(!nb||!sb) return; const post=nb.posts[0];
   $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><h2>${esc(nb.label)}’s stall</h2><div class="sc" id="stallSc"><p class="mut" style="padding:8px 22px">Opening…</p></div></div>`; document.body.style.overflow='hidden';
   let rows=[]; try{ rows=await rpc('market_of_post',{p_post:post.id})||[]; }catch(e){}
   const left=petals().left, sc=$('#stallSc'); if(!sc) return;
@@ -2476,9 +2478,11 @@ function friendsHTML(){
     ${fd===false?`<small class="fr-none">No one found. Check the email or code — they need to have signed in to Atmos once.</small>`:''}
     ${fd?`<div class="fr-row">${frAvatar(fd)}<div><b>${esc(fd.name||'Someone')}</b><small>Code ${esc(fd.code)}</small></div>${FR.list.some(f=>f.user_id===fd.user_id)?`<span class="fr-tag">${FR.list.find(f=>f.user_id===fd.user_id).status==='friend'?'Friends':'Requested'}</span>`:`<button class="chip dark" data-fradd="${fd.user_id}">Add friend</button>`}</div>`:''}
     ${inc.length?`<div class="mk-sub">Requests</div>${inc.map(f=>`<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Someone')}</b><small>wants to be friends</small></div><button class="chip" data-frno="${f.user_id}">Decline</button><button class="chip dark" data-fryes="${f.user_id}">Accept</button></div>`).join('')}`:''}
-    ${fr.length?`<div class="mk-sub">Your friends <i>${fr.length}</i></div>${fr.map(f=>{ const k=f.last_post&&friendKey(f.last_post); return `<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Friend')}</b><small>${k?'Garden open to visit':'No public entries yet'}</small></div>${k?`<button class="chip dark" data-visit="${esc(k)}">Visit ${ICO.arrow||'→'}</button>`:''}</div>`; }).join('')}`:(inc.length?'':`<small class="fr-none">No friends yet. Share your invite link, or search by their Google email.</small>`)}
+    ${fr.length?`<div class="mk-sub">Your friends <i>${fr.length}</i></div>${fr.map(f=>{ const k=f.last_post&&friendKey(f.last_post); return `<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Friend')}</b><small>${k?'Garden open to visit':'No public entries yet'}</small></div><button class="chip dark" data-visit="${esc(k||'fr:'+f.user_id)}">Visit ${ICO.arrow||'→'}</button></div>`; }).join('')}`:(inc.length?'':`<small class="fr-none">No friends yet. Share your invite link, or search by their Google email.</small>`)}
     ${out.length?`<div class="mk-sub">Waiting for</div>${out.map(f=>`<div class="fr-row dim">${frAvatar(f,32)}<div><b>${esc(f.name||'Someone')}</b><small>Request sent</small></div><button class="chip" data-frno="${f.user_id}">Cancel</button></div>`).join('')}`:''}
   </div>`; }
+function friendNbs(){ return FR.list.filter(f=>f.status==='friend'&&!(f.last_post&&friendKey(f.last_post))).map(f=>({key:'fr:'+f.user_id,nick:f.name||'Friend',label:f.name||'Friend',place:'',posts:[],moods:[],friend:true})); }
+function allNb(){ return neighbors().concat(friendNbs()); }
 function friendKey(postId){ const p=(S.posts||[]).find(x=>x.id===postId); return p?personKey(p):null; }
 async function frLoad(){ if(!SBA||!AUTH.user) return; try{ const {data:code}=await SBA.rpc('ensure_profile'); FR.code=code||FR.code; const {data}=await SBA.rpc('my_friends'); FR.list=data||[];
     const pend=store.get('pendingFriend',null); if(pend&&pend!==FR.code){ store.set('pendingFriend',null); const {data:r}=await SBA.rpc('find_person',{p_query:pend}); const who=Array.isArray(r)?r[0]:r; if(who){ const {data:st}=await SBA.rpc('add_friend',{p_user:who.user_id}); toast(st==='friends'?`You and ${who.name||'your friend'} are now friends`:`Friend request sent to ${who.name||'them'}`); const {data:l2}=await SBA.rpc('my_friends'); FR.list=l2||[]; } }
