@@ -1690,6 +1690,7 @@ function friendKey(postId){ const p=(S.posts||[]).find(x=>x.id===postId); return
 async function frLoad(){ if(!SBA||!AUTH.user) return; try{ const {data:code}=await SBA.rpc('ensure_profile'); FR.code=code||FR.code; const {data}=await SBA.rpc('my_friends'); FR.list=data||[];
     const pend=store.get('pendingFriend',null); if(pend&&pend!==FR.code){ store.set('pendingFriend',null); const {data:r}=await SBA.rpc('find_person',{p_query:pend}); const who=Array.isArray(r)?r[0]:r; if(who){ const {data:st}=await SBA.rpc('add_friend',{p_user:who.user_id}); toast(st==='friends'?`You and ${who.name||'your friend'} are now friends`:`Friend request sent to ${who.name||'them'}`); const {data:l2}=await SBA.rpc('my_friends'); FR.list=l2||[]; } }
   }catch(e){ console.warn('friends',e); } if(S.tab==='globe') render(); }
+setTimeout(()=>{ if(typeof initAuth==='function') initAuth(); }, /[?&]code=/.test(location.search)?0:2500);
 { const m=/[?&]friend=([A-Za-z0-9]{6})/.exec(location.search); if(m){ store.set('pendingFriend',m[1].toUpperCase()); history.replaceState(null,'',location.pathname+location.hash); } }
 function globeHTML(){
   const all=publicPosts(), cw=curWx(), nb=neighbors(), same=sameSkyPosts();
@@ -2017,13 +2018,18 @@ async function sbLoadPrivate(){ let rows; try{rows=await rpc('my_private_v2',sbA
 let SBA=null; const AUTH={user:null,sent:null};
 const AUTH_BACK=()=>location.origin+location.pathname;
 async function authClient(){ if(SBA) return SBA; const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  SBA=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  SBA=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});
   SBA.auth.onAuthStateChange((ev,ses)=>{ const was=AUTH.user&&AUTH.user.id; AUTH.user=ses?ses.user:null; if(AUTH.user&&AUTH.user.id!==was) setTimeout(()=>{ claimAccount(); frLoad(); },0); if(!AUTH.user||AUTH.user.id!==was) render(); });
   return SBA; }
-async function initAuth(){ try{ const c=await authClient(); const {data}=await c.auth.getSession(); AUTH.user=data&&data.session?data.session.user:null;
+let authStarted=null;
+async function initAuth(){ if(authStarted) return authStarted; authStarted=initAuth2(); return authStarted; }
+async function initAuth2(){ try{ const c=await authClient(); const q=new URLSearchParams(location.search);
+    if(q.get('error_description')) toast('Sign-in failed: '+q.get('error_description'));
+    if(q.get('code')){ const {error}=await c.auth.exchangeCodeForSession(q.get('code')).catch(e=>({error:e})); if(error&&!/already|used|verifier/i.test(error.message||'')) toast('Sign-in did not finish — please try again'); }
+    const {data}=await c.auth.getSession(); AUTH.user=data&&data.session?data.session.user:null;
     if(/[?&](code|error)=/.test(location.search)) history.replaceState(null,'',location.pathname+location.hash);
     if(AUTH.user){ await claimAccount(); frLoad(); } else if(store.get('pendingFriend',null)) toast('Sign in (Me tab) to add your friend'); render(); }catch(e){ console.warn('auth',e); } }
-async function claimAccount(){ if(!sb||!SBA||!AUTH.user||S.claiming) return; S.claiming=true;
+async function claimAccount(){ if(!SBA||!AUTH.user||S.claiming) return; if(!sb){ setTimeout(claimAccount,1500); return; } S.claiming=true;
   try{ const {data,error}=await SBA.rpc('claim_account',{p_device:sb.id,p_secret:sb.secret}); if(error) throw error; const row=Array.isArray(data)?data[0]:data;
     if(row&&row.acct_device){ const moved=row.acct_device!==sb.id; if(moved){ sb={id:row.acct_device,secret:row.acct_secret}; try{localStorage.setItem('atmos.device',JSON.stringify(sb))}catch(e){} }
       if(moved||row.is_new){ try{const n=await rpc('get_nick',sbAuth()); if(n){SET.nick=String(n).slice(0,24);saveSet()}}catch(e){}
