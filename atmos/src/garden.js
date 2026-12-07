@@ -614,12 +614,14 @@ function buildResident(seed, look) {
   return g;
 }
 function bubbleSprite(text) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), f = '500 40px Jost, system-ui, sans-serif'; x.font = f;
-  const w = Math.min(760, Math.ceil(x.measureText(text).width) + 60); c.width = w; c.height = 110; x.font = f;
-  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(4, 4, w - 8, 76, 38); x.fill(); x.beginPath(); x.moveTo(w / 2 - 14, 78); x.lineTo(w / 2, 104); x.lineTo(w / 2 + 14, 78); x.fill();
-  x.fillStyle = '#141414'; x.textBaseline = 'middle'; let t = text; while (x.measureText(t).width > w - 56 && t.length > 4) t = t.slice(0, -2); if (t !== text) t = t.trim() + '…'; x.fillText(t, 30, 43);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false })); sp.scale.set(w / 110 * .55, .55, 1); sp.renderOrder = 12; sp.center.set(.5, 0); return sp;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), f = '500 40px Jost, system-ui, sans-serif'; x.font = f; const MAXW = 620;
+  const lines = []; let cur = ''; for (const ch of [...String(text)]) { const t = cur + ch; if (x.measureText(t).width > MAXW && cur) { const sp = cur.lastIndexOf(' '); if (sp > cur.length * .5) { lines.push(cur.slice(0, sp)); cur = cur.slice(sp + 1) + ch; } else { lines.push(cur); cur = ch; } } else cur = t; } if (cur) lines.push(cur);
+  if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].slice(0, -1).trim() + '…'; }
+  const w = Math.ceil(Math.max(...lines.map(l => x.measureText(l).width))) + 60, lh = 50, bh = 26 + lines.length * lh; c.width = w; c.height = bh + 34; x.font = f;
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(4, 4, w - 8, bh, Math.min(38, bh / 2)); x.fill(); x.beginPath(); x.moveTo(w / 2 - 14, bh + 2); x.lineTo(w / 2, bh + 28); x.lineTo(w / 2 + 14, bh + 2); x.fill();
+  x.fillStyle = '#141414'; x.textBaseline = 'middle'; x.textAlign = 'center'; lines.forEach((l, i) => x.fillText(l, w / 2, 4 + 13 + lh / 2 + i * lh));
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const H = .55 * c.height / 110;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false })); sp.scale.set(w / c.height * H, H, 1); sp.renderOrder = 12; sp.center.set(.5, 0); return sp;
 }
 function setResident(o) {
   if (!S) return; if (S.res) { S.scene.remove(S.res.obj); S.res = null; } if (!o) return;
@@ -633,7 +635,9 @@ function pickSpot() {
     if (ok) return new THREE.Vector3(x, 0, z); }
   return new THREE.Vector3(0, 0, 0);
 }
-function residentSayOn(R, text) { if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
+function residentSayOn(R, text, secs) { if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = secs || 3.2; }
+function sayMe(text) { if (!S) return; const R = S.guest || S.res; if (R) { R.jump = .6; residentSayOn(R, text, 4 + Math.min(5, text.length / 12)); } }
+function sayRemote(id, text) { const r = S && S.remotes && S.remotes.get(id); if (r) { r.jump = .6; residentSayOn(r, text, 4 + Math.min(5, text.length / 12)); } }
 function residentSay(text) { const R = S && S.res; if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function pokeResident() { const R = S && S.res; if (!R) return; R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
   const lines = R.say.length ? R.say : ['Hi!']; residentSay(lines[(R.sayI = ((R.sayI ?? -1) + 1) % lines.length)]); }
@@ -811,5 +815,5 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setGuest, setRemote, moveRemote, removeRemote, clearRemotes, myAvatar, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setGuest, sayMe, sayRemote, setRemote, moveRemote, removeRemote, clearRemotes, myAvatar, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));
