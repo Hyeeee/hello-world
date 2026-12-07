@@ -925,6 +925,16 @@ input,textarea{font:inherit;color:inherit}
 .fr .acct-g{height:46px}
 
 .v-empty{font-size:14px;color:var(--ink2);line-height:1.45;margin:2px 0 10px}
+
+/* letters */
+.pill.mail{background:#FFF4E5;color:#8A5A1E}
+.letter{position:relative;border:1.5px solid;border-radius:18px;padding:18px 20px 14px;margin-bottom:12px;font-size:15px;line-height:1.6;color:#2B2620;box-shadow:0 2px 10px rgba(0,0,0,.05);background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(0,0,0,.05) 25px 26px)!important}
+.letter p{margin:0 0 10px;white-space:pre-wrap}
+.lt-from{text-align:right;font-size:13px;color:#7A6E60;font-style:italic}
+.letter.compose textarea{width:100%;min-height:170px;border:0;background:none;resize:vertical;font:inherit;font-size:16px;line-height:26px;outline:0;color:#2B2620}
+.lt-papers{display:flex;gap:8px;margin:2px 0 12px}.lt-papers .sw{width:30px;height:30px;border-radius:15px}
+.lt-papers .sw[aria-pressed=true]{outline:2px solid #141414;outline-offset:2px}
+#ltSend{display:flex;align-items:center;justify-content:center;gap:8px}#ltSend svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1401,6 +1411,7 @@ function mount(opts) {
   canvas.addEventListener('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
     const wasDrag = drag; endDrag(); if (wasDrag) return; if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || S.anim) return; setRay(e);
     if (S.edit) { const id = decorAt(); selectDecor(id || null); return; }
+    if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
     if (S.res && ray.intersectObject(S.res.obj, true)[0]) { pokeResident(); return; }
     const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; if (ih) { let q = ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent; if (q && q.userData.neighbor && S.onNeighbor) { S.onNeighbor(q.userData.neighbor); return; } }
     const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) S.onPick(o.userData.entry); });
@@ -1585,20 +1596,43 @@ function pickSpot() {
     if (ok) return new THREE.Vector3(x, 0, z); }
   return new THREE.Vector3(0, 0, 0);
 }
+function residentSayOn(R, text) { if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function residentSay(text) { const R = S && S.res; if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function pokeResident() { const R = S && S.res; if (!R) return; R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
   const lines = R.say.length ? R.say : ['Hi!']; residentSay(lines[(R.sayI = ((R.sayI ?? -1) + 1) % lines.length)]); }
 const KEYS = new Set();
-addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !S.res || S.visiting) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
+addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !(S.guest || (S.res && !S.visiting))) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
 addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase()));
 addEventListener('blur', () => KEYS.clear());
 function keyDir() { if (!KEYS.size || !S) return null; let f = 0, r = 0; if (KEYS.has('arrowup') || KEYS.has('w')) f++; if (KEYS.has('arrowdown') || KEYS.has('s')) f--; if (KEYS.has('arrowright') || KEYS.has('d')) r++; if (KEYS.has('arrowleft') || KEYS.has('a')) r--; if (!f && !r) return null;
   const fw = S.camera.getWorldDirection(new THREE.Vector3()); fw.y = 0; fw.normalize(); const rt = new THREE.Vector3().crossVectors(fw, UP).normalize(); return fw.multiplyScalar(f).add(rt.multiplyScalar(r)).normalize(); }
-function stepResident(dt) {
-  const R = S.res; if (!R) return; const o = R.obj, u = o.userData, T = S.U.time.value;
+function stepResident(dt) { if (S.res && !S.hostLive) stepOne(S.res, dt, !S.guest); if (S.guest) stepOne(S.guest, dt, true); stepRemotes(dt); }
+/* ---- other people in the same garden, live ---- */
+function nameTag(text) { const sp = labelSprite(text); sp.scale.multiplyScalar(.7); sp.position.y = 1.75; return sp; }
+function setRemote(id, o) { if (!S) return; S.remotes = S.remotes || new Map(); let r = S.remotes.get(id);
+  if (!r) { const obj = buildResident(o.seed || id, o.look); obj.userData.resident = true; if (o.name) obj.add(nameTag(o.name)); obj.position.set(o.x ?? 0, 0, o.z ?? 0); S.scene.add(obj); r = { obj, tgt: new THREE.Vector3(o.x ?? 0, 0, o.z ?? 0), ry: 0, walk: 0, host: !!o.host }; S.remotes.set(id, r);
+    if (r.host && S.res) { S.res.obj.visible = false; S.hostLive = true; } }
+  return r; }
+function moveRemote(id, st) { const r = S && S.remotes && S.remotes.get(id); if (!r) return; r.tgt.set(st.x, 0, st.z); r.ry = st.ry; if (st.jump) { r.jump = 1; } if (st.say) residentSayOn(r, st.say); }
+function removeRemote(id) { const r = S && S.remotes && S.remotes.get(id); if (!r) return; S.scene.remove(r.obj); S.remotes.delete(id); if (r.host) { S.hostLive = [...S.remotes.values()].some(x => x.host); if (!S.hostLive && S.res) S.res.obj.visible = true; } }
+function clearRemotes() { if (!S || !S.remotes) return; for (const id of [...S.remotes.keys()]) removeRemote(id); S.hostLive = false; if (S.res) S.res.obj.visible = true; }
+function stepRemotes(dt) { if (!S.remotes) return; const T = S.U.time.value; for (const r of S.remotes.values()) { const o = r.obj, u = o.userData, d = r.tgt.clone().sub(o.position); d.y = 0; const L = d.length();
+    if (L > 3) o.position.copy(r.tgt); else o.position.addScaledVector(d, Math.min(1, dt * 8));
+    let dy = r.ry - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 10);
+    r.walk += ((L > .03 ? 1 : 0) - r.walk) * Math.min(1, dt * 8); const w = r.walk, ph = T * 9;
+    u.legs[0].rotation.x = Math.sin(ph) * .7 * w; u.legs[1].rotation.x = -Math.sin(ph) * .7 * w; u.arms[0].rotation.x = -Math.sin(ph) * .6 * w; u.arms[1].rotation.x = Math.sin(ph) * .6 * w;
+    if (r.jump > 0) { r.jump = Math.max(0, r.jump - dt * 1.8); u.body.position.y = Math.sin((1 - r.jump) * Math.PI) * .45; } else u.body.position.y = Math.abs(Math.sin(ph)) * .05 * w;
+    if (r.bub) { r.bubT -= dt; r.bub.material.opacity = Math.min(1, r.bubT * 2); if (r.bubT <= 0) { o.remove(r.bub); r.bub = null; } } } }
+function myAvatar() { const R = S && (S.guest || S.res); if (!R) return null; const p = R.obj.position; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +R.obj.rotation.y.toFixed(2) }; }
+function setGuest(o) { if (!S) return; if (S.guest) { S.scene.remove(S.guest.obj); S.guest = null; } if (!o) return;
+  const obj = buildResident(o.seed, o.look); obj.userData.resident = true; S.scene.add(obj); obj.position.set(.8, 0, S.R * .45); obj.rotation.y = Math.PI;
+  S.guest = { obj, say: o.say || [], tgt: null, idle: 3, jump: 0, bub: null, bubT: 0, walk: 0, guest: true };
+  if (S.res) { S.res.tgt = obj.position.clone().add(new THREE.Vector3(-.9, 0, -.3)); S.res.idle = 0; } }
+function stepOne(R, dt, keysOn) {
+  const o = R.obj, u = o.userData, T = S.U.time.value;
   if (R.jump > 0) { R.jump = Math.max(0, R.jump - dt * 1.8); u.body.position.y = Math.sin((1 - R.jump) * Math.PI) * .45; }
   if (R.bub) { R.bubT -= dt; R.bub.material.opacity = Math.min(1, R.bubT * 2); if (R.bubT <= 0) { o.remove(R.bub); R.bub = null; } }
-  const kd = keyDir();
+  const kd = keysOn ? keyDir() : null;
   if (kd) { R.tgt = null; R.idle = 2.5; R.fishing = false; const want = Math.atan2(kd.x, kd.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 10);
     o.position.addScaledVector(kd, 1.9 * dt); const lim = S.R - .45, rr = Math.hypot(o.position.x, o.position.z); if (rr > lim) { o.position.x *= lim / rr; o.position.z *= lim / rr; } R.walk = Math.min(1, R.walk + dt * 5); }
   else if (S.edit || S.anim || (R.fishing && !R.tgt)) { R.walk *= .9; if (R.fishing && S.fish && S.fish.bob) { const b = S.fish.bob.position; R.obj.rotation.y = Math.atan2(b.x - R.obj.position.x, b.z - R.obj.position.z); } } else if (R.idle > 0) { R.idle -= dt; R.walk *= .85; if (R.idle <= 0) R.tgt = pickSpot(); }
@@ -1740,7 +1774,7 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setGuest, setRemote, moveRemote, removeRemote, clearRemotes, myAvatar, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));
 
 </script>
@@ -1885,6 +1919,7 @@ function mark(m,size=48,force){
 function scribble(w=120,color='currentColor'){return `<svg class="scrib" viewBox="0 0 120 10" preserveAspectRatio="none" style="width:${w}px;color:${color}"><path d="M2 6c18-4 30 2 46-1s32-4 46 0 18 1 24-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" filter="url(#rough)"/></svg>`}
 const HANDRING = `<svg class="ring" viewBox="0 0 50 54" preserveAspectRatio="none"><path d="M27 4C13 3 4 13 4 27s9 24 22 23 21-10 21-24S38 5 24 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" filter="url(#rough)"/></svg>`;
 const ICO = {
+  mail:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
   rod:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 18 4"/><path d="M18 4v9"/><circle cx="18" cy="15" r="2"/><path d="M4 20h4"/></svg>',
   bag:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   google:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>',
@@ -2112,7 +2147,7 @@ function heroUIHTML(){
     h+=`<div class="visit-bar"><span class="lbl">Visiting</span><b>${esc(nb.nick||'someone')}’s garden</b><small>${[nb.place,`${nb.posts.length} plant${nb.posts.length===1?'':'s'}`].filter(Boolean).map(esc).join(' · ')}</small></div>`;
     const p=nb.posts[0];
     h+=`<div class="hero-bottom"><div class="card hero-cta visit-card">${!p?`<p class="v-empty">${esc(nb.nick||'Your friend')} hasn’t shared a public entry yet — their garden is still waiting for its first plant.</p>`:''}${p?`<div class="cta-row">${mark(p.mood,44)}<div><span class="lbl">${esc(L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)))} · ${esc(L.moods[p.mood])}</span><p class="v-q">“${esc(shown(p).text)}”</p></div></div>
-      <div class="v-acts"><button class="chip water" data-metoo="${esc(p.id)}" aria-pressed="${!!p.metooMine}">${ICO.drop}${p.metooMine?L.watered:'Water'}${p.metooCount?' · '+p.metooCount:''}</button><button class="chip" data-plantpost="${esc(p.id)}" ${SEEDS.list.some(x=>x.srcId===p.id)?'disabled style="opacity:.5"':''}>${ICO.seed}${SEEDS.list.some(x=>x.srcId===p.id)?'Seed taken':'Take a seed'}</button><button class="chip" id="mowBtn">${ICO.mow}Help mow</button><button class="chip" id="stallBtn">${ICO.shop}Stall</button></div>`:''}
+      <div class="v-acts"><button class="chip water" data-metoo="${esc(p.id)}" aria-pressed="${!!p.metooMine}">${ICO.drop}${p.metooMine?L.watered:'Water'}${p.metooCount?' · '+p.metooCount:''}</button><button class="chip" data-plantpost="${esc(p.id)}" ${SEEDS.list.some(x=>x.srcId===p.id)?'disabled style="opacity:.5"':''}>${ICO.seed}${SEEDS.list.some(x=>x.srcId===p.id)?'Seed taken':'Take a seed'}</button><button class="chip" id="mowBtn">${ICO.mow}Help mow</button><button class="chip" id="stallBtn">${ICO.shop}Stall</button><button class="chip" id="letterBtn">${ICO.mail}Letter</button></div>`:`<div class="v-acts"><button class="chip" id="letterBtn">${ICO.mail}Write a letter</button></div>`}
       <p class="v-hint">Tap any plant to read it. Watered plants grow taller.</p><button class="btn" id="homeBtn">${ICO.back} Fly home</button></div></div>`;
     return h; }
   if(mode==='fish'){ const f=S.fishState||{};
@@ -2146,6 +2181,7 @@ function heroUIHTML(){
   // home: neighbours + notifications on the right, check-in + timeline at the bottom
   const nbs=neighbors(), same=nbs.filter(x=>x.same).length, w=newWaters(), sd=seedOffer();
   h+=`<div class="hero-right"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button><div class="fabs-m"><button class="fab-m" id="arrBtnM" aria-label="Arrange the garden">${ICO.move}</button><button class="fab-m" id="mowBtnM" aria-label="Mow the lawn">${ICO.mow}</button></div>`;
+  { const ul=unreadLetters(); if(ul) h+=`<button class="pill mail" id="mailPill">${ICO.mail}<span>${ul} new letter${ul>1?'s':''}</span></button>`; }
   if(w.total) h+=`<button class="pill water" data-ackwater>${ICO.drop}<span>Your ${esc(w.names[0])} got ${w.total} drop${w.total===1?'':'s'}</span></button>`;
   if(sd) h+=`<button class="pill seed" data-seedopen>${ICO.seed}<span>A seed from ${esc(postPlace(sd)||'far away')}</span></button>`;
   h+=`</div>`;
@@ -2197,12 +2233,12 @@ function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) re
   closeLayer(); if(S.deco) exitDeco();
   if(!(neighbors().slice(0,48).some(n=>n.key===key))) G.setNeighbors([nb,...neighbors().filter(n=>n.key!==key)].slice(0,48));
   G.cloudRush(true); setTimeout(()=>whoosh(true,`Flying to ${nb.nick||'someone'}’s garden`),850);
-  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setPositions({}); G.setHarvested([]); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
+  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setPositions({}); G.setHarvested([]); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setGuest(myGuest()); rtJoin([key],false); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
 function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.visit) return; closeLayer();
   G.cloudRush(true); setTimeout(()=>whoosh(true,'Flying home'),850);
-  G.flyTo('__home',()=>{ S.visit=null; G.visit(false); G.setPositions(store.get('pos',{})); G.setTheme(homePlace()); G.setMowData(mowData()); G.setHarvested(harvestedToday()); G.setEntries(gardenEntries()); G.setResident(myResident()); G.setDecor(DECO.list); G.setNeighbors(gardenNeighbors()); G.setTime(S.gTime); refreshHero(); $('#gMsg').hidden=!!gardenEntries().length;
+  G.flyTo('__home',()=>{ S.visit=null; G.visit(false); G.setGuest(null); rtLeave(); setTimeout(rtHome,300); G.setPositions(store.get('pos',{})); G.setTheme(homePlace()); G.setMowData(mowData()); G.setHarvested(harvestedToday()); G.setEntries(gardenEntries()); G.setResident(myResident()); G.setDecor(DECO.list); G.setNeighbors(gardenNeighbors()); G.setTime(S.gTime); refreshHero(); $('#gMsg').hidden=!!gardenEntries().length;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
 /* ---- decorating ---- */
@@ -2389,7 +2425,7 @@ function mountGarden(){
   if(S.gardenShown) return;
   const go=()=>{ const el=$('#gwrap'); if(!el||S.tab!=='today') return;
     const n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', sk=skyFor(n.h+n.m/60,cond);
-    try{ window.AtmosGarden.mount({el, place:homePlace(), mow:mowData(), pos:store.get('pos',{}), entries:gardenEntries(), sky:sk.c, cond, slot:sk.slot, onPick:e=>openEntrySheet(e), onReady:()=>{}, neighbors:gardenNeighbors(), decor:DECO.list, onDecor:saveDecor, onNeighbor:k=>k==='__home'?goHome():goVisit(k), onGrow:(t)=>{ if(Date.now()-(S.justPlanted||0)<90000) toast(`Your island grew a new ring — room for ${window.AtmosGarden.TIERS[t+1]||'many more'} plants`); }}); window.AtmosGarden.setTime(S.gTime); window.AtmosGarden.setResident(myResident()); window.AtmosGarden.setHarvested(harvestedToday()); S.gardenShown=true; S.gardenKey=gardenKey(); $('#gMsg').hidden=!!myEntries().length; refreshHero(); if(S.pendingVisit){ const k=S.pendingVisit; S.pendingVisit=null; setTimeout(()=>goVisit(k),700); } }
+    try{ window.AtmosGarden.mount({el, place:homePlace(), mow:mowData(), pos:store.get('pos',{}), entries:gardenEntries(), sky:sk.c, cond, slot:sk.slot, onPick:e=>openEntrySheet(e), onReady:()=>{}, neighbors:gardenNeighbors(), decor:DECO.list, onDecor:saveDecor, onNeighbor:k=>k==='__home'?goHome():goVisit(k), onGrow:(t)=>{ if(Date.now()-(S.justPlanted||0)<90000) toast(`Your island grew a new ring — room for ${window.AtmosGarden.TIERS[t+1]||'many more'} plants`); }}); window.AtmosGarden.setTime(S.gTime); window.AtmosGarden.setResident(myResident()); window.AtmosGarden.setHarvested(harvestedToday()); setTimeout(()=>{ RT.keys=''; rtHome(); },1200); S.gardenShown=true; S.gardenKey=gardenKey(); $('#gMsg').hidden=!!myEntries().length; refreshHero(); if(S.pendingVisit){ const k=S.pendingVisit; S.pendingVisit=null; setTimeout(()=>goVisit(k),700); } }
     catch(err){ $('#gMsg').textContent=L.gardenFail; } };
   if(window.AtmosGarden) go(); else { window.addEventListener('atmos-garden-ready',go,{once:true}); setTimeout(()=>{ if(!window.AtmosGarden && $('#gMsg')) $('#gMsg').textContent=L.gardenFail; },15000); }
 }
@@ -2481,6 +2517,45 @@ function friendsHTML(){
     ${fr.length?`<div class="mk-sub">Your friends <i>${fr.length}</i></div>${fr.map(f=>{ const k=f.last_post&&friendKey(f.last_post); return `<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Friend')}</b><small>${k?'Garden open to visit':'No public entries yet'}</small></div><button class="chip dark" data-visit="${esc(k||'fr:'+f.user_id)}">Visit ${ICO.arrow||'→'}</button></div>`; }).join('')}`:(inc.length?'':`<small class="fr-none">No friends yet. Share your invite link, or search by their Google email.</small>`)}
     ${out.length?`<div class="mk-sub">Waiting for</div>${out.map(f=>`<div class="fr-row dim">${frAvatar(f,32)}<div><b>${esc(f.name||'Someone')}</b><small>Request sent</small></div><button class="chip" data-frno="${f.user_id}">Cancel</button></div>`).join('')}`:''}
   </div>`; }
+/* ---- live presence: see each other in the same garden ---- */
+const RT={chs:[],me:null,last:'',lastT:0,timer:0,peers:new Map(),keys:''};
+function rtId(){ return RT.me||(RT.me=Math.random().toString(36).slice(2,10)); }
+function chName(key){ let h=7; for(const c of key) h=(h*31+c.charCodeAt(0))|0; return 'atmos-g-'+(h>>>0).toString(36); }
+function myGardenKeys(){ const ks=new Set(); const mine=(S.posts||[]).find(p=>p.mine); if(mine) ks.add(personKey(mine)); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
+async function rtJoin(keys,host){ const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
+  let c; try{ c=await authClient(); }catch(e){ return; }
+  const meta={id:rtId(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
+  for(const k of keys){ const ch=c.channel(chName(k),{config:{broadcast:{self:false},presence:{key:meta.id}}});
+    ch.on('presence',{event:'sync'},rtSync)
+      .on('broadcast',{event:'pos'},({payload})=>{ const G=window.AtmosGarden; if(G&&payload&&RT.peers.has(payload.id)) G.moveRemote(payload.id,payload); })
+      .subscribe(async st=>{ if(st==='SUBSCRIBED'){ try{ await ch.track(meta); }catch(e){} } });
+    RT.chs.push(ch); }
+  clearInterval(RT.timer); RT.timer=setInterval(rtTick,130); }
+function rtSync(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; const seen=new Set();
+  for(const ch of RT.chs){ const st=ch.presenceState(); for(const k in st) for(const m of st[k]){ if(!m||m.id===RT.me||seen.has(m.id)) continue; seen.add(m.id);
+    if(!RT.peers.has(m.id)){ RT.peers.set(m.id,m); G.setRemote(m.id,{seed:m.seed,look:m.look,name:m.name,host:!!(m.host&&S.visit),x:0,z:0}); RT.last=''; toast(S.visit?(m.host?`${m.name} is home — say hi!`:`${m.name} is here too`):`${m.name} is visiting your garden`); } } }
+  for(const id of [...RT.peers.keys()]) if(!seen.has(id)){ const m=RT.peers.get(id); RT.peers.delete(id); G.removeRemote(id); if(m&&!S.visit) toast(`${m.name} flew home`); } }
+function rtTick(){ const G=window.AtmosGarden; if(!G||!G.mounted||!RT.chs.length||!RT.peers.size) return; const a=G.myAvatar(); if(!a) return; const sg=JSON.stringify(a); if(sg===RT.last&&Date.now()-RT.lastT<2500) return; RT.last=sg; RT.lastT=Date.now();
+  for(const ch of RT.chs) ch.send({type:'broadcast',event:'pos',payload:{id:RT.me,...a}}).catch(()=>{}); }
+function rtLeave(){ for(const ch of RT.chs){ try{ SBA&&SBA.removeChannel(ch); }catch(e){} } RT.chs=[]; RT.keys=''; RT.peers.clear(); clearInterval(RT.timer); const G=window.AtmosGarden; G&&G.clearRemotes&&G.clearRemotes(); }
+function rtHome(){ if(S.visit) return; rtJoin(myGardenKeys(),true); }
+function myGuest(){ return {seed:SET.nick||'me',look:SET.look||null,say:['Hi!','What a lovely garden','I brought you a letter?']}; }
+/* ---- letters ---- */
+const PAPERS={cream:['#FBF6EA','#E9DFC6'],sky:['#EEF5FC','#CFE0F2'],pink:['#FDF0F3','#F4CFD8'],mint:['#EEF8F2','#C9E9D6']};
+let LETTERS=[];
+async function sbLoadLetters(){ if(!sb) return; try{ LETTERS=await rpc('my_letters',sbAuth())||[]; }catch(e){} if(!S.flow&&!$('#layer').innerHTML) refreshHero&&S.tab==='today'&&refreshHero(); }
+function unreadLetters(){ return LETTERS.filter(l=>!l.read_at).length; }
+function letterHTML(l){ const pp=PAPERS[l.paper]||PAPERS.cream; return `<div class="letter" style="background:linear-gradient(180deg,${pp[0]},${pp[0]}) padding-box;border-color:${pp[1]}"><p>${esc(l.body).replace(/\n/g,'<br>')}</p><div class="lt-from">— ${esc(l.from_name||'a neighbor')} · ${esc(L.ago(Math.max(0,(Date.now()-Date.parse(l.created_at))/1000)))}</div></div>`; }
+function openLetters(){ $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><h2>Your mailbox</h2><div class="sc" style="padding:4px 18px 22px">${LETTERS.length?LETTERS.map(letterHTML).join(''):`<div class="mk-empty">${ICO.mail}<b>No letters yet</b><small>When neighbors visit your garden they can leave you a note.</small></div>`}</div></div>`; document.body.style.overflow='hidden';
+  if(unreadLetters()&&sb){ rpc('read_letters',sbAuth()).catch(()=>{}); const now=new Date().toISOString(); LETTERS.forEach(l=>l.read_at=l.read_at||now); refreshHero(); } }
+function openComposer(){ const nb=allNb().find(n=>n.key===S.visit); if(!nb) return; S.paper=S.paper||'cream'; const pp=PAPERS[S.paper];
+  $('#layer').innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog"><div class="grab"></div><h2>A letter for ${esc(nb.nick||'your neighbor')}</h2><div class="sc" style="padding:4px 18px 20px">
+    <div class="lt-papers">${Object.keys(PAPERS).map(k=>`<button class="sw" data-paper="${k}" style="background:${PAPERS[k][0]};box-shadow:inset 0 0 0 2px ${PAPERS[k][1]}" aria-pressed="${S.paper===k}"></button>`).join('')}</div>
+    <div class="letter compose" id="ltPaper" style="background:${pp[0]};border-color:${pp[1]}"><textarea id="ltBody" maxlength="400" placeholder="Dear ${esc(nb.nick||'neighbor')}, …">${esc(S.ltDraft||'')}</textarea><div class="lt-from">— ${esc(SET.nick||'a neighbor')}</div></div>
+    <button class="btn" id="ltSend">${ICO.mail} Send letter</button></div></div>`; document.body.style.overflow='hidden'; setTimeout(()=>{ const t=$('#ltBody'); t&&t.focus(); },50); }
+async function sendLetter(){ const nb=allNb().find(n=>n.key===S.visit), body=(($('#ltBody')||{}).value||'').trim(); if(!nb||!body||!sb) return; const btn=$('#ltSend'); btn.disabled=true;
+  try{ await rpc('send_letter',{...sbAuth(),p_post:nb.posts[0]?nb.posts[0].id:null,p_user:nb.friend?nb.key.slice(3):null,p_from:SET.nick||'a neighbor',p_body:body,p_paper:S.paper||'cream'}); S.ltDraft=''; closeLayer(); toast(`Your letter is in ${nb.nick||'their'}’s mailbox`); }
+  catch(e){ btn.disabled=false; toast(/no_recipient/.test(e.message||'')?'They can’t get letters yet':/rate/.test(e.message||'')?'That’s a lot of letters today — try tomorrow':'Could not send the letter'); } }
 function friendNbs(){ return FR.list.filter(f=>f.status==='friend'&&!(f.last_post&&friendKey(f.last_post))).map(f=>({key:'fr:'+f.user_id,nick:f.name||'Friend',label:f.name||'Friend',place:'',posts:[],moods:[],friend:true})); }
 function allNb(){ return neighbors().concat(friendNbs()); }
 function friendKey(postId){ const p=(S.posts||[]).find(x=>x.id===postId); return p?personKey(p):null; }
@@ -2635,6 +2710,8 @@ $('#view').addEventListener('click',async e=>{
     rpc('market_list',{...sbAuth(),p_item:id,p_qty:1,p_price:pr}).then(()=>{ toast('On sale in your stall'); mkRefresh(); }).catch(e=>{ POCK.add(id,1); toast(/stall_full/.test(e.message||'')?'Your stall is full (12)':'Could not list it'); refreshHero(); }); return; }
   const ul=t.closest('[data-unlist]'); if(ul){ const x=(S.myStall||[]).find(v=>v.id===ul.dataset.unlist); rpc('market_cancel',{...sbAuth(),p_id:ul.dataset.unlist}).then(ok=>{ if(ok&&x) POCK.add(x.item,x.qty); mkRefresh(); }).catch(()=>toast('Could not take it back')); return; }
   if(t.closest('#stallBtn')){ openStall(); return; }
+  if(t.closest('#letterBtn')){ openComposer(); return; }
+  if(t.closest('#mailPill')){ openLetters(); return; }
   if(t.closest('#fishBtn')||t.closest('#fishBtnM')){ startFishing(); return; }
   if(t.closest('#fishDone')){ S.fishing=false; window.AtmosGarden&&window.AtmosGarden.setFishing(false); refreshHero(); return; }
   if(t.closest('#arrBtnM')){ $('#arrBtn')&&$('#arrBtn').click(); return; }
@@ -2697,7 +2774,10 @@ function openCitySheet(){
     q.addEventListener('input',filt);
     q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const f=sc.querySelector('.row[data-city]:not([hidden]):not([data-city=here])'); if(f) f.click(); } }); }
 }
-$('#layer').addEventListener('click',e=>{ const by=e.target.closest&&e.target.closest('[data-buy]'); if(by){ const pr=+by.dataset.price; if(pr>petals().left) return; by.disabled=true;
+$('#layer').addEventListener('input',e=>{ if(e.target.id==='ltBody') S.ltDraft=e.target.value; });
+$('#layer').addEventListener('click',e=>{ const pa=e.target.closest&&e.target.closest('[data-paper]'); if(pa){ S.paper=pa.dataset.paper; const pp=PAPERS[S.paper], el=$('#ltPaper'); if(el){ el.style.background=pp[0]; el.style.borderColor=pp[1]; } document.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',b===pa)); return; }
+  if(e.target.closest&&e.target.closest('#ltSend')){ sendLetter(); return; }
+  const by=e.target.closest&&e.target.closest('[data-buy]'); if(by){ const pr=+by.dataset.price; if(pr>petals().left) return; by.disabled=true;
     rpc('market_buy',{...sbAuth(),p_id:by.dataset.buy}).then(r=>{ const row=Array.isArray(r)?r[0]:r; if(row){ POCK.add(row.item,row.qty||1); store.set('marketSpent',store.get('marketSpent',0)+row.price); toast(`Bought ${((ITEMS[row.item]||{}).n||row.item).toLowerCase()} — it’s in your pockets`); } openStall(); refreshHero(); })
     .catch(err=>{ toast(/sold_out/.test(err.message||'')?'Someone just bought it':'Could not buy it'); openStall(); }); return; }
   const hv=e.target.closest&&e.target.closest('[data-harvest]'); if(hv){ const k=hv.dataset.harvest, it=hv.dataset.item, h=store.get('harvest',{}); if(h[k]===todayKey()) return; h[k]=todayKey(); store.set('harvest',h); POCK.add(it,3);
@@ -2809,7 +2889,7 @@ async function rpc(fn,args){
 }
 function newDevice(){ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}; const id=crypto.randomUUID?crypto.randomUUID():rnd(16).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5'); return {id,secret:rnd(24)}; }
 const mapRow=r=>({id:r.id,mine:!!r.is_mine,nick:r.nick,mood:r.mood,text:r.body,city:r.city,place:r.place,temp:r.temp,cond:r.cond,createdAt:Date.parse(r.created_at),metooCount:r.metoo_count||0,metooMine:!!r.metoo_mine,photo:r.photo||null});
-async function sbLoadFeed(){ let rows; try{rows=await rpc('feed_v2',{p_device:sb.id,p_limit:150})}catch(e){rows=await rpc('feed',{p_device:sb.id,p_limit:150})} const first=!S.feedLoaded; S.feedLoaded=true; S.posts=(rows||[]).map(mapRow); if(first) S.forceHome=true; if(!S.flow && !$('#layer').innerHTML) render(); }
+async function sbLoadFeed(){ setTimeout(()=>{ if(!S.visit&&window.AtmosGarden&&window.AtmosGarden.mounted) rtHome(); },0); let rows; try{rows=await rpc('feed_v2',{p_device:sb.id,p_limit:150})}catch(e){rows=await rpc('feed',{p_device:sb.id,p_limit:150})} const first=!S.feedLoaded; S.feedLoaded=true; S.posts=(rows||[]).map(mapRow); if(first) S.forceHome=true; if(!S.flow && !$('#layer').innerHTML) render(); }
 async function sbLoadPrivate(){ let rows; try{rows=await rpc('my_private_v2',sbAuth())}catch(e){rows=await rpc('my_private',sbAuth())} S.priv=(rows||[]).map(r=>({...mapRow(r),mine:true})); if(!S.flow) render(); }
 /* ---- accounts: Supabase Auth on top of the device key ---- */
 let SBA=null; const AUTH={user:null,sent:null};
@@ -2852,7 +2932,7 @@ async function startSupabase(){
   if(S.local.length){ const pending=[...S.local].reverse(); for(const p of pending){ try{ await rpc('create_post_v2',{...sbAuth(),p_nick:p.nick||'anon',p_mood:p.mood,p_body:p.text,p_city:p.city,p_place:p.place,p_temp:p.temp??0,p_cond:p.cond,p_private:!!p.private,p_photo:p.photo||null}); S.local=S.local.filter(x=>x.id!==p.id); store.set('local',S.local); }catch(e){ break; } } }
   await Promise.allSettled([sbLoadFeed(),sbLoadPrivate()]);
   rpc('track_visit',{p_device:sb.id}).catch(()=>{});
-  initAuth(); mkRefresh();
+  initAuth(); mkRefresh(); sbLoadLetters(); setInterval(()=>{ if(!document.hidden) sbLoadLetters(); },45000);
   setInterval(()=>{ if(!document.hidden && !S.flow) sbLoadFeed().catch(()=>{}); },30000);
 }
 

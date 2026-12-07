@@ -445,6 +445,7 @@ function mount(opts) {
   canvas.addEventListener('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
     const wasDrag = drag; endDrag(); if (wasDrag) return; if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || S.anim) return; setRay(e);
     if (S.edit) { const id = decorAt(); selectDecor(id || null); return; }
+    if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
     if (S.res && ray.intersectObject(S.res.obj, true)[0]) { pokeResident(); return; }
     const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; if (ih) { let q = ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent; if (q && q.userData.neighbor && S.onNeighbor) { S.onNeighbor(q.userData.neighbor); return; } }
     const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) S.onPick(o.userData.entry); });
@@ -629,20 +630,43 @@ function pickSpot() {
     if (ok) return new THREE.Vector3(x, 0, z); }
   return new THREE.Vector3(0, 0, 0);
 }
+function residentSayOn(R, text) { if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function residentSay(text) { const R = S && S.res; if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function pokeResident() { const R = S && S.res; if (!R) return; R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
   const lines = R.say.length ? R.say : ['Hi!']; residentSay(lines[(R.sayI = ((R.sayI ?? -1) + 1) % lines.length)]); }
 const KEYS = new Set();
-addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !S.res || S.visiting) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
+addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !(S.guest || (S.res && !S.visiting))) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
 addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase()));
 addEventListener('blur', () => KEYS.clear());
 function keyDir() { if (!KEYS.size || !S) return null; let f = 0, r = 0; if (KEYS.has('arrowup') || KEYS.has('w')) f++; if (KEYS.has('arrowdown') || KEYS.has('s')) f--; if (KEYS.has('arrowright') || KEYS.has('d')) r++; if (KEYS.has('arrowleft') || KEYS.has('a')) r--; if (!f && !r) return null;
   const fw = S.camera.getWorldDirection(new THREE.Vector3()); fw.y = 0; fw.normalize(); const rt = new THREE.Vector3().crossVectors(fw, UP).normalize(); return fw.multiplyScalar(f).add(rt.multiplyScalar(r)).normalize(); }
-function stepResident(dt) {
-  const R = S.res; if (!R) return; const o = R.obj, u = o.userData, T = S.U.time.value;
+function stepResident(dt) { if (S.res && !S.hostLive) stepOne(S.res, dt, !S.guest); if (S.guest) stepOne(S.guest, dt, true); stepRemotes(dt); }
+/* ---- other people in the same garden, live ---- */
+function nameTag(text) { const sp = labelSprite(text); sp.scale.multiplyScalar(.7); sp.position.y = 1.75; return sp; }
+function setRemote(id, o) { if (!S) return; S.remotes = S.remotes || new Map(); let r = S.remotes.get(id);
+  if (!r) { const obj = buildResident(o.seed || id, o.look); obj.userData.resident = true; if (o.name) obj.add(nameTag(o.name)); obj.position.set(o.x ?? 0, 0, o.z ?? 0); S.scene.add(obj); r = { obj, tgt: new THREE.Vector3(o.x ?? 0, 0, o.z ?? 0), ry: 0, walk: 0, host: !!o.host }; S.remotes.set(id, r);
+    if (r.host && S.res) { S.res.obj.visible = false; S.hostLive = true; } }
+  return r; }
+function moveRemote(id, st) { const r = S && S.remotes && S.remotes.get(id); if (!r) return; r.tgt.set(st.x, 0, st.z); r.ry = st.ry; if (st.jump) { r.jump = 1; } if (st.say) residentSayOn(r, st.say); }
+function removeRemote(id) { const r = S && S.remotes && S.remotes.get(id); if (!r) return; S.scene.remove(r.obj); S.remotes.delete(id); if (r.host) { S.hostLive = [...S.remotes.values()].some(x => x.host); if (!S.hostLive && S.res) S.res.obj.visible = true; } }
+function clearRemotes() { if (!S || !S.remotes) return; for (const id of [...S.remotes.keys()]) removeRemote(id); S.hostLive = false; if (S.res) S.res.obj.visible = true; }
+function stepRemotes(dt) { if (!S.remotes) return; const T = S.U.time.value; for (const r of S.remotes.values()) { const o = r.obj, u = o.userData, d = r.tgt.clone().sub(o.position); d.y = 0; const L = d.length();
+    if (L > 3) o.position.copy(r.tgt); else o.position.addScaledVector(d, Math.min(1, dt * 8));
+    let dy = r.ry - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 10);
+    r.walk += ((L > .03 ? 1 : 0) - r.walk) * Math.min(1, dt * 8); const w = r.walk, ph = T * 9;
+    u.legs[0].rotation.x = Math.sin(ph) * .7 * w; u.legs[1].rotation.x = -Math.sin(ph) * .7 * w; u.arms[0].rotation.x = -Math.sin(ph) * .6 * w; u.arms[1].rotation.x = Math.sin(ph) * .6 * w;
+    if (r.jump > 0) { r.jump = Math.max(0, r.jump - dt * 1.8); u.body.position.y = Math.sin((1 - r.jump) * Math.PI) * .45; } else u.body.position.y = Math.abs(Math.sin(ph)) * .05 * w;
+    if (r.bub) { r.bubT -= dt; r.bub.material.opacity = Math.min(1, r.bubT * 2); if (r.bubT <= 0) { o.remove(r.bub); r.bub = null; } } } }
+function myAvatar() { const R = S && (S.guest || S.res); if (!R) return null; const p = R.obj.position; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +R.obj.rotation.y.toFixed(2) }; }
+function setGuest(o) { if (!S) return; if (S.guest) { S.scene.remove(S.guest.obj); S.guest = null; } if (!o) return;
+  const obj = buildResident(o.seed, o.look); obj.userData.resident = true; S.scene.add(obj); obj.position.set(.8, 0, S.R * .45); obj.rotation.y = Math.PI;
+  S.guest = { obj, say: o.say || [], tgt: null, idle: 3, jump: 0, bub: null, bubT: 0, walk: 0, guest: true };
+  if (S.res) { S.res.tgt = obj.position.clone().add(new THREE.Vector3(-.9, 0, -.3)); S.res.idle = 0; } }
+function stepOne(R, dt, keysOn) {
+  const o = R.obj, u = o.userData, T = S.U.time.value;
   if (R.jump > 0) { R.jump = Math.max(0, R.jump - dt * 1.8); u.body.position.y = Math.sin((1 - R.jump) * Math.PI) * .45; }
   if (R.bub) { R.bubT -= dt; R.bub.material.opacity = Math.min(1, R.bubT * 2); if (R.bubT <= 0) { o.remove(R.bub); R.bub = null; } }
-  const kd = keyDir();
+  const kd = keysOn ? keyDir() : null;
   if (kd) { R.tgt = null; R.idle = 2.5; R.fishing = false; const want = Math.atan2(kd.x, kd.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 10);
     o.position.addScaledVector(kd, 1.9 * dt); const lim = S.R - .45, rr = Math.hypot(o.position.x, o.position.z); if (rr > lim) { o.position.x *= lim / rr; o.position.z *= lim / rr; } R.walk = Math.min(1, R.walk + dt * 5); }
   else if (S.edit || S.anim || (R.fishing && !R.tgt)) { R.walk *= .9; if (R.fishing && S.fish && S.fish.bob) { const b = S.fish.bob.position; R.obj.rotation.y = Math.atan2(b.x - R.obj.position.x, b.z - R.obj.position.z); } } else if (R.idle > 0) { R.idle -= dt; R.walk *= .85; if (R.idle <= 0) R.tgt = pickSpot(); }
@@ -784,5 +808,5 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setGuest, setRemote, moveRemote, removeRemote, clearRemotes, myAvatar, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));
