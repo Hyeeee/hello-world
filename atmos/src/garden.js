@@ -95,7 +95,7 @@ const PLANTS = {
   cozy(r, wx) {      // shrub with berries
     const g = new THREE.Group(), gc = hue('#58AE4A', r), gm = TOY(gc, { flatShading: true });
     [[0, .45, 0, .5], [-.3, .32, .1, .36], [.32, .32, -.05, .38], [.05, .72, -.05, .32], [-.1, .3, -.3, .3]].forEach(([x, y, z, k]) => { const b = new THREE.Mesh(G.ico, gm); b.position.set(x, y, z); b.scale.set(k, k * .9, k); b.rotation.set(r() * 3, r() * 3, 0); b.castShadow = b.receiveShadow = true; g.add(b); });
-    for (let i = 0; i < 11; i++) { const a = r() * Math.PI * 2, e = .05 + r() * .9; const d = V(Math.cos(a) * Math.cos(e), Math.sin(e) * .85, Math.sin(a) * Math.cos(e)).multiplyScalar(.55); g.add(ball(.06, i % 3 ? '#FF5A3C' : '#FF8A3D', d.x, .45 + d.y, d.z)); }
+    for (let i = 0; i < 11; i++) { const a = r() * Math.PI * 2, e = .05 + r() * .9; const d = V(Math.cos(a) * Math.cos(e), Math.sin(e) * .85, Math.sin(a) * Math.cos(e)).multiplyScalar(.55); const fb = ball(.06, i % 3 ? '#FF5A3C' : '#FF8A3D', d.x, .45 + d.y, d.z); fb.userData.fruit = true; g.add(fb); }
     return g;
   },
   foggy(r, wx) {     // pampas plumes
@@ -136,6 +136,7 @@ function birch(r) {   // a tree for each completed week
   const tr = tube([V(0, 0, 0), V((r() - .5) * .15, H * .5, 0), V((r() - .5) * .2, H, (r() - .5) * .1)], .14, .08, TOY('#A57650'), 10); g.add(tr.mesh);
   const cm = TOY(hue('#62BC4E', r), { flatShading: true }), cm2 = TOY(hue('#86D263', r), { flatShading: true });
   [[0, H + .35, 0, .78], [-.45, H + .1, .15, .52], [.48, H + .15, -.1, .55], [.05, H + .78, -.05, .5], [.1, H + .2, .45, .45]].forEach(([x, y, z, k], i) => { const b = new THREE.Mesh(G.ico, i % 2 ? cm2 : cm); b.position.set(x, y, z); b.scale.set(k, k * .92, k); b.rotation.set(r() * 3, r() * 3, 0); b.castShadow = b.receiveShadow = true; g.add(b); });
+  for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * .4, e = .2 + r() * .6; const ap = ball(.09, '#E5332A', Math.cos(a) * .72 * Math.cos(e), H + .3 + Math.sin(e) * .5, Math.sin(a) * .72 * Math.cos(e)); ap.userData.fruit = true; g.add(ap); }
   return g;
 }
 
@@ -422,6 +423,7 @@ function mount(opts) {
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY];
     if (S.anim) return;
     if (S.mow) { const p = mowRay(e); if (p) { S.mow.pid = e.pointerId; controls.enabled = false; canvas.setPointerCapture(e.pointerId); mowAt(p.x, p.z); } return; }
+    if (S.fish) { if (reel()) return; setRay(e); const wp = new THREE.Plane(UP, .32), hp = new THREE.Vector3(); if (ray.ray.intersectPlane(wp, hp)) { const d = Math.hypot(hp.x, hp.z); if (d > S.R + .3 && d < S.R + 9 && (!S.fish.bob || S.fish.state === 'idle')) castAt(hp); else if (d <= S.R + .3) S.fish.cb && S.fish.cb('land'); } return; }
     if (S.arrange) { setRay(e); const roots = [...plants.children, ...(S.props || []), ...S.decorG.children]; const h = ray.intersectObjects(roots, true)[0]; let o = h && h.object;
       while (o && !o.userData.posKey && !o.userData.decorId && o.parent) o = o.parent;
       if (o && (o.userData.posKey || o.userData.decorId)) { drag = { arr: o, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); S.arrange.sel = o; } return; }
@@ -452,7 +454,7 @@ function mount(opts) {
     const dt = Math.min(.05, (t - S.last) / 1000); S.last = t; S.U.time.value += dt;
     if (S.anim) stepAnim(t); else controls.update();
     if (S.rush) stepRush(t, dt);
-    stepResident(dt); stepClips(dt);
+    stepResident(dt); stepClips(dt); if (S.fish) stepFish(dt);
     if (S.landAnim) { const k = Math.min(1, (t - S.landAnim.t0) / 1800), e = 1 - Math.pow(1 - k, 3), sc = S.landAnim.from + (1 - S.landAnim.from) * e; S.landG.scale.set(sc, 1, sc); if (k >= 1) S.landAnim = null; }
     if (S.selRing) { S.selRing.material.opacity = .55 + Math.sin(S.U.time.value * 5) * .3; }
     for (const it of S.items) { const o = it.obj; if (!o.visible) continue; let k = it.target;
@@ -485,13 +487,14 @@ function setLand(R) {
   if (S.landG) { S.scene.remove(S.landG); S.landG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   const g = new THREE.Group(), snowy = S.cond === 'snow'; g.add(buildGround(new THREE.Group(), snowy, R, T)); S.grass = buildGrass(new THREE.Group(), S.U, snowy, S.mobile, R, T); g.add(S.grass); indexGrass(); applyMow();
   if (T.accent) { const rr = rngOf(hash(T.accent + R)); [2.35, 2.95, 1.75].slice(0, R > 9 ? 3 : 2).forEach((a, i) => { const t = accentTree(T.accent, rr); const d = R - (T.edge ? 1.4 : 1.1); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d - .2); t.rotation.y = rr() * 6; t.scale.setScalar(.7 + rr() * .2 - i * .08); g.add(t); }); }
-  S.scene.add(g); S.landG = g;
+  g.add(buildWater(R)); S.scene.add(g); S.landG = g;
   const sc = S.sun.shadow.camera, e = R + 2; Object.assign(sc, { left: -e, right: e, top: e, bottom: -e, far: 40 + R * 2 }); sc.updateProjectionMatrix();
   if (grow) S.landAnim = { t0: performance.now(), from: S.R / R };
   const prev = S.R; S.R = R; fitCamera(); if (S.nbList) setNeighbors(S.nbList);
   return grow && prev;
 }
-function setEntries(entries) {
+function setEntries(entries) { _setEntries(entries); applyHarvest(); }
+function _setEntries(entries) {
   if (!S) return;
   const nE = entries.filter(e => !e.seed).length, R = landR(nE);
   if (R !== S.R) { const grew = setLand(R); if (grew && !S.visiting && S.onGrow) S.onGrow(landTier(nE), R); }
@@ -501,7 +504,7 @@ function setEntries(entries) {
     const id = (L.tree ? L.id : String(L.e.id)) + (L.e && L.e.metooCount ? ':w' + Math.min(5, L.e.metooCount) : ''); keep.add(id);
     if (S.byId.has(id)) { S.byId.get(id).L = L; continue; }
     const r = rngOf(hash(id)); let obj, wx = { wet: false, sun: true, snow: false, wind: .2, fog: false };
-    if (L.tree) obj = birch(r); else { wx = wxOf(L.e); obj = (PLANTS[L.kind] || PLANTS.calm)(r, wx); obj.userData.entry = L.e; }
+    if (L.tree) { obj = birch(r); obj.userData.entry = { tree: true, id: L.id, mood: 'tree' }; } else { wx = wxOf(L.e); obj = (PLANTS[L.kind] || PLANTS.calm)(r, wx); obj.userData.entry = L.e; }
     if (!L.tree) { const pad = new THREE.Mesh(new THREE.CircleGeometry(.42, 20).rotateX(-Math.PI / 2), mat('pad', { color: '#6B5038', side: THREE.FrontSide, roughness: 1 })); pad.position.y = .012; pad.receiveShadow = true; obj.add(pad); }
     obj.userData.posKey = L.tree ? L.id : String(L.e.id); obj.position.set(L.x, 0, L.z); obj.rotation.y = L.rot; obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     let sizeK = L.tree ? 1 : (1.45 + Math.min(240, (L.e.text || '').length) / 240 * .45) * ({ radiant: .95, calm: 1.25, cozy: 1.15, foggy: 1.05, blue: 1.2, stormy: 1.2 }[L.kind] || 1);
@@ -595,7 +598,7 @@ function buildResident(seed, look) {
   const cap = new THREE.Mesh(new THREE.SphereGeometry(.315, 20, 12, 0, Math.PI * 2, 0, 1.45), hair); cap.rotation.x = -.35; cap.position.set(0, .02, -.02); head.add(cap);
   const fringe = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), hair); fringe.scale.set(1.5, .5, .6); fringe.position.set(.06, .17, .22); fringe.rotation.z = -.3; head.add(fringe);
   if (style === 'bun') { const bun = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), hair); bun.position.set(0, .28, -.12); head.add(bun); }
-  if (style === 'long') { const back = new THREE.Mesh(new THREE.CapsuleGeometry(.24, .22, 4, 12), hair); back.position.set(0, -.12, -.12); back.scale.z = .6; head.add(back); }
+  if (style === 'long') { const back = new THREE.Mesh(new THREE.CapsuleGeometry(.25, .12, 4, 12), hair); back.position.set(0, -.06, -.14); back.scale.z = .55; head.add(back); }
   if (style === 'pigtails') [-1, 1].forEach(sd => { const t = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), hair); t.position.set(sd * .3, .02, -.05); t.scale.y = 1.4; head.add(t); });
   if (look.hat === 'beanie') { const b = new THREE.Mesh(new THREE.SphereGeometry(.33, 18, 10, 0, Math.PI * 2, 0, 1.25), mat('hat' + (look.hatC || '#E8735A'), { color: look.hatC || '#E8735A', roughness: .9 })); b.position.y = .05; b.rotation.x = -.15; head.add(b); const pom = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), mat('pom', { color: '#F4F1EA' })); pom.position.set(0, .36, -.02); head.add(pom); }
   if (look.hat === 'straw') { const hm = mat('straw', { color: '#E8C97A', roughness: .9 }); const brim = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .03, 28), hm); brim.position.y = .2; const top = new THREE.Mesh(new THREE.CylinderGeometry(.24, .28, .2, 20), hm); top.position.y = .3; const band = new THREE.Mesh(new THREE.CylinderGeometry(.285, .285, .05, 20), mat('band', { color: look.hatC || '#E8735A' })); band.position.y = .24; head.add(brim, top, band); }
@@ -629,11 +632,20 @@ function pickSpot() {
 function residentSay(text) { const R = S && S.res; if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
 function pokeResident() { const R = S && S.res; if (!R) return; R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
   const lines = R.say.length ? R.say : ['Hi!']; residentSay(lines[(R.sayI = ((R.sayI ?? -1) + 1) % lines.length)]); }
+const KEYS = new Set();
+addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !S.res || S.visiting) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
+addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase()));
+addEventListener('blur', () => KEYS.clear());
+function keyDir() { if (!KEYS.size || !S) return null; let f = 0, r = 0; if (KEYS.has('arrowup') || KEYS.has('w')) f++; if (KEYS.has('arrowdown') || KEYS.has('s')) f--; if (KEYS.has('arrowright') || KEYS.has('d')) r++; if (KEYS.has('arrowleft') || KEYS.has('a')) r--; if (!f && !r) return null;
+  const fw = S.camera.getWorldDirection(new THREE.Vector3()); fw.y = 0; fw.normalize(); const rt = new THREE.Vector3().crossVectors(fw, UP).normalize(); return fw.multiplyScalar(f).add(rt.multiplyScalar(r)).normalize(); }
 function stepResident(dt) {
   const R = S.res; if (!R) return; const o = R.obj, u = o.userData, T = S.U.time.value;
   if (R.jump > 0) { R.jump = Math.max(0, R.jump - dt * 1.8); u.body.position.y = Math.sin((1 - R.jump) * Math.PI) * .45; }
   if (R.bub) { R.bubT -= dt; R.bub.material.opacity = Math.min(1, R.bubT * 2); if (R.bubT <= 0) { o.remove(R.bub); R.bub = null; } }
-  if (S.edit || S.anim) { R.walk *= .9; } else if (R.idle > 0) { R.idle -= dt; R.walk *= .85; if (R.idle <= 0) R.tgt = pickSpot(); }
+  const kd = keyDir();
+  if (kd) { R.tgt = null; R.idle = 2.5; R.fishing = false; const want = Math.atan2(kd.x, kd.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 10);
+    o.position.addScaledVector(kd, 1.9 * dt); const lim = S.R - .45, rr = Math.hypot(o.position.x, o.position.z); if (rr > lim) { o.position.x *= lim / rr; o.position.z *= lim / rr; } R.walk = Math.min(1, R.walk + dt * 5); }
+  else if (S.edit || S.anim || (R.fishing && !R.tgt)) { R.walk *= .9; if (R.fishing && S.fish && S.fish.bob) { const b = S.fish.bob.position; R.obj.rotation.y = Math.atan2(b.x - R.obj.position.x, b.z - R.obj.position.z); } } else if (R.idle > 0) { R.idle -= dt; R.walk *= .85; if (R.idle <= 0) R.tgt = pickSpot(); }
   else if (R.tgt) { const d = R.tgt.clone().sub(o.position); d.y = 0; const L = d.length();
     if (L < .08) { R.tgt = null; R.idle = 1.5 + Math.random() * 3.5; if (Math.random() < .25 && R.say.length && !R.bub) residentSay(R.say[Math.random() * R.say.length | 0]); }
     else { const want = Math.atan2(d.x, d.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 6); const sp = .8; o.position.addScaledVector(d.normalize(), Math.min(L, sp * dt)); R.walk = Math.min(1, R.walk + dt * 4); } }
@@ -694,10 +706,39 @@ function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date
   if (changed.length) { applyMow(changed); spawnClippings(x, z, changed.length); if (S.mow && S.mow.onChange) S.mow.onChange(tidyness()); } }
 function spawnClippings(x, z, n) { const m = mat('clip', { color: '#7FA448', side: THREE.DoubleSide }); for (let i = 0; i < Math.min(6, n * 2); i++) { const c = new THREE.Mesh(G.clip || (G.clip = new THREE.PlaneGeometry(.07, .03)), m);
     c.position.set(x + (Math.random() - .5) * .8, .15, z + (Math.random() - .5) * .8); c.userData.v = new THREE.Vector3((Math.random() - .5) * 1.2, 1.4 + Math.random(), (Math.random() - .5) * 1.2); c.userData.life = .7 + Math.random() * .4; S.scene.add(c); (S.clips || (S.clips = [])).push(c); } }
+function setHarvested(keys) { if (!S) return; S.harvested = new Set(keys || []); applyHarvest(); }
+function applyHarvest() { if (!S || !S.plants) return; const h = S.harvested || new Set(); for (const o of S.plants.children) { const off = h.has(o.userData.posKey); o.traverse(c => { if (c.userData.fruit) c.visible = !off; }); } }
+function fruitPop(key) { const o = S && S.plants && S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('pop', { color: '#E5332A' });
+  o.traverse(c => { if (c.userData.fruit && c.visible) { const w = new THREE.Vector3(); c.getWorldPosition(w); const d = new THREE.Mesh(G.toyBall, c.material); d.scale.copy(c.scale); d.position.copy(w); d.userData.v = new THREE.Vector3((Math.random() - .5) * 1.5, 2 + Math.random(), (Math.random() - .5) * 1.5); d.userData.life = 1; S.scene.add(d); (S.clips || (S.clips = [])).push(d); } }); }
+/* ---------------- water around the island, and fishing ---------------- */
+function buildWater(R) { const g = new THREE.Group();
+  const geo = new THREE.RingGeometry(R - .3, R + 26, 96, 3); geo.rotateX(-Math.PI / 2);
+  const m = new THREE.MeshStandardMaterial({ color: '#5BA9D6', roughness: .25, metalness: .05, transparent: true, opacity: .92 });
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = S.U.time; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float d = length(position.xz); transformed.y += sin(d * 2.2 - uTime * 1.6) * .03 + sin(position.x * 1.3 + uTime) * .02;`); };
+  const w = new THREE.Mesh(geo, m); w.position.y = -.32; w.receiveShadow = true; g.add(w);
+  const foam = new THREE.Mesh(new THREE.RingGeometry(R - .05, R + .28, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#EAF6FF', transparent: true, opacity: .55 })); foam.position.y = -.28; g.add(foam);
+  g.userData.water = w; return g; }
+function setFishing(on, cb) { if (!S) return;
+  if (!on) { if (S.fish && S.fish.bob) S.scene.remove(S.fish.bob, S.fish.line); S.fish = null; return; }
+  S.fish = { cb, state: 'idle' }; S.controls.autoRotate = false; }
+function castAt(p) { const F = S.fish; if (!F) return; if (F.bob) S.scene.remove(F.bob, F.line);
+  const bob = new THREE.Group(); const top = new THREE.Mesh(new THREE.SphereGeometry(.09, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('bobR', { color: '#E8473A' })); const bot = new THREE.Mesh(new THREE.SphereGeometry(.09, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('bobW', { color: '#F7F4EE' })); bob.add(top, bot);
+  bob.position.set(p.x, -.3, p.z); S.scene.add(bob); F.bob = bob; F.state = 'wait'; F.t = 0; F.biteAt = 1.6 + Math.random() * 3.8; F.at = p.clone();
+  const R = S.res; let from = new THREE.Vector3(0, 1.2, 0); if (R) { const dir = p.clone().setY(0).normalize(); R.tgt = dir.multiplyScalar(S.R - .7); R.idle = 0; from = R.tgt.clone().setY(1.3); R.fishing = true; }
+  const lg = new THREE.BufferGeometry().setFromPoints([from, bob.position]); F.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .7 })); S.scene.add(F.line);
+  F.cb && F.cb('cast'); }
+function stepFish(dt) { const F = S.fish; if (!F || !F.bob) return; F.t += dt; const b = F.bob, T = S.U.time.value;
+  if (S.res && S.res.fishing && F.line) { const a = S.res.obj.position.clone().setY(1.35); F.line.geometry.setFromPoints([a, b.position]); }
+  if (F.state === 'wait') { b.position.y = -.3 + Math.sin(T * 3) * .015; if (F.t > F.biteAt) { F.state = 'bite'; F.t = 0; F.cb && F.cb('bite'); } }
+  else if (F.state === 'bite') { b.position.y = -.42 + Math.sin(T * 30) * .03; if (F.t > .95) { F.state = 'gone'; F.t = 0; F.cb && F.cb('miss'); } }
+  else if (F.state === 'gone' || F.state === 'caught') { b.position.y += dt * (F.state === 'caught' ? 2 : -.2); if (F.t > .6) { S.scene.remove(b, F.line); F.bob = null; F.state = 'idle'; if (S.res) S.res.fishing = false; } } }
+function reel() { const F = S && S.fish; if (!F) return false; if (F.state === 'bite') { F.state = 'caught'; F.t = 0; splashAtPoint(F.at); F.cb && F.cb('catch'); return true; } return false; }
+function splashAtPoint(p) { const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 }); for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(G.drop || (G.drop = new THREE.SphereGeometry(.045, 8, 6)), m); d.position.set(p.x, -.25, p.z); d.userData.v = new THREE.Vector3((Math.random() - .5) * 1.4, 1.5 + Math.random() * 1.5, (Math.random() - .5) * 1.4); d.userData.life = .9; S.scene.add(d); (S.clips || (S.clips = [])).push(d); } }
 function splash(key) { if (!S || !S.plants) return; const o = S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 });
   for (let i = 0; i < 16; i++) { const d = new THREE.Mesh(G.drop || (G.drop = new THREE.SphereGeometry(.045, 8, 6)), m); d.position.set(o.position.x + (Math.random() - .5) * .5, 2.2 + Math.random() * .6, o.position.z + (Math.random() - .5) * .5); d.userData.v = new THREE.Vector3((Math.random() - .5) * .3, -1 - Math.random(), (Math.random() - .5) * .3); d.userData.life = 1.4; d.scale.y = 1.6; S.scene.add(d); (S.clips || (S.clips = [])).push(d); }
   o.userData.bounce = 1; }
-function stepClips(dt) { if (!S.clips || !S.clips.length) return; S.clips = S.clips.filter(c => { c.userData.life -= dt; c.userData.v.y -= 6 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 9; c.rotation.y += dt * 7; if (c.userData.life <= 0 || c.position.y < 0) { S.scene.remove(c); return false; } return true; }); }
+function stepClips(dt) { if (!S.clips || !S.clips.length) return; S.clips = S.clips.filter(c => { c.userData.life -= dt; c.userData.v.y -= 6 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 9; c.rotation.y += dt * 7; if (c.userData.life <= 0 || c.position.y < -.4) { S.scene.remove(c); return false; } return true; }); }
 function setArrange(on, onChange) { if (!S) return; S.arrange = on ? { onChange } : null; S.controls.autoRotate = false; S.controls.enabled = true; }
 function setPositions(map) { if (!S) return; S.pos = map || {}; for (const p of S.props || []) { const v = S.pos[p.userData.posKey]; if (v) p.position.set(v[0], p.position.y, v[1]); } }
 function resetPositions() { if (!S) return; S.pos = {}; const R = S.R; S.R = 0; setLand(R); S.landAnim = null; if (S.lay) { const ents = [...S.byId.values()].map(v => v.L && v.L.e).filter(Boolean); } }
@@ -729,5 +770,5 @@ function decorAction(act) {
 function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
-window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
+window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
 window.dispatchEvent(new Event('atmos-garden-ready'));
