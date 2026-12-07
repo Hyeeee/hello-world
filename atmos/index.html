@@ -2102,7 +2102,9 @@ function render(){
 function scrollStrip(){ const r=$('#dsRow'), t=r&&r.querySelector('.today'); if(t) r.scrollLeft=Math.max(0,t.offsetLeft-r.clientWidth+t.offsetWidth*2.5); }
 
 /* =============================== Home: the garden =============================== */
-function showStarter(){ if(myEntries().length||(S.local||[]).length||(S.priv||[]).length){ if(!store.get('planted')) store.set('planted',1); return false; } if(store.get('planted')) return false; return !!(S.feedLoaded||!sb); }
+function showStarter(){ if(myEntries().length||(S.local||[]).length||(S.priv||[]).length){ if(!store.get('planted')) store.set('planted',1); return false; } if(store.get('planted')) return false; return !!(S.feedLoaded&&S.privLoaded&&window.AtmosGarden&&window.AtmosGarden.mounted); }
+function syncStarter(){ const m=$('#gMsg'); if(!m||!m.classList.contains('g-empty')) return; m.hidden=!showStarter(); }
+setInterval(syncStarter,800);
 function todayHTML(){
   const n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', sk=skyFor(n.h+n.m/60,cond), ents=myEntries();
   const rg=gardenRange(); if(!S.gTime || S.gTime<rg.min || S.gTime>rg.max-2*3600e3) S.gTime=rg.max;
@@ -2966,7 +2968,7 @@ async function rpc(fn,args){
 function newDevice(){ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}; const id=crypto.randomUUID?crypto.randomUUID():rnd(16).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5'); return {id,secret:rnd(24)}; }
 const mapRow=r=>({id:r.id,mine:!!r.is_mine,nick:r.nick,mood:r.mood,text:r.body,city:r.city,place:r.place,temp:r.temp,cond:r.cond,createdAt:Date.parse(r.created_at),metooCount:r.metoo_count||0,metooMine:!!r.metoo_mine,photo:r.photo||null});
 async function sbLoadFeed(){ setTimeout(()=>{ if(!S.visit&&window.AtmosGarden&&window.AtmosGarden.mounted) rtHome(); },0); let rows; try{rows=await rpc('feed_v2',{p_device:sb.id,p_limit:150})}catch(e){rows=await rpc('feed',{p_device:sb.id,p_limit:150})} const first=!S.feedLoaded; S.feedLoaded=true; S.posts=(rows||[]).map(mapRow); if(first) S.forceHome=true; if(!S.flow && !$('#layer').innerHTML) render(); }
-async function sbLoadPrivate(){ let rows; try{rows=await rpc('my_private_v2',sbAuth())}catch(e){rows=await rpc('my_private',sbAuth())} S.priv=(rows||[]).map(r=>({...mapRow(r),mine:true})); if(!S.flow) render(); }
+async function sbLoadPrivate(){ let rows; try{rows=await rpc('my_private_v2',sbAuth())}catch(e){rows=await rpc('my_private',sbAuth())} S.priv=(rows||[]).map(r=>({...mapRow(r),mine:true})); S.privLoaded=true; if(!S.flow) render(); }
 /* ---- accounts: Supabase Auth on top of the device key ---- */
 let SBA=null; const AUTH={user:null,sent:null};
 const AUTH_BACK=()=>location.origin+location.pathname;
