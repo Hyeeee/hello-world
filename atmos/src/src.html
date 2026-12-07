@@ -1774,6 +1774,14 @@ setInterval(()=>{ if(CHAT.log.length&&!CHAT.open) chatDraw(); },1000);
 document.addEventListener('keydown',e=>{ if(e.key!=='/'||CHAT.open) return; const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; if(S.flow||$('#layer').innerHTML||!(window.AtmosGarden&&window.AtmosGarden.mounted)) return; e.preventDefault(); chatOpen(); });
 { const _r=render; render=function(){ const x=_r.apply(this,arguments); try{ chatVis(); }catch(e){} return x; }; }
 setInterval(()=>{ try{ chatVis(); }catch(e){} },1500);
+/* ---- live feed: new moods appear for everyone right away ---- */
+let FEEDCH=null, feedT=0;
+async function feedLive(){ if(FEEDCH) return; let c; try{ c=await authClient(); }catch(e){ return; }
+  FEEDCH=c.channel('atmos-feed',{config:{broadcast:{self:false}}}).on('broadcast',{event:'changed'},()=>{ clearTimeout(feedT); feedT=setTimeout(feedRefresh,600); })
+    .subscribe(st=>{ if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ const ch=FEEDCH; FEEDCH=null; try{ SBA&&SBA.removeChannel(ch); }catch(e){} setTimeout(feedLive,5000); } }); }
+async function feedRefresh(){ if(!sb) return; if(S.flow||$('#layer').innerHTML){ feedT=setTimeout(feedRefresh,2000); return; } const before=new Set((S.posts||[]).map(p=>p.id)); await sbLoadFeed().catch(()=>{});
+  const fresh=(S.posts||[]).filter(p=>!before.has(p.id)&&!isMe(p)); if(fresh.length&&before.size){ const p=fresh[0]; toast(`${p.nick||'A neighbor'} just planted a ${(PLANT_NAMES[p.mood]||'mood').toLowerCase()}`); } }
+function feedPing(kind){ if(FEEDCH) FEEDCH.send({type:'broadcast',event:'changed',payload:{kind}}).catch(()=>{}); else feedLive().then(()=>setTimeout(()=>FEEDCH&&FEEDCH.send({type:'broadcast',event:'changed',payload:{kind}}),800)); }
 function rtHome(){ if(S.visit) return; rtJoin(myGardenKeys(),true); }
 function myGuest(){ return {seed:SET.nick||'me',look:SET.look||null,say:['Hi!','What a lovely garden','I brought you a letter?']}; }
 /* ---- letters ---- */
@@ -2092,6 +2100,7 @@ async function saveFlow(){ S.justPlanted=Date.now();
       const args={...sbAuth(),p_nick:nick,p_mood:body.mood,p_body:body.text,p_city:body.city,p_place:body.place,p_temp:body.temp??0,p_cond:body.cond,p_private:body.private};
       try{ await rpc('create_post_v2',{...args,p_photo:body.photo}); }catch(e){ if(body.photo||e.code!=='unavailable') throw e; await rpc('create_post',args); }
       await (body.private?sbLoadPrivate():sbLoadFeed());
+      if(!body.private) feedPing('post');
     } else {
       S.local.unshift({...body,id:'local'+Date.now(),nick,createdAt:Date.now()}); store.set('local',S.local.slice(0,300));
     }
@@ -2104,7 +2113,7 @@ async function saveFlow(){ S.justPlanted=Date.now();
 async function deleteEntry(id){
   try{
     if(String(id).startsWith('local')){ S.local=S.local.filter(p=>p.id!==id); store.set('local',S.local); }
-    else if(sb){ await rpc('delete_post',{...sbAuth(),p_id:id}); await Promise.all([sbLoadPrivate(),sbLoadFeed()]); }
+    else if(sb){ await rpc('delete_post',{...sbAuth(),p_id:id}); await Promise.all([sbLoadPrivate(),sbLoadFeed()]); feedPing('delete'); }
     render();
   }catch(e){ toast(L.saveFail); }
 }
@@ -2169,7 +2178,8 @@ async function startSupabase(){
   await Promise.allSettled([sbLoadFeed(),sbLoadPrivate()]);
   rpc('track_visit',{p_device:sb.id}).catch(()=>{});
   initAuth(); mkRefresh(); sbLoadLetters(); setInterval(()=>{ if(!document.hidden) sbLoadLetters(); },45000);
-  setInterval(()=>{ if(!document.hidden && !S.flow) sbLoadFeed().catch(()=>{}); },30000);
+  setInterval(()=>{ if(!document.hidden && !S.flow) sbLoadFeed().catch(()=>{}); },20000);
+  feedLive(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!S.flow) sbLoadFeed().catch(()=>{}); });
 }
 
 /* =============================== boot =============================== */
