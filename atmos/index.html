@@ -2587,7 +2587,7 @@ function chatUI(){ if($('#chatFab')) return; const d=document.createElement('div
   $('#chatIn').addEventListener('focus',()=>chatOpen());
   $('#chatIn').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); $('#chatIn').blur(); } });
   $('#chatIn').addEventListener('blur',()=>setTimeout(()=>{ if(document.activeElement!==$('#chatIn')) chatClose(); },120)); }
-function chatVis(){ chatUI(); const G=window.AtmosGarden; const on=!!(G&&G.mounted)&&(S.tab==='today'||isDesk())&&!S.flow&&!S.mowing&&!S.arranging&&!S.deco; $('#chatFab').hidden=true;
+function chatVis(){ chatUI(); const G=window.AtmosGarden; const on=!!(G&&G.mounted)&&(S.tab==='today'||isDesk())&&!S.flow&&!S.mowing&&!S.arranging&&!S.deco&&(RT.peers.size>0||CHAT.open); $('#chatFab').hidden=true;
   const bar=$('#chatBar'), log=$('#chatLog'); bar.hidden=!on; log.hidden=!on; if(!on) return;
   const n=RT.peers.size, inp=$('#chatIn'); inp.placeholder=n?`Say hi to ${n===1?[...RT.peers.values()][0].name:n+' people'} here…`:'Chat with whoever drops by…'; bar.classList.toggle('live',n>0);
   const desk=isDesk(), bw=desk?420:innerWidth-24, bl=(innerWidth-bw)/2;
