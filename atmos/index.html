@@ -2102,12 +2102,13 @@ function render(){
 function scrollStrip(){ const r=$('#dsRow'), t=r&&r.querySelector('.today'); if(t) r.scrollLeft=Math.max(0,t.offsetLeft-r.clientWidth+t.offsetWidth*2.5); }
 
 /* =============================== Home: the garden =============================== */
+function showStarter(){ if(myEntries().length||(S.local||[]).length||(S.priv||[]).length){ if(!store.get('planted')) store.set('planted',1); return false; } if(store.get('planted')) return false; return !!(S.feedLoaded||!sb); }
 function todayHTML(){
   const n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', sk=skyFor(n.h+n.m/60,cond), ents=myEntries();
   const rg=gardenRange(); if(!S.gTime || S.gTime<rg.min || S.gTime>rg.max-2*3600e3) S.gTime=rg.max;
   return `<div class="home"><section class="hero" id="hero">
      <div class="gwrap" id="gwrap" style="background:${skyCss(sk.c)}"><canvas id="gcv" aria-label="Your 3D mood garden. Drag to turn it, tap a plant to read its entry, tap a floating island to visit."></canvas>
-       <div class="g-msg${ents.length?'':' g-empty'}" id="gMsg">${ents.length?esc(L.gardenLoading):`<span>Leave today’s mood and a plant grows right here.</span><button class="g-msg-btn" id="gMsgBtn">${ICO.sprout||''}Plant a mood</button>`}</div>
+       <div class="g-msg${ents.length?'':' g-empty'}" id="gMsg"${!ents.length&&!showStarter()?' hidden':''}>${ents.length?esc(L.gardenLoading):`<span>Leave today’s mood and a plant grows right here.</span><button class="g-msg-btn" id="gMsgBtn">${ICO.sprout||''}Plant a mood</button>`}</div>
        <div class="whoosh" id="whoosh" aria-hidden="true"><span id="whooshTxt"></span></div></div>
      <div class="hero-ui" id="heroUI">${heroUIHTML()}</div>
    </section></div>`;
