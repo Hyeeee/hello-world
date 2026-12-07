@@ -955,6 +955,7 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
   #chatLog,body.chatting #chatLog{left:50%;right:auto;width:420px;transform:translateX(-50%);align-items:center}
 }
 @media (max-width:899px){ .g-msg.g-empty{display:none!important} }
+.g-msg.g-empty:not(.ready){display:none!important}
 </style>
 </head>
 <body>
@@ -2103,7 +2104,7 @@ function scrollStrip(){ const r=$('#dsRow'), t=r&&r.querySelector('.today'); if(
 
 /* =============================== Home: the garden =============================== */
 function showStarter(){ if(myEntries().length||(S.local||[]).length||(S.priv||[]).length){ if(!store.get('planted')) store.set('planted',1); return false; } if(store.get('planted')) return false; return !!(S.feedLoaded&&S.privLoaded&&window.AtmosGarden&&window.AtmosGarden.mounted); }
-function syncStarter(){ const m=$('#gMsg'); if(!m||!m.classList.contains('g-empty')) return; m.hidden=!showStarter(); }
+function syncStarter(){ const m=$('#gMsg'); if(!m||!m.classList.contains('g-empty')) return; const on=showStarter(); m.hidden=!on; m.classList.toggle('ready',on); }
 setInterval(syncStarter,800);
 function todayHTML(){
   const n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', sk=skyFor(n.h+n.m/60,cond), ents=myEntries();
