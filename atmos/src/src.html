@@ -1416,7 +1416,7 @@ function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) re
   closeLayer(); if(S.deco) exitDeco();
   if(!(neighbors().slice(0,48).some(n=>n.key===key))) G.setNeighbors([nb,...neighbors().filter(n=>n.key!==key)].slice(0,48));
   G.cloudRush(true); setTimeout(()=>whoosh(true,`Flying to ${nb.nick||'someone'}’s garden`),850);
-  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setPositions({}); G.setHarvested([]); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setGuest(myGuest()); rtJoin([key],false); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
+  G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setPositions({}); G.setHarvested([]); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setGuest(myGuest()); rtJoin(visitKeys(key),false); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
 function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.visit) return; closeLayer();
@@ -1704,7 +1704,7 @@ function friendsHTML(){
 const RT={chs:[],me:null,last:'',lastT:0,timer:0,peers:new Map(),keys:''};
 function rtId(){ return RT.me||(RT.me=Math.random().toString(36).slice(2,10)); }
 function chName(key){ let h=7; for(const c of key) h=(h*31+c.charCodeAt(0))|0; return 'atmos-g-'+(h>>>0).toString(36); }
-function myGardenKeys(){ const ks=new Set(); const mine=(S.posts||[]).find(p=>p.mine); if(mine) ks.add(personKey(mine)); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
+function myGardenKeys(){ const ks=new Set(); for(const p of S.posts||[]) if(isMe(p)) ks.add(personKey(p)); for(const p of S.local||[]) if(!p.private) ks.add(personKey({...p,nick:p.nick||SET.nick})); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
 async function rtJoin(keys,host){ const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
   let c; try{ c=await authClient(); }catch(e){ return; }
   const meta={id:rtId(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
@@ -1721,6 +1721,10 @@ function rtSync(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; const 
 function rtTick(){ const G=window.AtmosGarden; if(!G||!G.mounted||!RT.chs.length||!RT.peers.size) return; const a=G.myAvatar(); if(!a) return; const sg=JSON.stringify(a); if(sg===RT.last&&Date.now()-RT.lastT<2500) return; RT.last=sg; RT.lastT=Date.now();
   for(const ch of RT.chs) ch.send({type:'broadcast',event:'pos',payload:{id:RT.me,...a}}).catch(()=>{}); }
 function rtLeave(){ for(const ch of RT.chs){ try{ SBA&&SBA.removeChannel(ch); }catch(e){} } RT.chs=[]; RT.keys=''; RT.peers.clear(); clearInterval(RT.timer); const G=window.AtmosGarden; G&&G.clearRemotes&&G.clearRemotes(); }
+function visitKeys(key){ const ks=new Set([key]); const lc=x=>(x||'').trim().toLowerCase();
+  if(key.startsWith('fr:')){ const f=FR.list.find(f=>'fr:'+f.user_id===key); if(f){ for(const p of S.posts||[]) if(lc(p.nick)&&lc(p.nick)===lc(f.name)) ks.add(personKey(p)); } }
+  else { const nick=lc(key.split('|')[0]); for(const f of FR.list) if(f.status==='friend'&&((f.last_post&&friendKey(f.last_post)===key)||(nick&&lc(f.name)===nick))) ks.add('fr:'+f.user_id); }
+  return [...ks]; }
 function rtHome(){ if(S.visit) return; rtJoin(myGardenKeys(),true); }
 function myGuest(){ return {seed:SET.nick||'me',look:SET.look||null,say:['Hi!','What a lovely garden','I brought you a letter?']}; }
 /* ---- letters ---- */

@@ -448,7 +448,10 @@ function mount(opts) {
     if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
     if (S.res && ray.intersectObject(S.res.obj, true)[0]) { pokeResident(); return; }
     const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; if (ih) { let q = ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent; if (q && q.userData.neighbor && S.onNeighbor) { S.onNeighbor(q.userData.neighbor); return; } }
-    const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) S.onPick(o.userData.entry); });
+    const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) { S.onPick(o.userData.entry); return; }
+    const me = S.guest || (!S.visiting && !S.hostLive && S.res); if (me && ray.ray.intersectPlane(ground, gp)) { const lim = S.R - .45, rr = Math.hypot(gp.x, gp.z); if (rr < S.R + .2) { if (rr > lim) gp.multiplyScalar(lim / rr); me.tgt = new THREE.Vector3(gp.x, 0, gp.z); me.go = true; me.idle = 0; me.fishing = false; tapMark(gp.x, gp.z); } } });
+  function tapMark(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, z); scene.add(m); const t0 = performance.now();
+    const f = () => { const k = (performance.now() - t0) / 600; if (k >= 1 || !S) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); return; } m.scale.setScalar(1 + k * 1.5); m.material.opacity = .9 * (1 - k); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
   const loop = t => {
     if (!S || !canvas.isConnected) { unmount(); return; }
@@ -671,8 +674,8 @@ function stepOne(R, dt, keysOn) {
     o.position.addScaledVector(kd, 1.9 * dt); const lim = S.R - .45, rr = Math.hypot(o.position.x, o.position.z); if (rr > lim) { o.position.x *= lim / rr; o.position.z *= lim / rr; } R.walk = Math.min(1, R.walk + dt * 5); }
   else if (S.edit || S.anim || (R.fishing && !R.tgt)) { R.walk *= .9; if (R.fishing && S.fish && S.fish.bob) { const b = S.fish.bob.position; R.obj.rotation.y = Math.atan2(b.x - R.obj.position.x, b.z - R.obj.position.z); } } else if (R.idle > 0) { R.idle -= dt; R.walk *= .85; if (R.idle <= 0) R.tgt = pickSpot(); }
   else if (R.tgt) { const d = R.tgt.clone().sub(o.position); d.y = 0; const L = d.length();
-    if (L < .08) { R.tgt = null; R.idle = 1.5 + Math.random() * 3.5; if (Math.random() < .25 && R.say.length && !R.bub) residentSay(R.say[Math.random() * R.say.length | 0]); }
-    else { const want = Math.atan2(d.x, d.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 6); const sp = .8; o.position.addScaledVector(d.normalize(), Math.min(L, sp * dt)); R.walk = Math.min(1, R.walk + dt * 4); } }
+    if (L < .08) { R.tgt = null; R.idle = R.go ? 4 : 1.5 + Math.random() * 3.5; R.go = false; if (Math.random() < .25 && R.say.length && !R.bub) residentSay(R.say[Math.random() * R.say.length | 0]); }
+    else { const want = Math.atan2(d.x, d.z); let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 6); const sp = R.go ? 1.9 : .8; o.position.addScaledVector(d.normalize(), Math.min(L, sp * dt)); R.walk = Math.min(1, R.walk + dt * 4); } }
   const w = R.walk, ph = T * 9; u.legs[0].rotation.x = Math.sin(ph) * .7 * w; u.legs[1].rotation.x = -Math.sin(ph) * .7 * w; u.arms[0].rotation.x = -Math.sin(ph) * .6 * w; u.arms[1].rotation.x = Math.sin(ph) * .6 * w;
   if (!R.jump) u.body.position.y = Math.abs(Math.sin(ph)) * .05 * w + Math.sin(T * 2) * .008; u.head.rotation.z = Math.sin(T * 1.3) * .05;
 }
