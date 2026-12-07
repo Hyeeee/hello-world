@@ -910,6 +910,19 @@ input,textarea{font:inherit;color:inherit}
 .mk-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:26px 16px;border-radius:18px;background:#F7F5F0;color:var(--ink2)}
 .mk-empty svg{width:26px;height:26px;color:var(--mut)}.mk-empty b{font-size:15px;font-weight:500;color:var(--ink)}.mk-empty small{font-size:12.5px;color:var(--mut);max-width:280px}
 .v-acts .chip svg{width:16px;height:16px}
+
+/* friends */
+.fr{padding:16px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.fr-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.fr-h>b{font-size:17px;font-weight:500}.fr-h>small{display:block;width:100%;font-size:13px;color:var(--mut)}
+.fr-code{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.fr-code b{font-size:14px;color:var(--ink);letter-spacing:.08em;font-weight:600}
+.fr-find{display:flex;gap:8px}.fr-find input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line);background:#FAF9F6;padding:0 16px;font:inherit;font-size:14px}
+.fr-find .btn{width:auto;height:44px;padding:0 18px;flex:none}
+.fr-row{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.fr-row>div{flex:1;min-width:0}.fr-row b{display:block;font-size:14px;font-weight:500}.fr-row small{font-size:12px;color:var(--mut)}
+.fr-row .chip{flex:none}.fr-row.dim{opacity:.7}
+.fr-av{flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#141414;color:#fff;font-weight:600;font-size:14px}
+.fr-tag{font-size:12px;color:var(--mut);padding:0 8px}.fr-none{font-size:12.5px;color:var(--mut)}
+.fr .acct-g{height:46px}
 </style>
 </head>
 <body>
@@ -1241,10 +1254,22 @@ function todayHTML(){
    </section></div>`;
 }
 /* ---- petals: earned by logging, spent on decorations ---- */
-const SHOP_CAT={stones:'garden',mushrooms:'garden',pot:'garden',fence:'garden',blanket:'cozy',lantern:'cozy',mailbox:'cozy',bench:'cozy',swing:'cozy',birdbath:'water',pond:'water'};
+const SHOP_CAT={tulips:'garden',sunflowerpot:'garden',hedge:'garden',arch:'garden',scarecrow:'garden',beehive:'garden',gnome:'cozy',balloon:'cozy',umbrella:'cozy',snowman:'cozy',windmill:'cozy',well:'water',stones:'garden',mushrooms:'garden',pot:'garden',fence:'garden',blanket:'cozy',lantern:'cozy',mailbox:'cozy',bench:'cozy',swing:'cozy',birdbath:'water',pond:'water'};
 const SHOP_BG={garden:'#EEF2E2',cozy:'#F7EDE2',water:'#E5EEF6'};
-const DECOR_INFO={stones:['Stepping stones',2],mushrooms:['Mushrooms',3],pot:['Flower pot',4],fence:['Fence',5],blanket:['Picnic blanket',6],lantern:['Lantern',7],mailbox:['Mailbox',8],bench:['Bench',9],birdbath:['Bird bath',11],swing:['Swing',13],pond:['Pond',15]};
+const DECOR_INFO={tulips:['Tulips',3],gnome:['Garden gnome',5],sunflowerpot:['Sunflower pot',5],beehive:['Beehive',8],hedge:['Hedge',8],umbrella:['Parasol',10],snowman:['Snowman',10],scarecrow:['Scarecrow',12],balloon:['Balloons',12],arch:['Flower arch',16],well:['Wishing well',18],windmill:['Windmill',22],stones:['Stepping stones',2],mushrooms:['Mushrooms',3],pot:['Flower pot',4],fence:['Fence',5],blanket:['Picnic blanket',6],lantern:['Lantern',7],mailbox:['Mailbox',8],bench:['Bench',9],birdbath:['Bird bath',11],swing:['Swing',13],pond:['Pond',15]};
 const DECOR_ICO={
+  tulips:'<g><path d="M20 50V32M32 50V28M44 50V33" stroke="#4E9A45" stroke-width="3"/><path d="M15 32q5-12 10 0q-5 4-10 0z" fill="#F29BB5"/><path d="M27 28q5-12 10 0q-5 4-10 0z" fill="#C8483A"/><path d="M39 33q5-12 10 0q-5 4-10 0z" fill="#F2C14E"/></g>',
+  sunflowerpot:'<g><path d="M22 44h20l-3 14H25z" fill="#C4744A"/><path d="M32 44V26" stroke="#4E9A45" stroke-width="3"/><circle cx="32" cy="20" r="11" fill="#F2C14E"/><circle cx="32" cy="20" r="5" fill="#5B4532"/></g>',
+  hedge:'<g><rect x="10" y="30" width="44" height="22" rx="6" fill="#4E9A45"/><circle cx="18" cy="30" r="9" fill="#5DAA52"/><circle cx="32" cy="27" r="10" fill="#5DAA52"/><circle cx="46" cy="30" r="9" fill="#5DAA52"/></g>',
+  arch:'<g><path d="M16 56V30a16 16 0 0 1 32 0v26" stroke="#F7F4EE" stroke-width="4" fill="none"/><g fill="#F29BB5"><circle cx="17" cy="32" r="4"/><circle cx="22" cy="20" r="4"/><circle cx="32" cy="15" r="4"/><circle cx="42" cy="20" r="4"/><circle cx="47" cy="32" r="4"/></g></g>',
+  well:'<g><path d="M14 20 32 8l18 12z" fill="#C8483A"/><path d="M18 20v18M46 20v18" stroke="#A27A55" stroke-width="3"/><rect x="14" y="36" width="36" height="18" rx="4" fill="#A39E94"/><ellipse cx="32" cy="37" rx="16" ry="4" fill="#6FA6C9"/></g>',
+  windmill:'<g><path d="M26 58l3-32h6l3 32z" fill="#F1E9D8"/><path d="M24 27l8-9 8 9z" fill="#C8483A"/><g stroke="#A27A55" stroke-width="5" stroke-linecap="round"><path d="M32 24 20 12M32 24 44 12M32 24 20 36M32 24 44 36"/></g></g>',
+  scarecrow:'<g><path d="M32 58V22M16 34h32" stroke="#A27A55" stroke-width="3"/><rect x="24" y="30" width="16" height="16" rx="3" fill="#4C6FB5"/><circle cx="32" cy="22" r="7" fill="#E9D3A6"/><path d="M20 16h24l-4-6H24z" fill="#E3C27A"/></g>',
+  beehive:'<g><path d="M32 56V40" stroke="#A27A55" stroke-width="3"/><ellipse cx="32" cy="38" rx="12" ry="5" fill="#E9B23A"/><ellipse cx="32" cy="31" rx="10" ry="5" fill="#F2C14E"/><ellipse cx="32" cy="24" rx="7" ry="4" fill="#F2C14E"/><circle cx="32" cy="36" r="2" fill="#5B4532"/></g>',
+  balloon:'<g><path d="M28 58 24 30M32 58l4-24M32 58V22" stroke="#999" stroke-width="1.2"/><ellipse cx="22" cy="24" rx="8" ry="10" fill="#F29BB5"/><ellipse cx="40" cy="28" rx="8" ry="10" fill="#8EC5EC"/><ellipse cx="32" cy="14" rx="8" ry="10" fill="#F2C14E"/></g>',
+  umbrella:'<g><path d="M32 22v34" stroke="#F7F4EE" stroke-width="3"/><path d="M8 26a24 14 0 0 1 48 0z" fill="#F08A3D"/><path d="M20 26a12 14 0 0 1 24 0" fill="#F7F4EE" opacity=".5"/></g>',
+  snowman:'<g><circle cx="32" cy="46" r="12" fill="#F7F4EE"/><circle cx="32" cy="28" r="9" fill="#F7F4EE"/><rect x="25" y="13" width="14" height="8" rx="2" fill="#5B4532"/><path d="M32 28h7" stroke="#F08A3D" stroke-width="3" stroke-linecap="round"/></g>',
+  gnome:'<g><path d="M22 34 32 8l10 26z" fill="#C8483A"/><circle cx="32" cy="36" r="7" fill="#E9D3A6"/><path d="M26 38q6 12 12 0z" fill="#F7F4EE"/><rect x="22" y="44" width="20" height="12" rx="5" fill="#4C6FB5"/></g>',
  stones:'<ellipse cx="18" cy="40" rx="10" ry="6" fill="#B9B3A8"/><ellipse cx="34" cy="32" rx="10" ry="6" fill="#A39E94"/><ellipse cx="48" cy="42" rx="9" ry="5.5" fill="#B9B3A8"/>',
  mushrooms:'<rect x="28" y="30" width="7" height="20" rx="3" fill="#F1E9D8"/><path d="M16 32a16 13 0 0 1 32 0z" fill="#C8483A"/><circle cx="26" cy="25" r="2.5" fill="#fff"/><circle cx="37" cy="23" r="2" fill="#fff"/><rect x="45" y="40" width="5" height="11" rx="2" fill="#F1E9D8"/><path d="M40 41a8 7 0 0 1 15 0z" fill="#C8483A"/>',
  pot:'<path d="M20 34h24l-3 18H23z" fill="#C4744A"/><rect x="18" y="31" width="28" height="5" rx="2" fill="#B5643C"/><ellipse cx="32" cy="22" rx="5" ry="10" fill="#5E8A3A"/><ellipse cx="24" cy="25" rx="4" ry="8" fill="#6E9A45" transform="rotate(-30 24 25)"/><ellipse cx="40" cy="25" rx="4" ry="8" fill="#4F7A30" transform="rotate(30 40 25)"/>',
@@ -1307,7 +1332,7 @@ function heroUIHTML(){
       <div class="mow-bar"><i id="tidyBar" style="width:${t}%"></i></div><small class="mow-n"><span id="tidyN">${t}%</span> tidy · reach 80% for <span class="pt">${PETAL}+${rw}</span><em id="tidyPet" ${done?'':'hidden'}> — earned today</em></small></div><button class="btn mow-done" id="mowDone">Done</button></div></div>`;
     return h; }
   if(mode==='deco'){ const sel=S.decoSel, cat=S.shopCat||'all', owned={}; (DECO.list||[]).forEach(d=>owned[d.type]=(owned[d.type]||0)+1);
-    const items=Object.entries(DECOR_INFO).filter(([t])=>cat==='all'||SHOP_CAT[t]===cat);
+    const items=Object.entries(DECOR_INFO).filter(([t])=>cat==='all'||SHOP_CAT[t]===cat).sort((a,b)=>a[1][1]-b[1][1]);
     h+=`<div class="card shop"><div class="sh-h"><div class="sh-t"><span class="sh-ic">${ICO.shop}</span><div><b>Petal shop</b><small>Decorate your island</small></div></div><button class="chip dark" id="decoDone">Done</button></div>
       <div class="sh-bal">${PETAL}<b>${pt.left}</b><span>petals to spend</span></div>
       <div class="sh-tabs">${[['decor','Decor'],['sell','Sell'],['stall','My stall']].map(([k,n])=>`<button data-shoptab="${k}" aria-pressed="${(S.shopTab||'decor')===k}">${n}${k==='sell'&&POCK.count()?` <i>${POCK.count()}</i>`:''}</button>`).join('')}</div>
@@ -1325,7 +1350,7 @@ function heroUIHTML(){
     return h; }
   // home: neighbours + notifications on the right, check-in + timeline at the bottom
   const nbs=neighbors(), same=nbs.filter(x=>x.same).length, w=newWaters(), sd=seedOffer();
-  h+=`<div class="hero-right"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button><div class="fabs-m"><button class="fab-m" id="arrBtnM" aria-label="Arrange the garden">${ICO.move}</button><button class="fab-m" id="mowBtnM" aria-label="Mow the lawn">${ICO.mow}</button><button class="fab-m" id="fishBtnM" aria-label="Go fishing">${ICO.rod}</button></div>`;
+  h+=`<div class="hero-right"><button class="shop-btn" id="decoBtn">${ICO.shop}<span>Shop</span><b>${PETAL}${pt.left}</b></button><div class="fabs-m"><button class="fab-m" id="arrBtnM" aria-label="Arrange the garden">${ICO.move}</button><button class="fab-m" id="mowBtnM" aria-label="Mow the lawn">${ICO.mow}</button></div>`;
   if(w.total) h+=`<button class="pill water" data-ackwater>${ICO.drop}<span>Your ${esc(w.names[0])} got ${w.total} drop${w.total===1?'':'s'}</span></button>`;
   if(sd) h+=`<button class="pill seed" data-seedopen>${ICO.seed}<span>A seed from ${esc(postPlace(sd)||'far away')}</span></button>`;
   h+=`</div>`;
@@ -1333,7 +1358,7 @@ function heroUIHTML(){
   if(todays.length){ const t=todays[0]; cta=`<div class="cta-row">${mark(t.mood,40)}<div class="cta-t"><span class="lbl">${esc(L.todayIs(L.moods[t.mood]))}</span><h2>Your ${esc(PLANT_NAMES[t.mood])} is growing</h2></div><button class="chip" id="beginBtn">+ ${esc(L.another)}</button></div>`; }
   else cta=`<span class="lbl">${L.checkin}</span><h2>${esc(L.inner)}</h2><button class="btn" id="beginBtn">Plant today’s mood ${ICO.arrow}</button>`;
   const rg=gardenRange(), li=landInfo();
-  h+=`<div class="hero-bottom"><div class="fabs"><button class="mow-fab" id="arrBtn" aria-label="Arrange the garden">${ICO.move}<span>Arrange</span></button><button class="mow-fab" id="mowBtn" aria-label="Mow the lawn">${ICO.mow}<span>Mow</span></button><button class="mow-fab" id="fishBtn" aria-label="Go fishing">${ICO.rod}<span>Fish</span></button></div><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
+  h+=`<div class="hero-bottom"><div class="fabs"><button class="mow-fab" id="arrBtn" aria-label="Arrange the garden">${ICO.move}<span>Arrange</span></button><button class="mow-fab" id="mowBtn" aria-label="Mow the lawn">${ICO.mow}<span>Mow</span></button></div><div class="card hero-cta split${todays.length?' did':''}"><div class="cta-col">${cta}</div>${dayStripHTML()}</div></div>`;
   return h;
 }
 function dayStripHTML(){
@@ -1408,9 +1433,9 @@ async function openStall(){ const nb=neighbors().find(n=>n.key===S.visit); if(!n
   let rows=[]; try{ rows=await rpc('market_of_post',{p_post:post.id})||[]; }catch(e){}
   const left=petals().left, sc=$('#stallSc'); if(!sc) return;
   sc.innerHTML=rows.length?`<div class="mk-list" style="padding:0 18px 18px">${rows.map(x=>`<div class="mk-row">${itemIcon(x.item,34)}<div><b>${esc((ITEMS[x.item]||{}).n||x.item)}${x.qty>1?` ×${x.qty}`:''}</b><small>${PETAL} ${x.price}${ITEMS[x.item]?` · sells for ${ITEMS[x.item].v} at the shop`:''}</small></div><button class="chip dark" data-buy="${x.id}" data-price="${x.price}" ${x.price>left?'disabled':''}>${x.price>left?`Need ${x.price-left}`:`Buy · ${x.price}`}</button></div>`).join('')}</div><p class="sh-earn" style="padding:0 22px 18px">You have ${left} petals.</p>`
-    :`<div class="mk-empty" style="margin:0 18px 18px">${ICO.shop}<b>Nothing on sale today</b><small>Come back later — neighbors stock their stalls with fruit and fish.</small></div>`; }
+    :`<div class="mk-empty" style="margin:0 18px 18px">${ICO.shop}<b>Nothing on sale today</b><small>Come back later — neighbors stock their stalls with fruit.</small></div>`; }
 function sellHTML(){ const p=POCK.get(), ids=Object.keys(p).filter(k=>ITEMS[k]);
-  if(!ids.length) return `<div class="mk-empty">${ICO.bag}<b>Your pockets are empty</b><small>Harvest apples from your weekly trees, berries from cozy bushes, or go fishing.</small></div>`;
+  if(!ids.length) return `<div class="mk-empty">${ICO.bag}<b>Your pockets are empty</b><small>Harvest apples from your weekly trees and berries from cozy bushes.</small></div>`;
   return `<div class="mk-list">${ids.map(id=>`<div class="mk-row">${itemIcon(id,34)}<div><b>${esc(ITEMS[id].n)}</b><small>×${p[id]} · ${ITEMS[id].v} petal${ITEMS[id].v>1?'s':''} each</small></div><button class="chip" data-sell="${id}" data-n="1">Sell 1</button>${p[id]>1?`<button class="chip dark" data-sell="${id}" data-n="${p[id]}">All · ${PETAL}${ITEMS[id].v*p[id]}</button>`:''}</div>`).join('')}</div>
   <p class="sh-earn">Sell here for petals right away, or put things in your stall so neighbors can buy them — usually for more.</p>`; }
 function stallHTML(){ if(!sb) return `<div class="mk-empty"><b>Stalls need a connection</b><small>Try again in a moment.</small></div>`;
@@ -1645,6 +1670,27 @@ function socialHTML(){
 function feedCardHTML(p){ const ago=L.ago(Math.max(0,(Date.now()-p.createdAt)/1000)); const planted=SEEDS.list.some(x=>x.srcId===p.id);
   return `<article class="card entry"><div class="e-h">${mark(p.mood,46)}<div class="e-meta"><b>${esc(p.mine?L.you:(p.nick||L.anon))}</b>${esc(postPlace(p))} · ${esc(ago)}${p.temp!=null?' · '+tR(p.temp)+'° '+esc(L.cond[p.cond]||''):''}</div></div>${textHTML(p)}${p.photo?`<img class="e-ph" src="${esc(p.photo)}" alt="" loading="lazy">`:''}
   <div class="e-f"><button class="chip water" data-metoo="${esc(p.id)}" aria-pressed="${!!p.metooMine}">${ICO.drop}${p.metooMine?L.watered:L.metoo}${p.metooCount?' · '+p.metooCount:''}</button>${p.mine?`<button class="chip x" data-del="${esc(p.id)}">${ICO.trash}${L.del}</button>`:`<button class="chip" data-plantpost="${esc(p.id)}" ${planted?'disabled style="opacity:.5"':''}>${ICO.seed}${planted?'Planted':'Plant a seed'}</button>`}</div></article>`; }
+/* ---- friends (signed-in accounts) ---- */
+const FR={code:null,list:[],found:null,q:''};
+function frAvatar(p,sz=40){ return p.avatar?`<img class="fr-av" src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer" style="width:${sz}px;height:${sz}px">`:`<span class="fr-av" style="width:${sz}px;height:${sz}px">${esc(((p.name||'?')[0]||'?').toUpperCase())}</span>`; }
+function friendLink(){ return FR.code?`${location.origin}${location.pathname}?friend=${FR.code}`:''; }
+function friendsHTML(){
+  if(!AUTH.user) return `<div class="card fr"><div class="fr-h"><b>Friends</b><small>Sign in with Google to find friends and visit each other’s gardens.</small></div><button class="btn acct-g" id="gBtn">${ICO.google}Continue with Google</button></div>`;
+  const inc=FR.list.filter(f=>f.status==='incoming'), fr=FR.list.filter(f=>f.status==='friend'), out=FR.list.filter(f=>f.status==='outgoing');
+  const fd=FR.found;
+  return `<div class="card fr"><div class="fr-h"><b>Friends</b>${FR.code?`<span class="fr-code">Your code <b>${FR.code}</b><button class="chip" id="frCopy">Copy invite link</button></span>`:''}</div>
+    <form class="fr-find" id="frFind"><input id="frQ" placeholder="Friend’s Google email or code" value="${esc(FR.q)}" autocomplete="off"><button class="btn" type="submit">Find</button></form>
+    ${fd===false?`<small class="fr-none">No one found. Check the email or code — they need to have signed in to Atmos once.</small>`:''}
+    ${fd?`<div class="fr-row">${frAvatar(fd)}<div><b>${esc(fd.name||'Someone')}</b><small>Code ${esc(fd.code)}</small></div>${FR.list.some(f=>f.user_id===fd.user_id)?`<span class="fr-tag">${FR.list.find(f=>f.user_id===fd.user_id).status==='friend'?'Friends':'Requested'}</span>`:`<button class="chip dark" data-fradd="${fd.user_id}">Add friend</button>`}</div>`:''}
+    ${inc.length?`<div class="mk-sub">Requests</div>${inc.map(f=>`<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Someone')}</b><small>wants to be friends</small></div><button class="chip" data-frno="${f.user_id}">Decline</button><button class="chip dark" data-fryes="${f.user_id}">Accept</button></div>`).join('')}`:''}
+    ${fr.length?`<div class="mk-sub">Your friends <i>${fr.length}</i></div>${fr.map(f=>{ const k=f.last_post&&friendKey(f.last_post); return `<div class="fr-row">${frAvatar(f)}<div><b>${esc(f.name||'Friend')}</b><small>${k?'Garden open to visit':'No public entries yet'}</small></div>${k?`<button class="chip dark" data-visit="${esc(k)}">Visit ${ICO.arrow||'→'}</button>`:''}</div>`; }).join('')}`:(inc.length?'':`<small class="fr-none">No friends yet. Share your invite link, or search by their Google email.</small>`)}
+    ${out.length?`<div class="mk-sub">Waiting for</div>${out.map(f=>`<div class="fr-row dim">${frAvatar(f,32)}<div><b>${esc(f.name||'Someone')}</b><small>Request sent</small></div><button class="chip" data-frno="${f.user_id}">Cancel</button></div>`).join('')}`:''}
+  </div>`; }
+function friendKey(postId){ const p=(S.posts||[]).find(x=>x.id===postId); return p?personKey(p):null; }
+async function frLoad(){ if(!SBA||!AUTH.user) return; try{ const {data:code}=await SBA.rpc('ensure_profile'); FR.code=code||FR.code; const {data}=await SBA.rpc('my_friends'); FR.list=data||[];
+    const pend=store.get('pendingFriend',null); if(pend&&pend!==FR.code){ store.set('pendingFriend',null); const {data:r}=await SBA.rpc('find_person',{p_query:pend}); const who=Array.isArray(r)?r[0]:r; if(who){ const {data:st}=await SBA.rpc('add_friend',{p_user:who.user_id}); toast(st==='friends'?`You and ${who.name||'your friend'} are now friends`:`Friend request sent to ${who.name||'them'}`); const {data:l2}=await SBA.rpc('my_friends'); FR.list=l2||[]; } }
+  }catch(e){ console.warn('friends',e); } if(S.tab==='globe') render(); }
+{ const m=/[?&]friend=([A-Za-z0-9]{6})/.exec(location.search); if(m){ store.set('pendingFriend',m[1].toUpperCase()); history.replaceState(null,'',location.pathname+location.hash); } }
 function globeHTML(){
   const all=publicPosts(), cw=curWx(), nb=neighbors(), same=sameSkyPosts();
   const f=S.globeFilter==='near'||S.globeFilter==='all'||S.globeFilter==='sky'?S.globeFilter:'sky';
@@ -1653,6 +1699,7 @@ function globeHTML(){
   if(S.globePlace) list=all.filter(p=>personKey(p)===S.globePlace);
   const sky=cw?SKY_WORD[cw.cond]:'the same sky';
   let h=`<div class="cols"><div class="col-a"><header class="ph"><h1>Neighbors</h1><span class="lbl">${nb.filter(n=>n.same).length} under ${esc(sky)} right now · ${nb.length} gardens nearby</span></header>
+    ${friendsHTML()}
     <div class="nb-list">${nb.map(n=>`<div class="card nb${S.globePlace===n.key?' on':''}"><button class="nb-main" data-nb="${esc(n.key)}"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div></button><button class="chip nb-go" data-visit="${esc(n.key)}">Visit ${ICO.arrow}</button></div>`).join('')||'<p class="mut" style="padding:8px">No neighbors yet.</p>'}</div>
     <p class="g-hint" style="padding:12px 8px 0">Visit a garden to water what moves you — watered plants grow taller. Take a seed and it grows at the edge of your island.</p>
   </div><div class="col-b"><div class="g-ctrl"><div class="seg" id="gSeg"><button data-g="sky" aria-pressed="${f==='sky'&&!S.globePlace}">Same sky</button><button data-g="all" aria-pressed="${f==='all'&&!S.globePlace}">Everyone</button><button data-g="near" aria-pressed="${f==='near'&&!S.globePlace}">${L.near}</button></div>${S.globePlace?`<button class="chip" aria-pressed="true" id="gPlace">${esc(S.globePlace.split('|')[0])} ✕</button>`:''}</div>
@@ -1778,6 +1825,10 @@ $('#view').addEventListener('click',async e=>{
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
   if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
   const lk=t.closest('[data-look]'); if(lk){ SET.look=Object.assign(curLook(),{[lk.dataset.look]:lk.dataset.v}); saveSet(); const G=window.AtmosGarden; if(G&&G.mounted&&!S.visit) G.setResident(myResident()); render(); return; }
+  const fa=t.closest('[data-fradd]'); if(fa&&SBA){ SBA.rpc('add_friend',{p_user:fa.dataset.fradd}).then(({data})=>{ toast(data==='friends'?'You’re friends now':'Friend request sent'); FR.found=null; FR.q=''; frLoad(); }); return; }
+  const fy=t.closest('[data-fryes]'); if(fy&&SBA){ SBA.rpc('answer_friend',{p_user:fy.dataset.fryes,p_accept:true}).then(()=>{ toast('You’re friends now'); frLoad(); }); return; }
+  const fn=t.closest('[data-frno]'); if(fn&&SBA){ SBA.rpc('answer_friend',{p_user:fn.dataset.frno,p_accept:false}).then(()=>frLoad()); return; }
+  if(t.closest('#frCopy')){ const l=friendLink(); (navigator.share&&matchMedia('(max-width:999px)').matches?navigator.share({title:'Atmos',text:'Be my garden neighbor on Atmos',url:l}):navigator.clipboard.writeText(l).then(()=>toast('Invite link copied'))).catch(()=>{}); return; }
   if(t.closest('#gBtn')){ signInGoogle(); return; }
   if(t.closest('#outBtn')){ if(confirmSoft('Sign out? This device will start a fresh garden until you sign in again.')) signOut(); return; }
   const stb=t.closest('[data-shoptab]'); if(stb){ S.shopTab=stb.dataset.shoptab; if(S.shopTab==='stall') mkRefresh(); refreshHero(); return; }
@@ -1827,7 +1878,8 @@ $('#view').addEventListener('click',async e=>{
     if(key==='marks') SET.marks=v; else if(key==='tone') SET.tone=v; else if(key==='unit') SET.unit=v?'F':'C'; else if(key==='lang'){ SET.lang=v?'ko':'en'; L=I18N[SET.lang]; }
     saveSet(); render(); return; }
 });
-$('#view').addEventListener('submit',e=>{ if(e.target.id==='mailForm'){ e.preventDefault(); const v=($('#mailIn')||{}).value; if(v) signInEmail(v.trim()); } });
+$('#view').addEventListener('submit',async e=>{ if(e.target.id==='frFind'){ e.preventDefault(); const q=(($('#frQ')||{}).value||'').trim(); FR.q=q; if(!q||!SBA) return; try{ const {data}=await SBA.rpc('find_person',{p_query:q}); const r=Array.isArray(data)?data[0]:data; FR.found=r||false; }catch(err){ FR.found=false; } render(); return; }
+  if(e.target.id==='mailForm'){ e.preventDefault(); const v=($('#mailIn')||{}).value; if(v) signInEmail(v.trim()); } });
 $('#view').addEventListener('change',e=>{ if(e.target.id==='nickIn'){ SET.nick=e.target.value.trim().slice(0,24); saveSet(); if(sb) rpc('set_nick',{...sbAuth(),p_nick:SET.nick||null}).catch(()=>{}); } });
 
 /* =============================== city sheet =============================== */
@@ -1966,11 +2018,11 @@ let SBA=null; const AUTH={user:null,sent:null};
 const AUTH_BACK=()=>location.origin+location.pathname;
 async function authClient(){ if(SBA) return SBA; const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   SBA=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
-  SBA.auth.onAuthStateChange((ev,ses)=>{ const was=AUTH.user&&AUTH.user.id; AUTH.user=ses?ses.user:null; if(AUTH.user&&AUTH.user.id!==was) setTimeout(claimAccount,0); if(!AUTH.user||AUTH.user.id!==was) render(); });
+  SBA.auth.onAuthStateChange((ev,ses)=>{ const was=AUTH.user&&AUTH.user.id; AUTH.user=ses?ses.user:null; if(AUTH.user&&AUTH.user.id!==was) setTimeout(()=>{ claimAccount(); frLoad(); },0); if(!AUTH.user||AUTH.user.id!==was) render(); });
   return SBA; }
 async function initAuth(){ try{ const c=await authClient(); const {data}=await c.auth.getSession(); AUTH.user=data&&data.session?data.session.user:null;
     if(/[?&](code|error)=/.test(location.search)) history.replaceState(null,'',location.pathname+location.hash);
-    if(AUTH.user) await claimAccount(); render(); }catch(e){ console.warn('auth',e); } }
+    if(AUTH.user){ await claimAccount(); frLoad(); } else if(store.get('pendingFriend',null)) toast('Sign in (Me tab) to add your friend'); render(); }catch(e){ console.warn('auth',e); } }
 async function claimAccount(){ if(!sb||!SBA||!AUTH.user||S.claiming) return; S.claiming=true;
   try{ const {data,error}=await SBA.rpc('claim_account',{p_device:sb.id,p_secret:sb.secret}); if(error) throw error; const row=Array.isArray(data)?data[0]:data;
     if(row&&row.acct_device){ const moved=row.acct_device!==sb.id; if(moved){ sb={id:row.acct_device,secret:row.acct_secret}; try{localStorage.setItem('atmos.device',JSON.stringify(sb))}catch(e){} }
