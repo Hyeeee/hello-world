@@ -954,6 +954,7 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
   #chatBar,body.chatting #chatBar{left:50%;right:auto;width:420px;transform:translateX(-50%)}
   #chatLog,body.chatting #chatLog{left:50%;right:auto;width:420px;transform:translateX(-50%);align-items:center}
 }
+@media (max-width:899px){ .g-msg.g-empty{display:none!important} }
 </style>
 </head>
 <body>
@@ -1282,7 +1283,7 @@ function todayHTML(){
   const rg=gardenRange(); if(!S.gTime || S.gTime<rg.min || S.gTime>rg.max-2*3600e3) S.gTime=rg.max;
   return `<div class="home"><section class="hero" id="hero">
      <div class="gwrap" id="gwrap" style="background:${skyCss(sk.c)}"><canvas id="gcv" aria-label="Your 3D mood garden. Drag to turn it, tap a plant to read its entry, tap a floating island to visit."></canvas>
-       <div class="g-msg" id="gMsg">${ents.length?esc(L.gardenLoading):`<span>Leave today’s mood and a plant grows right here.</span><button class="g-msg-btn" id="gMsgBtn">${ICO.sprout||''}Plant a mood</button>`}</div>
+       <div class="g-msg${ents.length?'':' g-empty'}" id="gMsg">${ents.length?esc(L.gardenLoading):`<span>Leave today’s mood and a plant grows right here.</span><button class="g-msg-btn" id="gMsgBtn">${ICO.sprout||''}Plant a mood</button>`}</div>
        <div class="whoosh" id="whoosh" aria-hidden="true"><span id="whooshTxt"></span></div></div>
      <div class="hero-ui" id="heroUI">${heroUIHTML()}</div>
    </section></div>`;
