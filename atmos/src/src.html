@@ -1728,7 +1728,7 @@ function chName(key){ let h=7; for(const c of key) h=(h*31+c.charCodeAt(0))|0; r
 function myGardenKeys(){ const ks=new Set(); for(const p of S.posts||[]) if(isMe(p)) ks.add(personKey(p)); for(const p of S.local||[]) if(!p.private) ks.add(personKey({...p,nick:p.nick||SET.nick})); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
 async function rtJoin(keys,host){ const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
   let c; try{ c=await authClient(); }catch(e){ return; }
-  const meta={id:rtId(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
+  const meta={id:rtId(),acct:myAcct(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
   for(const k of keys){ const ch=c.channel(chName(k),{config:{broadcast:{self:false},presence:{key:meta.id}}});
     ch.on('presence',{event:'sync'},rtSync)
       .on('broadcast',{event:'chat'},({payload})=>chatIn(payload))
@@ -1736,9 +1736,14 @@ async function rtJoin(keys,host){ const sig=keys.join(',')+'|'+host; if(sig===RT
       .subscribe(async st=>{ if(st==='SUBSCRIBED'){ try{ await ch.track(meta); }catch(e){} } });
     RT.chs.push(ch); }
   clearInterval(RT.timer); RT.timer=setInterval(rtTick,130); }
-function rtSync(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; const seen=new Set();
-  for(const ch of RT.chs){ const st=ch.presenceState(); for(const k in st) for(const m of st[k]){ if(!m||m.id===RT.me||seen.has(m.id)) continue; seen.add(m.id);
-    if(!RT.peers.has(m.id)){ RT.peers.set(m.id,m); G.setRemote(m.id,{seed:m.seed,look:m.look,name:m.name,host:!!(m.host&&S.visit),x:0,z:0}); RT.last=''; toast(S.visit?(m.host?`${m.name} is home — say hi!`:`${m.name} is here too`):`${m.name} is visiting your garden`); } } }
+function myAcct(){ return (AUTH.user&&AUTH.user.id)||(sb&&sb.id)||rtId(); }
+function rtSync(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; const mine=myAcct(), groups=new Map();
+  for(const ch of RT.chs){ const st=ch.presenceState(); for(const k in st) for(const m of st[k]){ if(!m||m.id===RT.me) continue; const a=m.acct||m.id; if(a===mine) continue; if(!groups.has(a)) groups.set(a,new Map()); groups.get(a).set(m.id,m); } }
+  const seen=new Set();
+  for(const [a,ms] of groups){ let keep=[...RT.peers.values()].find(p=>(p.acct||p.id)===a&&ms.has(p.id)); if(!keep){ const all=[...ms.values()]; keep=all.find(m=>m.host)||all[0]; } seen.add(keep.id);
+    if(!RT.peers.has(keep.id)){ const back=[...RT.peers.values()].some(p=>(p.acct||p.id)===a); RT.peers.set(keep.id,keep); G.setRemote(keep.id,{seed:keep.seed,look:keep.look,name:keep.name,host:!!(keep.host&&S.visit),x:0,z:0}); RT.last=''; if(!back) toast(S.visit?(keep.host?`${keep.name} is home — say hi!`:`${keep.name} is here too`):`${keep.name} is visiting your garden`); } }
+  const switched=new Set(); for(const id of RT.peers.keys()) if(!seen.has(id)){ const p=RT.peers.get(id); if(groups.has(p.acct||p.id)) switched.add(id); }
+  for(const id of switched){ RT.peers.delete(id); G.removeRemote(id); }
   chatVis();
   for(const id of [...RT.peers.keys()]) if(!seen.has(id)){ const m=RT.peers.get(id); RT.peers.delete(id); G.removeRemote(id); if(m&&!S.visit) toast(`${m.name} flew home`); } }
 function rtTick(){ const G=window.AtmosGarden; if(!G||!G.mounted||!RT.chs.length||!RT.peers.size) return; const a=G.myAvatar(); if(!a) return; const sg=JSON.stringify(a); if(sg===RT.last&&Date.now()-RT.lastT<2500) return; RT.last=sg; RT.lastT=Date.now();
@@ -1767,8 +1772,8 @@ function chatVis(){ chatUI(); const G=window.AtmosGarden; const on=!!(G&&G.mount
 function chatOpen(){ chatUI(); CHAT.open=true; document.body.classList.add('chatting'); chatVis(); chatDraw(); }
 function chatClose(){ CHAT.open=false; document.body.classList.remove('chatting'); chatVis(); chatDraw(); }
 function chatSend(text){ const G=window.AtmosGarden; G&&G.sayMe&&G.sayMe(text); const name=SET.nick||'Someone'; CHAT.log.push({name,text,me:true,t:Date.now()}); chatDraw();
-  for(const ch of RT.chs) ch.send({type:'broadcast',event:'chat',payload:{id:rtId(),name,text}}).catch(()=>{}); }
-function chatIn(p){ if(!p||!p.text||p.id===RT.me) return; const G=window.AtmosGarden; G&&G.sayRemote&&G.sayRemote(p.id,String(p.text).slice(0,120)); CHAT.log.push({name:p.name||'Someone',text:String(p.text).slice(0,120),t:Date.now()}); chatDraw(); }
+  for(const ch of RT.chs) ch.send({type:'broadcast',event:'chat',payload:{id:rtId(),acct:myAcct(),name,text}}).catch(()=>{}); }
+function chatIn(p){ if(!p||!p.text||p.id===RT.me) return; if(p.acct&&p.acct===myAcct()){ CHAT.log.push({name:p.name||'You',text:String(p.text).slice(0,120),me:true,t:Date.now()}); chatDraw(); return; } const G=window.AtmosGarden; G&&G.sayRemote&&G.sayRemote(p.id,String(p.text).slice(0,120)); CHAT.log.push({name:p.name||'Someone',text:String(p.text).slice(0,120),t:Date.now()}); chatDraw(); }
 function chatDraw(){ const el=$('#chatLog'); if(!el) return; const now=Date.now(); CHAT.log=CHAT.log.slice(-30); const show=CHAT.log.slice(CHAT.open?-8:-3);
   el.innerHTML=show.map(m=>`<div class="cm${m.me?' me':''}${!CHAT.open&&now-m.t>60000?' old':''}"><b>${esc(m.name)}</b> ${esc(m.text)}</div>`).join(''); }
 setInterval(()=>{ if(CHAT.log.length&&!CHAT.open) chatDraw(); },1000);
