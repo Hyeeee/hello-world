@@ -956,6 +956,7 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
 }
 @media (max-width:899px){ .g-msg.g-empty{display:none!important} }
 .g-msg.g-empty:not(.ready){display:none!important}
+.wx-head{justify-content:flex-start!important}.wx-head #locBtn{margin-left:auto}.wx-head #sndBtn{margin-left:6px}
 </style>
 </head>
 <body>
@@ -1123,6 +1124,8 @@ function mark(m,size=48,force){
 function scribble(w=120,color='currentColor'){return `<svg class="scrib" viewBox="0 0 120 10" preserveAspectRatio="none" style="width:${w}px;color:${color}"><path d="M2 6c18-4 30 2 46-1s32-4 46 0 18 1 24-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" filter="url(#rough)"/></svg>`}
 const HANDRING = `<svg class="ring" viewBox="0 0 50 54" preserveAspectRatio="none"><path d="M27 4C13 3 4 13 4 27s9 24 22 23 21-10 21-24S38 5 24 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" filter="url(#rough)"/></svg>`;
 const ICO = {
+  soundOn:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>',
   chat:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 12c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.1 0-2.1-.2-3-.5L5 20l1-3.4A6.6 6.6 0 0 1 4 12Z"/></svg>',
   send:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   mail:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
@@ -1342,7 +1345,7 @@ function heroUIHTML(){
   const dateS=new Intl.DateTimeFormat(LOCALE(),{timeZone:c.tz,weekday:'short',month:'short',day:'numeric'}).format(new Date());
   const mode=S.fishing?'fish':S.arranging?'arrange':S.mowing?'mow':S.visit?'visit':S.deco?'deco':'home';
   // weather chip that unfolds into the details
-  let wx=`<div class="wx${S.wxOpen?' open':''}"><div class="wx-head"><button class="wx-city" id="cityBtn">${ICO.pin.replace('<svg','<svg width="13" height="13"')}<span>${esc(cityName(SET.city==='here'?'here':c.id))}</span>${ICO.down}</button><button class="wx-loc${SET.city==='here'?' on':''}" id="locBtn" aria-label="Use my location" title="Use my location">${ICO.locate}</button></div><button class="wx-chip" id="wxBtn" aria-expanded="${!!S.wxOpen}"><div class="wt">${cw?tR(cw.t):'—'}<span class="deg">°</span></div><div class="wd"><b>${cw?esc(L.cond[cond]):''}</b><span>${esc(dateS)} · ${pad(n.h)}:${pad(n.m)}</span></div><span class="wx-car">${ICO.down}</span></button>`;
+  let wx=`<div class="wx${S.wxOpen?' open':''}"><div class="wx-head"><button class="wx-city" id="cityBtn">${ICO.pin.replace('<svg','<svg width="13" height="13"')}<span>${esc(cityName(SET.city==='here'?'here':c.id))}</span>${ICO.down}</button><button class="wx-loc${SET.city==='here'?' on':''}" id="locBtn" aria-label="Use my location" title="Use my location">${ICO.locate}</button><button class="wx-loc" id="sndBtn" aria-label="Sound" aria-pressed="${SND.on()}" title="Sound">${SND.on()?ICO.soundOn:ICO.soundOff}</button></div><button class="wx-chip" id="wxBtn" aria-expanded="${!!S.wxOpen}"><div class="wt">${cw?tR(cw.t):'—'}<span class="deg">°</span></div><div class="wd"><b>${cw?esc(L.cond[cond]):''}</b><span>${esc(dateS)} · ${pad(n.h)}:${pad(n.m)}</span></div><span class="wx-car">${ICO.down}</span></button>`;
   if(S.wxOpen && W && cw){ const idx=W.hours.findIndex(x=>x.day===0&&x.h===n.h), seq=W.hours.slice(Math.max(0,idx),Math.max(0,idx)+6), mp=moonPhase();
     const aqi=W.aqi?Math.round(W.aqi[n.h]??W.aqi[0]):null;
     wx+=`<div class="wx-panel"><div class="wx-det"><span>${L.feels} <b>${tR(cw.feels)}°</b></span><span>H <b>${tR(W.hi)}°</b> · L <b>${tR(W.lo)}°</b></span><span>${L.hum} <b>${Math.round(cw.hum)}%</b></span></div>
@@ -1438,14 +1441,14 @@ function visitorResident(key){ const nb=allNb().find(n=>n.key===key); const say=
 function visitEntries(key){ return othersPosts().filter(p=>personKey(p)===key).map(p=>({...p})); }
 function gardenNeighbors(){ return S.visit ? [{key:'__home',moods:myEntries().slice(0,3).map(e=>e.mood),label:'Your garden'}] : neighbors(); }
 function whoosh(on,txt){ const w=$('#whoosh'); if(!w) return; if(txt!=null) $('#whooshTxt').textContent=txt; w.classList.toggle('on',on); }
-function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) return; const nb=allNb().find(n=>n.key===key); if(!nb) return;
+function goVisit(key){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy) return; const nb=allNb().find(n=>n.key===key); if(!nb) return; SND.play('whoosh');
   closeLayer(); if(S.deco) exitDeco();
   if(!(neighbors().slice(0,48).some(n=>n.key===key))) G.setNeighbors([nb,...neighbors().filter(n=>n.key!==key)].slice(0,48));
   G.cloudRush(true); setTimeout(()=>whoosh(true,`Flying to ${nb.nick||'someone'}’s garden`),850);
   G.flyTo(key,()=>{ S.visit=key; G.visit(true); G.setDecor([]); G.setTheme(placeOf(nb.posts[0])); G.setMowData(mowData(key)); G.setPositions({}); G.setHarvested([]); G.setEntries(visitEntries(key)); G.setResident(visitorResident(key)); G.setGuest(myGuest()); rtJoin(visitKeys(key),false); G.setNeighbors(gardenNeighbors()); G.setTime(Date.now()); refreshHero(); $('#gMsg').hidden=true;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
 }
-function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.visit) return; closeLayer();
+function goHome(){ const G=window.AtmosGarden; if(!G||!G.mounted||G.busy||!S.visit) return; SND.play('whoosh'); closeLayer();
   G.cloudRush(true); setTimeout(()=>whoosh(true,'Flying home'),850);
   G.flyTo('__home',()=>{ S.visit=null; G.visit(false); G.setGuest(null); rtLeave(); setTimeout(rtHome,300); G.setPositions(store.get('pos',{})); G.setTheme(homePlace()); G.setMowData(mowData()); G.setHarvested(harvestedToday()); G.setEntries(gardenEntries()); G.setResident(myResident()); G.setDecor(DECO.list); G.setNeighbors(gardenNeighbors()); G.setTime(S.gTime); refreshHero(); $('#gMsg').hidden=!!gardenEntries().length;
     setTimeout(()=>{ G.arrive(); whoosh(false); setTimeout(()=>G.cloudRush(false),350); },260); });
@@ -1746,7 +1749,7 @@ function rtSync(){ const G=window.AtmosGarden; if(!G||!G.mounted) return; const 
   for(const ch of RT.chs){ const st=ch.presenceState(); for(const k in st) for(const m of st[k]){ if(!m||m.id===RT.me) continue; const a=m.acct||m.id; if(a===mine) continue; if(!groups.has(a)) groups.set(a,new Map()); groups.get(a).set(m.id,m); } }
   const seen=new Set();
   for(const [a,ms] of groups){ let keep=[...RT.peers.values()].find(p=>(p.acct||p.id)===a&&ms.has(p.id)); if(!keep){ const all=[...ms.values()]; keep=all.find(m=>m.host)||all[0]; } seen.add(keep.id);
-    if(!RT.peers.has(keep.id)){ const back=[...RT.peers.values()].some(p=>(p.acct||p.id)===a); RT.peers.set(keep.id,keep); G.setRemote(keep.id,{seed:keep.seed,look:keep.look,name:keep.name,host:!!(keep.host&&S.visit),x:0,z:0}); RT.last=''; if(!back) toast(S.visit?(keep.host?`${keep.name} is home — say hi!`:`${keep.name} is here too`):`${keep.name} is visiting your garden`); } }
+    if(!RT.peers.has(keep.id)){ const back=[...RT.peers.values()].some(p=>(p.acct||p.id)===a); RT.peers.set(keep.id,keep); G.setRemote(keep.id,{seed:keep.seed,look:keep.look,name:keep.name,host:!!(keep.host&&S.visit),x:0,z:0}); RT.last=''; if(!back) SND.play('chime'); toast(S.visit?(keep.host?`${keep.name} is home — say hi!`:`${keep.name} is here too`):`${keep.name} is visiting your garden`); } }
   const switched=new Set(); for(const id of RT.peers.keys()) if(!seen.has(id)){ const p=RT.peers.get(id); if(groups.has(p.acct||p.id)) switched.add(id); }
   for(const id of switched){ RT.peers.delete(id); G.removeRemote(id); }
   chatVis();
@@ -1776,9 +1779,9 @@ function chatVis(){ chatUI(); const G=window.AtmosGarden; const on=!!(G&&G.mount
   bar.style.bottom=(innerHeight-top+(desk?14:8))+'px'; log.style.bottom=(innerHeight-top+(desk?68:64))+'px'; }
 function chatOpen(){ chatUI(); CHAT.open=true; document.body.classList.add('chatting'); chatVis(); chatDraw(); }
 function chatClose(){ CHAT.open=false; document.body.classList.remove('chatting'); chatVis(); chatDraw(); }
-function chatSend(text){ const G=window.AtmosGarden; G&&G.sayMe&&G.sayMe(text); const name=SET.nick||'Someone'; CHAT.log.push({name,text,me:true,t:Date.now()}); chatDraw();
+function chatSend(text){ SND.play('send'); const G=window.AtmosGarden; G&&G.sayMe&&G.sayMe(text); const name=SET.nick||'Someone'; CHAT.log.push({name,text,me:true,t:Date.now()}); chatDraw();
   for(const ch of RT.chs) ch.send({type:'broadcast',event:'chat',payload:{id:rtId(),acct:myAcct(),name,text}}).catch(()=>{}); }
-function chatIn(p){ if(!p||!p.text||p.id===RT.me) return; if(p.acct&&p.acct===myAcct()){ CHAT.log.push({name:p.name||'You',text:String(p.text).slice(0,120),me:true,t:Date.now()}); chatDraw(); return; } const G=window.AtmosGarden; G&&G.sayRemote&&G.sayRemote(p.id,String(p.text).slice(0,120)); CHAT.log.push({name:p.name||'Someone',text:String(p.text).slice(0,120),t:Date.now()}); chatDraw(); }
+function chatIn(p){ if(!p||!p.text||p.id===RT.me) return; if(p.acct&&p.acct===myAcct()){ CHAT.log.push({name:p.name||'You',text:String(p.text).slice(0,120),me:true,t:Date.now()}); chatDraw(); return; } const G=window.AtmosGarden; G&&G.sayRemote&&G.sayRemote(p.id,String(p.text).slice(0,120)); CHAT.log.push({name:p.name||'Someone',text:String(p.text).slice(0,120),t:Date.now()}); chatDraw(); SND.play('recv'); }
 function chatDraw(){ const el=$('#chatLog'); if(!el) return; const now=Date.now(); CHAT.log=CHAT.log.slice(-30); const show=CHAT.log.slice(CHAT.open?-8:-3);
   el.innerHTML=show.map(m=>`<div class="cm${m.me?' me':''}${!CHAT.open&&now-m.t>60000?' old':''}"><b>${esc(m.name)}</b> ${esc(m.text)}</div>`).join(''); }
 setInterval(()=>{ if(CHAT.log.length&&!CHAT.open) chatDraw(); },1000);
@@ -1790,8 +1793,83 @@ async function feedLive(){ if(FEEDCH) return; let c; try{ c=await authClient(); 
   FEEDCH=c.channel('atmos-feed',{config:{broadcast:{self:false}}}).on('broadcast',{event:'changed'},()=>{ clearTimeout(feedT); feedT=setTimeout(feedRefresh,600); })
     .subscribe(st=>{ if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ const ch=FEEDCH; FEEDCH=null; try{ SBA&&SBA.removeChannel(ch); }catch(e){} setTimeout(feedLive,5000); } }); }
 async function feedRefresh(){ if(!sb) return; if(S.flow||$('#layer').innerHTML){ feedT=setTimeout(feedRefresh,2000); return; } const before=new Set((S.posts||[]).map(p=>p.id)); await sbLoadFeed().catch(()=>{});
-  const fresh=(S.posts||[]).filter(p=>!before.has(p.id)&&!isMe(p)); if(fresh.length&&before.size){ const p=fresh[0]; toast(`${p.nick||'A neighbor'} just planted a ${(PLANT_NAMES[p.mood]||'mood').toLowerCase()}`); } }
+  const fresh=(S.posts||[]).filter(p=>!before.has(p.id)&&!isMe(p)); if(fresh.length&&before.size){ const p=fresh[0]; SND.play('chime'); toast(`${p.nick||'A neighbor'} just planted a ${(PLANT_NAMES[p.mood]||'mood').toLowerCase()}`); } }
 function feedPing(kind){ if(FEEDCH) FEEDCH.send({type:'broadcast',event:'changed',payload:{kind}}).catch(()=>{}); else feedLive().then(()=>setTimeout(()=>FEEDCH&&FEEDCH.send({type:'broadcast',event:'changed',payload:{kind}}),800)); }
+/* ---- sound: calm kalimba + soft nature, cute little effects (all synthesized) ---- */
+const SND=(()=>{
+  let ctx=null, master, music, fx, amb, verb, started=false, nextNote=0, chordI=0, chordT=0, padNodes=[], ambNodes={}, loopT=0, lastFx={};
+  const on=()=>SET.sound!==false;
+  const PENTA=[0,2,4,7,9], CHORDS=[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]];
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function noiseBuf(sec,brown){ const n=ctx.sampleRate*sec, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(brown){ l=(l+.02*w)/1.02; d[i]=l*3.5; } else d[i]=w; } return b; }
+  function init(){ if(ctx) return true; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false; ctx=new AC();
+    master=ctx.createGain(); master.gain.value=on()?1:0; master.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.connect(master);
+    music=ctx.createGain(); music.gain.value=.55; fx=ctx.createGain(); fx.gain.value=.7; amb=ctx.createGain(); amb.gain.value=.5;
+    verb=ctx.createConvolver(); const L=ctx.sampleRate*2.8, ir=ctx.createBuffer(2,L,ctx.sampleRate); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2); } verb.buffer=ir;
+    const wet=ctx.createGain(); wet.gain.value=.38; verb.connect(wet); wet.connect(comp);
+    music.connect(comp); music.connect(verb); fx.connect(comp); fx.connect(verb); amb.connect(comp);
+    return true; }
+  function ctxTime(){ return ctx.currentTime; }
+  // a soft kalimba / music-box pluck
+  function pluck(m,t,v=.12,dest=music,dur=1.8){ const f=hz(m), o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain();
+    o.type='sine'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f*4.02; g2.gain.value=.18;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.006); g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+    const g2e=ctx.createGain(); g2e.gain.setValueAtTime(1,t); g2e.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g); o2.connect(g2); g2.connect(g2e); g2e.connect(g); g.connect(dest); o.start(t); o2.start(t); o.stop(t+dur+.05); o2.stop(t+.3); }
+  function tone(type,f0,f1,t,dur,v,dest=fx){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t+dur+.02); }
+  function noise(t,dur,v,ftype,f0,f1,q=1,dest=fx){ const s=ctx.createBufferSource(); s.buffer=noiseBuf(Math.max(.05,dur),false); const bq=ctx.createBiquadFilter(); bq.type=ftype; bq.Q.value=q; bq.frequency.setValueAtTime(f0,t); if(f1) bq.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+Math.min(.04,dur*.3)); g.gain.exponentialRampToValueAtTime(.0008,t+dur); s.connect(bq); bq.connect(g); g.connect(dest); s.start(t); s.stop(t+dur+.02); }
+  // background
+  function env(){ const n=nowHour(), h=n.h+n.m/60, cw=curWx(), c=(cw&&cw.cond)||'clear'; return {night:h<6||h>=20.5, dusk:(h>=18&&h<20.5)||(h>=5&&h<7), rain:/rain|drizzle|shower|storm|thunder/i.test(c), snow:/snow/i.test(c)}; }
+  function setPad(t){ padNodes.forEach(n=>{ try{ n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value,t); n.g.gain.linearRampToValueAtTime(0,t+3); n.o.stop(t+3.1); }catch(e){} }); padNodes=[];
+    const ch=CHORDS[chordI], base=env().night?45:48; [ch[0],ch[1]+12,ch[2]].forEach((iv,k)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter(); o.type='triangle'; o.frequency.value=hz(base+iv); o.detune.value=(k-1)*6; lp.type='lowpass'; lp.frequency.value=700;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.022,t+3); o.connect(lp); lp.connect(g); g.connect(music); o.start(t); padNodes.push({o,g}); }); }
+  function ambLayer(name,want,make){ const a=ambNodes[name]; if(want&&!a){ ambNodes[name]=make(); } else if(!want&&a){ const t=ctxTime(); a.g.gain.linearRampToValueAtTime(0,t+2); setTimeout(()=>{ try{ a.s.stop(); }catch(e){} },2200); delete ambNodes[name]; } }
+  function loopNoise(brown,ftype,f,v,q=.7){ const s=ctx.createBufferSource(); s.buffer=noiseBuf(4,brown); s.loop=true; const bq=ctx.createBiquadFilter(); bq.type=ftype; bq.frequency.value=f; bq.Q.value=q; const g=ctx.createGain(), t=ctxTime(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+3);
+    s.connect(bq); bq.connect(g); g.connect(amb); s.start(); return {s,g,bq}; }
+  function bird(t){ const f=2600+Math.random()*1400, n=2+(Math.random()*3|0); for(let i=0;i<n;i++){ const tt=t+i*(.09+Math.random()*.05); tone('sine',f*(1+Math.random()*.15),f*(.75+Math.random()*.2),tt,.07,.018,amb); } }
+  function cricket(t){ for(let i=0;i<3;i++) tone('sine',4400,4300,t+i*.045,.03,.008,amb); }
+  function tick(){ if(!ctx||!on()||document.hidden) return; const t=ctxTime(), e=env();
+    if(t>chordT){ chordI=(chordI+1)%CHORDS.length; chordT=t+9.6; setPad(t+.05); }
+    if(nextNote<t) nextNote=t+.1;
+    while(nextNote<t+.4){ const slow=e.night?1.5:1; if(Math.random()<.68){ const ch=CHORDS[chordI], root=(e.night?60:64), pool=PENTA.map(p=>root+p).concat(PENTA.map(p=>root+12+p)).filter(m=>ch.some(c=>(m-c)%12===0)||Math.random()<.4);
+        const m=pool[Math.random()*pool.length|0]; pluck(m,nextNote,.06+Math.random()*.04); if(Math.random()<.15) pluck(m+(Math.random()<.5?-5:7),nextNote+.11,.035); }
+      nextNote+=(.42+Math.random()*.5)*slow; }
+    ambLayer('wind',!e.rain,()=>loopNoise(true,'lowpass',420,.22));
+    ambLayer('rain',e.rain,()=>loopNoise(false,'bandpass',1800,.07,.5));
+    if(ambNodes.wind){ ambNodes.wind.bq.frequency.setTargetAtTime(300+Math.sin(t/7)*160+Math.sin(t/2.3)*50,t,1.5); }
+    if(!e.night&&!e.rain&&Math.random()<.035) bird(t+Math.random()*.3);
+    if(e.night&&!e.snow&&Math.random()<.35) cricket(t+Math.random()*.3);
+  }
+  function start(){ if(!init()) return; if(ctx.state==='suspended') ctx.resume(); if(started) return; started=true; chordT=0; loopT=setInterval(tick,250); }
+  const FX={
+    tick:t=>tone('sine',1250,900,t,.045,.035),
+    step:t=>{ tone('sine',520,780,t,.07,.05); },
+    pop:t=>{ tone('sine',420,980,t,.09,.09); tone('sine',1400,1900,t+.05,.06,.03); },
+    boing:t=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(720,t+.09); o.frequency.exponentialRampToValueAtTime(420,t+.22); o.frequency.exponentialRampToValueAtTime(560,t+.32);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.09,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.38); o.connect(g); g.connect(fx); o.start(t); o.stop(t+.4); },
+    grow:t=>{ [72,76,79,84,88].forEach((m,i)=>pluck(m,t+i*.09,.11,fx,1.6)); },
+    water:t=>{ for(let i=0;i<6;i++){ const f=900+Math.random()*900; tone('sine',f,f*.55,t+i*.07+Math.random()*.03,.09,.05); } noise(t,.45,.03,'bandpass',2500,900,2); },
+    snip:t=>{ noise(t,.06,.05,'highpass',4000,null,.8); tone('triangle',1800,1400,t,.03,.015); },
+    coin:t=>{ pluck(83,t,.1,fx,.6); pluck(88,t+.08,.11,fx,1.1); },
+    send:t=>{ tone('sine',660,990,t,.12,.06); },
+    recv:t=>{ tone('sine',990,740,t,.14,.05); tone('sine',1320,1320,t+.08,.12,.025); },
+    paper:t=>{ noise(t,.35,.05,'bandpass',900,2600,1.4); pluck(79,t+.25,.06,fx,1); },
+    whoosh:t=>{ noise(t,1.1,.08,'bandpass',260,1700,1.2); noise(t+.5,.9,.05,'bandpass',1700,300,1.2); },
+    chime:t=>{ [79,84,88].forEach((m,i)=>pluck(m,t+i*.12,.09,fx,1.8)); },
+    open:t=>{ tone('sine',600,880,t,.08,.04); },
+    close:t=>{ tone('sine',820,560,t,.08,.035); }
+  };
+  function play(n){ if(!on()) return; if(!init()) return; if(ctx.state==='suspended') ctx.resume(); const now=performance.now(); if(lastFx[n]&&now-lastFx[n]<(n==='snip'?90:40)) return; lastFx[n]=now; const f=FX[n]; f&&f(ctx.currentTime+.01); }
+  function setOn(v){ SET.sound=!!v; store.set('settings',SET); if(v){ start(); } if(ctx){ master.gain.setTargetAtTime(v?1:0,ctx.currentTime,.15); } }
+  ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{ if(on()) start(); },{passive:true}));
+  document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend(); else if(on()&&started) ctx.resume(); });
+  return {play,start,setOn,on};
+})();
+window.AtmosSfx=SND.play;
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button,[role=button],.chip,.pill,a'); if(!b||b.closest('#chatBar')) return; SND.play(b.matches('[data-close],.x,.close')?'close':'tick'); },true);
 function rtHome(){ if(S.visit) return; rtJoin(myGardenKeys(),true); }
 function myGuest(){ return {seed:SET.nick||'me',look:SET.look||null,say:['Hi!','What a lovely garden','I brought you a letter?']}; }
 /* ---- letters ---- */
@@ -1808,7 +1886,7 @@ function openComposer(){ const nb=allNb().find(n=>n.key===S.visit); if(!nb) retu
     <div class="letter compose" id="ltPaper" style="background:${pp[0]};border-color:${pp[1]}"><textarea id="ltBody" maxlength="400" placeholder="Dear ${esc(nb.nick||'neighbor')}, …">${esc(S.ltDraft||'')}</textarea><div class="lt-from">— ${esc(SET.nick||'a neighbor')}</div></div>
     <button class="btn" id="ltSend">${ICO.mail} Send letter</button></div></div>`; document.body.style.overflow='hidden'; setTimeout(()=>{ const t=$('#ltBody'); t&&t.focus(); },50); }
 async function sendLetter(){ const nb=allNb().find(n=>n.key===S.visit), body=(($('#ltBody')||{}).value||'').trim(); if(!nb||!body||!sb) return; const btn=$('#ltSend'); btn.disabled=true;
-  try{ await rpc('send_letter',{...sbAuth(),p_post:nb.posts[0]?nb.posts[0].id:null,p_user:nb.friend?nb.key.slice(3):null,p_from:SET.nick||'a neighbor',p_body:body,p_paper:S.paper||'cream'}); S.ltDraft=''; closeLayer(); toast(`Your letter is in ${nb.nick||'their'}’s mailbox`); }
+  try{ await rpc('send_letter',{...sbAuth(),p_post:nb.posts[0]?nb.posts[0].id:null,p_user:nb.friend?nb.key.slice(3):null,p_from:SET.nick||'a neighbor',p_body:body,p_paper:S.paper||'cream'}); S.ltDraft=''; closeLayer(); SND.play('paper'); toast(`Your letter is in ${nb.nick||'their'}’s mailbox`); }
   catch(e){ btn.disabled=false; toast(/no_recipient/.test(e.message||'')?'They can’t get letters yet':/rate/.test(e.message||'')?'That’s a lot of letters today — try tomorrow':'Could not send the letter'); } }
 function friendNbs(){ return FR.list.filter(f=>f.status==='friend'&&!(f.last_post&&friendKey(f.last_post))).map(f=>({key:'fr:'+f.user_id,nick:f.name||'Friend',label:f.name||'Friend',place:'',posts:[],moods:[],friend:true})); }
 function allNb(){ return neighbors().concat(friendNbs()); }
@@ -1950,6 +2028,7 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#beginBtn')||t.closest('#orb')||t.closest('#gMsgBtn')) return openFlow();
   if(t.closest('#cityBtn')) return openCitySheet();
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
+  if(t.closest('#sndBtn')){ const v=!SND.on(); SND.setOn(v); const b=t.closest('#sndBtn'); b.innerHTML=v?ICO.soundOn:ICO.soundOff; b.setAttribute('aria-pressed',v); toast(v?'Sound on':'Sound off'); return; }
   if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
   const lk=t.closest('[data-look]'); if(lk){ SET.look=Object.assign(curLook(),{[lk.dataset.look]:lk.dataset.v}); saveSet(); const G=window.AtmosGarden; if(G&&G.mounted&&!S.visit) G.setResident(myResident()); render(); return; }
   const fa=t.closest('[data-fradd]'); if(fa&&SBA){ SBA.rpc('add_friend',{p_user:fa.dataset.fradd}).then(({data})=>{ toast(data==='friends'?'You’re friends now':'Friend request sent'); FR.found=null; FR.q=''; frLoad(); }); return; }
@@ -1961,7 +2040,7 @@ $('#view').addEventListener('click',async e=>{
   const stb=t.closest('[data-shoptab]'); if(stb){ S.shopTab=stb.dataset.shoptab; if(S.shopTab==='stall') mkRefresh(); refreshHero(); return; }
   const sl=t.closest('[data-sell]'); if(sl){ const id=sl.dataset.sell, n=+sl.dataset.n; if(POCK.take(id,n)){ store.set('soldPetals',store.get('soldPetals',0)+ITEMS[id].v*n); toast(`Sold for ${ITEMS[id].v*n} petal${ITEMS[id].v*n>1?'s':''}`); } refreshHero(); return; }
   const ls=t.closest('[data-list]'); if(ls){ const id=ls.dataset.list, pr=Math.max(1,Math.min(999,+(($('#pr_'+id)||{}).value)||ITEMS[id].v*2)); if(!POCK.take(id,1)) return; ls.disabled=true;
-    rpc('market_list',{...sbAuth(),p_item:id,p_qty:1,p_price:pr}).then(()=>{ toast('On sale in your stall'); mkRefresh(); }).catch(e=>{ POCK.add(id,1); toast(/stall_full/.test(e.message||'')?'Your stall is full (12)':'Could not list it'); refreshHero(); }); return; }
+    rpc('market_list',{...sbAuth(),p_item:id,p_qty:1,p_price:pr}).then(()=>{ SND.play('coin'); toast('On sale in your stall'); mkRefresh(); }).catch(e=>{ POCK.add(id,1); toast(/stall_full/.test(e.message||'')?'Your stall is full (12)':'Could not list it'); refreshHero(); }); return; }
   const ul=t.closest('[data-unlist]'); if(ul){ const x=(S.myStall||[]).find(v=>v.id===ul.dataset.unlist); rpc('market_cancel',{...sbAuth(),p_id:ul.dataset.unlist}).then(ok=>{ if(ok&&x) POCK.add(x.item,x.qty); mkRefresh(); }).catch(()=>toast('Could not take it back')); return; }
   if(t.closest('#stallBtn')){ openStall(); return; }
   if(t.closest('#letterBtn')){ openComposer(); return; }
@@ -2032,7 +2111,7 @@ $('#layer').addEventListener('input',e=>{ if(e.target.id==='ltBody') S.ltDraft=e
 $('#layer').addEventListener('click',e=>{ const pa=e.target.closest&&e.target.closest('[data-paper]'); if(pa){ S.paper=pa.dataset.paper; const pp=PAPERS[S.paper], el=$('#ltPaper'); if(el){ el.style.background=pp[0]; el.style.borderColor=pp[1]; } document.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',b===pa)); return; }
   if(e.target.closest&&e.target.closest('#ltSend')){ sendLetter(); return; }
   const by=e.target.closest&&e.target.closest('[data-buy]'); if(by){ const pr=+by.dataset.price; if(pr>petals().left) return; by.disabled=true;
-    rpc('market_buy',{...sbAuth(),p_id:by.dataset.buy}).then(r=>{ const row=Array.isArray(r)?r[0]:r; if(row){ POCK.add(row.item,row.qty||1); store.set('marketSpent',store.get('marketSpent',0)+row.price); toast(`Bought ${((ITEMS[row.item]||{}).n||row.item).toLowerCase()} — it’s in your pockets`); } openStall(); refreshHero(); })
+    rpc('market_buy',{...sbAuth(),p_id:by.dataset.buy}).then(r=>{ SND.play('coin'); const row=Array.isArray(r)?r[0]:r; if(row){ POCK.add(row.item,row.qty||1); store.set('marketSpent',store.get('marketSpent',0)+row.price); toast(`Bought ${((ITEMS[row.item]||{}).n||row.item).toLowerCase()} — it’s in your pockets`); } openStall(); refreshHero(); })
     .catch(err=>{ toast(/sold_out/.test(err.message||'')?'Someone just bought it':'Could not buy it'); openStall(); }); return; }
   const hv=e.target.closest&&e.target.closest('[data-harvest]'); if(hv){ const k=hv.dataset.harvest, it=hv.dataset.item, h=store.get('harvest',{}); if(h[k]===todayKey()) return; h[k]=todayKey(); store.set('harvest',h); POCK.add(it,3);
     $('#layer').innerHTML=''; document.body.style.overflow=''; const G=window.AtmosGarden; if(G){ G.fruitPop&&G.fruitPop(k); G.setHarvested(harvestedToday()); } toast(`+3 ${ITEMS[it].n.toLowerCase()} in your pockets`); refreshHero(); return; }
@@ -2111,6 +2190,7 @@ async function saveFlow(){ S.justPlanted=Date.now();
       try{ await rpc('create_post_v2',{...args,p_photo:body.photo}); }catch(e){ if(body.photo||e.code!=='unavailable') throw e; await rpc('create_post',args); }
       await (body.private?sbLoadPrivate():sbLoadFeed());
       if(!body.private) feedPing('post');
+      SND.play('grow');
     } else {
       S.local.unshift({...body,id:'local'+Date.now(),nick,createdAt:Date.now()}); store.set('local',S.local.slice(0,300));
     }

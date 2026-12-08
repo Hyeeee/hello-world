@@ -1,3 +1,4 @@
+const sfx = n => { try { window.AtmosSfx && window.AtmosSfx(n); } catch (e) {} };
 // Atmos mood garden — every entry grows a plant. three.js, no external assets.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -445,11 +446,11 @@ function mount(opts) {
   canvas.addEventListener('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
     const wasDrag = drag; endDrag(); if (wasDrag) return; if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || S.anim) return; setRay(e);
     if (S.edit) { const id = decorAt(); selectDecor(id || null); return; }
-    if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
+    if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; sfx('boing'); residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
     if (S.res && ray.intersectObject(S.res.obj, true)[0]) { pokeResident(); return; }
     const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; if (ih) { let q = ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent; if (q && q.userData.neighbor && S.onNeighbor) { S.onNeighbor(q.userData.neighbor); return; } }
-    const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) { S.onPick(o.userData.entry); return; }
-    const me = S.guest || (!S.visiting && !S.hostLive && S.res); if (me && ray.ray.intersectPlane(ground, gp)) { const lim = S.R - .45, rr = Math.hypot(gp.x, gp.z); if (rr < S.R + .2) { if (rr > lim) gp.multiplyScalar(lim / rr); me.tgt = new THREE.Vector3(gp.x, 0, gp.z); me.go = true; me.idle = 0; me.fishing = false; tapMark(gp.x, gp.z); } } });
+    const hit = ray.intersectObjects(plants.children, true)[0]; let o = hit && hit.object; while (o && !o.userData.entry && o.parent) o = o.parent; if (o && o.userData.entry && S.onPick) { sfx('pop'); S.onPick(o.userData.entry); return; }
+    const me = S.guest || (!S.visiting && !S.hostLive && S.res); if (me && ray.ray.intersectPlane(ground, gp)) { const lim = S.R - .45, rr = Math.hypot(gp.x, gp.z); if (rr < S.R + .2) { if (rr > lim) gp.multiplyScalar(lim / rr); me.tgt = new THREE.Vector3(gp.x, 0, gp.z); me.go = true; me.idle = 0; me.fishing = false; sfx('step'); tapMark(gp.x, gp.z); } } });
   function tapMark(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, z); scene.add(m); const t0 = performance.now();
     const f = () => { const k = (performance.now() - t0) / 600; if (k >= 1 || !S) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); return; } m.scale.setScalar(1 + k * 1.5); m.material.opacity = .9 * (1 - k); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
@@ -639,7 +640,7 @@ function residentSayOn(R, text, secs) { if (!R) return; if (R.bub) R.obj.remove(
 function sayMe(text) { if (!S) return; const R = S.guest || S.res; if (R) { R.jump = .6; residentSayOn(R, text, 4 + Math.min(5, text.length / 12)); } }
 function sayRemote(id, text) { const r = S && S.remotes && S.remotes.get(id); if (r) { r.jump = .6; residentSayOn(r, text, 4 + Math.min(5, text.length / 12)); } }
 function residentSay(text) { const R = S && S.res; if (!R) return; if (R.bub) R.obj.remove(R.bub); R.bub = bubbleSprite(text); R.bub.position.y = 1.55; R.obj.add(R.bub); R.bubT = 3.2; }
-function pokeResident() { const R = S && S.res; if (!R) return; R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
+function pokeResident() { const R = S && S.res; if (!R) return; sfx('boing'); R.jump = 1; R.idle = Math.max(R.idle, 1.6); R.tgt = null; const c = S.camera.position; R.obj.rotation.y = Math.atan2(c.x - R.obj.position.x, c.z - R.obj.position.z);
   const lines = R.say.length ? R.say : ['Hi!']; residentSay(lines[(R.sayI = ((R.sayI ?? -1) + 1) % lines.length)]); }
 const KEYS = new Set();
 addEventListener('keydown', e => { const k = e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdWASD])$/.test(k)) return; const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return; if (!S || !(S.guest || (S.res && !S.visiting))) return; KEYS.add(k.toLowerCase()); e.preventDefault(); });
@@ -748,12 +749,12 @@ function tidyness() { const g = S && S.grass; if (!g || !g.userData.idx) return 
 function mowAt(x, z) { const cells = S.mowCells || (S.mowCells = {}), now = Date.now(), rad = 1.05, changed = [];
   for (let cx = Math.floor((x - rad) / MOW_CELL); cx <= Math.floor((x + rad) / MOW_CELL); cx++) for (let cz = Math.floor((z - rad) / MOW_CELL); cz <= Math.floor((z + rad) / MOW_CELL); cz++) {
     const mx = (cx + .5) * MOW_CELL, mz = (cz + .5) * MOW_CELL; if (Math.hypot(mx - x, mz - z) > rad) continue; const k = cx + ',' + cz; if (cells[k] && now - cells[k] < 6e4) continue; cells[k] = now; changed.push(k); }
-  if (changed.length) { applyMow(changed); spawnClippings(x, z, changed.length); if (S.mow && S.mow.onChange) S.mow.onChange(tidyness()); } }
+  if (changed.length) { sfx('snip'); applyMow(changed); spawnClippings(x, z, changed.length); if (S.mow && S.mow.onChange) S.mow.onChange(tidyness()); } }
 function spawnClippings(x, z, n) { const m = mat('clip', { color: '#7FA448', side: THREE.DoubleSide }); for (let i = 0; i < Math.min(6, n * 2); i++) { const c = new THREE.Mesh(G.clip || (G.clip = new THREE.PlaneGeometry(.07, .03)), m);
     c.position.set(x + (Math.random() - .5) * .8, .15, z + (Math.random() - .5) * .8); c.userData.v = new THREE.Vector3((Math.random() - .5) * 1.2, 1.4 + Math.random(), (Math.random() - .5) * 1.2); c.userData.life = .7 + Math.random() * .4; S.scene.add(c); (S.clips || (S.clips = [])).push(c); } }
 function setHarvested(keys) { if (!S) return; S.harvested = new Set(keys || []); applyHarvest(); }
 function applyHarvest() { if (!S || !S.plants) return; const h = S.harvested || new Set(); for (const o of S.plants.children) { const off = h.has(o.userData.posKey); o.traverse(c => { if (c.userData.fruit) c.visible = !off; }); } }
-function fruitPop(key) { const o = S && S.plants && S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('pop', { color: '#E5332A' });
+function fruitPop(key) { sfx('pop'); const o = S && S.plants && S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('pop', { color: '#E5332A' });
   o.traverse(c => { if (c.userData.fruit && c.visible) { const w = new THREE.Vector3(); c.getWorldPosition(w); const d = new THREE.Mesh(G.toyBall, c.material); d.scale.copy(c.scale); d.position.copy(w); d.userData.v = new THREE.Vector3((Math.random() - .5) * 1.5, 2 + Math.random(), (Math.random() - .5) * 1.5); d.userData.life = 1; S.scene.add(d); (S.clips || (S.clips = [])).push(d); } }); }
 /* ---------------- water around the island, and fishing ---------------- */
 function buildWater(R) { const g = new THREE.Group();
@@ -780,7 +781,7 @@ function stepFish(dt) { const F = S.fish; if (!F || !F.bob) return; F.t += dt; c
   else if (F.state === 'gone' || F.state === 'caught') { b.position.y += dt * (F.state === 'caught' ? 2 : -.2); if (F.t > .6) { S.scene.remove(b, F.line); F.bob = null; F.state = 'idle'; if (S.res) S.res.fishing = false; } } }
 function reel() { const F = S && S.fish; if (!F) return false; if (F.state === 'bite') { F.state = 'caught'; F.t = 0; splashAtPoint(F.at); F.cb && F.cb('catch'); return true; } return false; }
 function splashAtPoint(p) { const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 }); for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(G.drop || (G.drop = new THREE.SphereGeometry(.045, 8, 6)), m); d.position.set(p.x, -.25, p.z); d.userData.v = new THREE.Vector3((Math.random() - .5) * 1.4, 1.5 + Math.random() * 1.5, (Math.random() - .5) * 1.4); d.userData.life = .9; S.scene.add(d); (S.clips || (S.clips = [])).push(d); } }
-function splash(key) { if (!S || !S.plants) return; const o = S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 });
+function splash(key) { sfx('water'); if (!S || !S.plants) return; const o = S.plants.children.find(c => c.userData.posKey === String(key)); if (!o) return; const m = mat('drop', { color: '#6FB7FF', transparent: true, opacity: .9, roughness: .2 });
   for (let i = 0; i < 16; i++) { const d = new THREE.Mesh(G.drop || (G.drop = new THREE.SphereGeometry(.045, 8, 6)), m); d.position.set(o.position.x + (Math.random() - .5) * .5, 2.2 + Math.random() * .6, o.position.z + (Math.random() - .5) * .5); d.userData.v = new THREE.Vector3((Math.random() - .5) * .3, -1 - Math.random(), (Math.random() - .5) * .3); d.userData.life = 1.4; d.scale.y = 1.6; S.scene.add(d); (S.clips || (S.clips = [])).push(d); }
   o.userData.bounce = 1; }
 function stepClips(dt) { if (!S.clips || !S.clips.length) return; S.clips = S.clips.filter(c => { c.userData.life -= dt; c.userData.v.y -= 6 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 9; c.rotation.y += dt * 7; if (c.userData.life <= 0 || c.position.y < -.4) { S.scene.remove(c); return false; } return true; }); }
