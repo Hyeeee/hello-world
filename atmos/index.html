@@ -1131,6 +1131,9 @@ function birch(r) {   // a tree for each completed week
 
 /* ---------------- scene ---------------- */
 let S = null;   // the mounted garden
+// One renderer for every mount: the home view mounts the garden again when the weather arrives, and each new renderer
+// compiled every shader again (three times in the first 3 s). Kept, it remembers them, and only one WebGL context is used.
+let keep = null;   // { renderer, canvas }
 
 function makeSky(colors) {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: col(colors[0]) }, mid: { value: col(colors[1]) }, bot: { value: col(colors[2]) } },
@@ -1358,8 +1361,12 @@ function mount(opts) {
   unmount();
   const { el, entries, sky, cond, slot, onPick } = opts;
   const mobile = Math.min(innerWidth, innerHeight) < 700;
-  const canvas = el.querySelector('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const page = el.querySelector('canvas');
+  if (keep) { for (const a of page.attributes) keep.canvas.setAttribute(a.name, a.value); page.replaceWith(keep.canvas); }
+  const canvas = keep ? keep.canvas : page;
+  const renderer = keep ? keep.renderer : new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  keep = { renderer, canvas };
+  const off = new AbortController(), on = (type, fn) => canvas.addEventListener(type, fn, { signal: off.signal });   // this mount's listeners, removed on unmount
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 2.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = slot === 'night' ? 1.3 : 1.22;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1396,7 +1403,7 @@ function mount(opts) {
     const lamp = new THREE.PointLight('#FFD58A', 6, 9, 1.6); lamp.position.set(0, 2.2, 0); scene.add(lamp); }
   const plants = new THREE.Group(); scene.add(plants);
   const decorG = new THREE.Group(); scene.add(decorG);
-  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, pos: opts.pos || {}, theme: themeFor(opts.place), skyCols };
+  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, off, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, pos: opts.pos || {}, theme: themeFor(opts.place), skyCols };
   setBackdrop();
   setEntries(entries); setDecor(opts.decor || []); setNeighbors(opts.neighbors); S.ready = true;
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const asp = w / h; camera.fov = asp < .75 ? 46 : 34; camera.updateProjectionMatrix(); S.asp = asp; S.vw = w; S.vh = h; fitCamera(); });
@@ -1409,7 +1416,7 @@ function mount(opts) {
   const decorAt = () => { const h = ray.intersectObjects(S.decorG.children, true)[0]; let o = h && h.object; while (o && !o.userData.decorId && o.parent) o = o.parent; return o && o.userData.decorId; };
   let drag = null;
   const mowRay = e => { setRay(e); if (!ray.ray.intersectPlane(ground, gp)) return null; const r = Math.hypot(gp.x, gp.z); if (r > S.R - .3) return null; return gp; };
-  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY];
+  on('pointerdown', e => { down = [e.clientX, e.clientY];
     if (S.anim) return;
     if (S.mow) { const p = mowRay(e); if (p) { S.mow.pid = e.pointerId; controls.enabled = false; canvas.setPointerCapture(e.pointerId); mowAt(p.x, p.z); } return; }
     if (S.fish) { if (reel()) return; setRay(e); const wp = new THREE.Plane(UP, .32), hp = new THREE.Vector3(); if (ray.ray.intersectPlane(wp, hp)) { const d = Math.hypot(hp.x, hp.z); if (d > S.R + .3 && d < S.R + 9 && (!S.fish.bob || S.fish.state === 'idle')) castAt(hp); else if (d <= S.R + .3) S.fish.cb && S.fish.cb('land'); } return; }
@@ -1417,7 +1424,7 @@ function mount(opts) {
       while (o && !o.userData.posKey && !o.userData.decorId && o.parent) o = o.parent;
       if (o && (o.userData.posKey || o.userData.decorId)) { drag = { arr: o, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); S.arrange.sel = o; } return; }
     if (S.edit) { setRay(e); const id = decorAt(); if (id) { selectDecor(id); drag = { id, pid: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); } } });
-  canvas.addEventListener('pointermove', e => {
+  on('pointermove', e => {
     if (!S.mow && !drag && e.pointerType === 'mouse') { setRay(e); const ih = ray.intersectObjects(S.isles.map(i => i.obj), true)[0]; let q = ih && ih.object; while (q && !q.userData.neighbor && q.parent) q = q.parent;
       for (const it of S.isles) { const lb = it.obj.userData.label; if (lb) lb.visible = it.obj.userData.labelOn || it.obj === q; } canvas.style.cursor = q ? 'pointer' : ''; }
     if (S.mow) { const p = mowRay(e); if (S.mowRing) { S.mowRing.visible = !!p; if (p) S.mowRing.position.set(p.x, .04, p.z); } if (p && S.mow.pid === e.pointerId) mowAt(p.x, p.z); return; }
@@ -1430,8 +1437,8 @@ function mount(opts) {
     const d = S.decor.get(drag.id); if (!d) return; const lim = S.R - .9, r = Math.hypot(gp.x, gp.z); if (r > lim) gp.multiplyScalar(lim / r);
     d.item.x = gp.x; d.item.z = gp.z; d.obj.position.set(gp.x, 0, gp.z); drag.moved = true; });
   const endDrag = () => { if (!drag) return; const m = drag.moved, a = drag.arr; drag = null; controls.enabled = true; if (!m) return; if (a) { if (a.userData.decorId) emitDecor(); else if (S.arrange && S.arrange.onChange) S.arrange.onChange({ ...S.pos }); } else emitDecor(); };
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
+  on('pointercancel', endDrag);
+  on('pointerup', e => { if (S.arrange) { endDrag(); return; } if (S.mow) { if (S.mow.pid === e.pointerId) { S.mow.pid = null; controls.enabled = true; S.mow.onChange && S.mow.onChange(tidyness(), true); } return; }
     const wasDrag = drag; endDrag(); if (wasDrag) return; if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || S.anim) return; setRay(e);
     if (S.edit) { const id = decorAt(); selectDecor(id || null); return; }
     if (S.guest && ray.intersectObject(S.guest.obj, true)[0]) { const g = S.guest; g.jump = 1; sfx('boing'); residentSayOn(g, g.say[(g.sayI = ((g.sayI ?? -1) + 1) % Math.max(1, g.say.length))] || 'Hi!'); return; }
@@ -1801,7 +1808,10 @@ function decorAction(act) {
   emitDecor();
 }
 
-function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.renderer.dispose(); S = null; }
+function unmount() { if (!S) return; cancelAnimationFrame(S.raf); S.ro && S.ro.disconnect(); S.controls.dispose(); S.off.abort();
+  // Free this garden's shapes and pictures; the renderer and the materials stay, so their shaders stay compiled.
+  S.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); [o.material].flat().forEach(m => m && Object.values(m).forEach(v => v && v.isTexture && v.dispose())); });
+  S = null; }
 function stats() { if (!S) return { plants: 0, trees: 0, seeds: 0 }; const vis = S.items.filter(i => i.obj.visible); return { plants: vis.filter(i => !i.L.tree && !i.L.seed).length, trees: vis.filter(i => i.L.tree).length, seeds: vis.filter(i => i.L.seed).length }; }
 
 window.AtmosGarden = { mount, setEntries, setNeighbors, setTime, unmount, stats, flyTo, arrive, visit, cloudRush, setTheme, splash, SKIN, setGuest, sayMe, sayRemote, setRemote, moveRemote, removeRemote, clearRemotes, myAvatar, setHarvested, fruitPop, setFishing, reel, setMow, setMowData, tidyness, setArrange, setPositions, mowCells: () => (S ? S.mowCells : {}), setResident, themeFor, setDecor, setEdit, addDecor, decorAction, landTier, landR, TIERS, DECOR_TYPES, get mounted() { return !!S; }, get busy() { return !!(S && S.anim); } };
