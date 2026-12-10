@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmos · Hello World final · Marin Chung</title>
+<meta name="description" content="Atmos, version 1 and version 2: from a weather app with a mood to a mood journal that grows a garden. Hello World final by Marin Chung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, plain, a little warm: a journal that grows
+   IDEA   version 1 then version 2, each shown through its real screens
+   PICTURE the screens themselves in browser and phone frames, and the live app
+   COLOUR  white #FFFFFF, ink #1D1D1F and Apple grays only; monotone
+   TYPE    Jost only, one family for the whole deck
+   LAYOUT  1920x1080 design px, stretched to fill the window; 96px content padding all round; progress 28px from the edges */
+:root{--p:96px;--bar:63px;--paper:#FFFFFF;--sub:#F1F1EF;--ink:#1D1D1F;--ink2:#48484A;--mute:#6E6E73;--mute2:#86868B;--line:#D2D2D7;--line2:#E5E5EA;--g:#1D1D1F;--g50:#F5F5F7;--g3:#AEAEB2;--r:#D70015;--r50:#FDECEC;--ease:cubic-bezier(.2,.75,.2,1);--swoop:cubic-bezier(.7,0,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{transition:background .9s var(--swoop)}
+body.night{background:var(--ink)}
+p,h1,h2,h3{margin:0}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.night-sheet{position:absolute;inset:0;background:var(--ink);clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--swoop)}
+body.night .night-sheet{clip-path:inset(0 0 0 0)}
+.mono{font-family:'Jost',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{font-family:'Jost',sans-serif;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.night .eyebrow{color:var(--g3)}
+.title{font-size:72px;line-height:1.04;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+.lede{font-size:34px;line-height:1.35;color:var(--mute)}
+.body{font-size:26px;line-height:1.45;color:var(--mute)}
+.pt{display:flex;flex-direction:column;gap:8px;padding-top:20px;border-top:2px solid var(--ink)}
+.pt h3{font-size:30px;font-weight:500;line-height:1.2;letter-spacing:-.015em}
+.pt p{font-size:24px;line-height:1.42;color:var(--mute)}
+.night .pt{border-color:#F5F5F7}.night .pt p{color:#B9B9BF}
+x-w{display:inline-block;white-space:pre}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="on-cover">
+<div class="stage" id="stage">
+
+<style>
+/* chrome: progress, counter, footer */
+.progress{position:absolute;z-index:30;left:28px;right:28px;top:28px;display:flex;gap:12px;transition:opacity .6s var(--ease)}
+.seg{flex:1;display:flex;flex-direction:column-reverse;gap:10px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--mute2)}
+.seg i{display:block;height:3px;border-radius:9px;background:rgba(29,29,31,.1);overflow:hidden}
+.seg b{display:block;height:100%;width:0;background:var(--ink);transition:width .6s var(--ease)}
+.seg span{font-size:15px;font-weight:500;letter-spacing:-.01em;transition:color .4s}
+.seg.now span{color:var(--ink)}
+.night .seg i{background:rgba(245,245,247,.16)}.night .seg b{background:#F5F5F7}.night .seg.now span{color:#F5F5F7}
+.on-cover .progress,.on-end .progress{opacity:0;pointer-events:none}
+.foot{position:absolute;z-index:30;left:var(--p);right:var(--p);bottom:44px;display:flex;justify-content:space-between;color:var(--mute2);font-family:'Jost',sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;transition:color .6s}
+.night .foot{color:#86868B}
+.hint{position:absolute;z-index:30;right:120px;top:40px;font-family:'Jost',sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);opacity:0;transition:opacity .6s}
+.on-cover .hint{opacity:1}
+.notes{position:absolute;z-index:40;left:var(--p);right:var(--p);bottom:90px;background:rgba(29,29,31,.94);color:#F5F5F7;font-size:24px;line-height:1.5;padding:28px 36px;border-radius:6px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.notes.on{opacity:1;transform:none}
+.notes b{display:block;font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#AEAEB2;margin-bottom:8px}
+
+/* slides and motion */
+/* content slides: title on top, then a body that keeps the same padding on all four sides */
+.slide.body-sl{display:flex;flex-direction:column}
+.slide.body-sl>.title{margin-top:0!important;flex:none}
+.slide.body-sl>.title+*{margin:auto 0!important;flex:none}
+.slide{position:absolute;inset:0;padding:calc(var(--bar) + var(--p)) var(--p) var(--p);opacity:0;pointer-events:none}
+.slide.open{opacity:1;pointer-events:auto;transition:opacity .35s ease .28s}
+.slide.leaving{opacity:0;transition:opacity .3s ease}
+.slide aside{display:none}
+[data-in]{opacity:0;transform:translateY(calc(40px * var(--dir,1)));filter:blur(8px)}
+.open [data-in]{opacity:1;transform:none;filter:none;transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--i,0) * 90ms + var(--wait,300ms))}
+.leaving [data-in]{opacity:0;transform:translateY(calc(-30px * var(--dir,1)));filter:blur(6px);transition:opacity .4s ease,transform .5s var(--ease),filter .4s ease}
+body.back{--dir:-1}
+[data-step],[data-only]{opacity:0;transform:translateY(20px);filter:blur(6px);transition:opacity .6s var(--ease),transform .8s var(--ease),filter .6s var(--ease)}
+[data-step].shown,[data-only].shown{opacity:1;transform:none;filter:none}
+
+/* shared mockup frames */
+.browser{position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 30px 80px -30px rgba(29,29,31,.35),0 0 0 1px rgba(29,29,31,.08);overflow:hidden}
+.browser .bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#F5F5F7;border-bottom:1px solid var(--line2)}
+.browser .bar i{width:12px;height:12px;border-radius:50%;background:#D2D2D7}
+.browser .bar span{margin:0 auto;font-size:16px;color:var(--mute);background:#fff;border-radius:6px;padding:4px 40px}
+.browser .vp{position:relative;overflow:hidden}
+.browser .vp img{display:block;width:100%;will-change:transform}
+.phone{position:relative;width:360px;height:779px;border-radius:52px;background:var(--ink);padding:11px;box-shadow:0 30px 80px -30px rgba(29,29,31,.5)}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff}
+.phone .scr img{display:block;width:100%;will-change:transform}
+.phone .notch{position:absolute;z-index:3;left:50%;top:20px;width:96px;height:28px;margin-left:-48px;border-radius:20px;background:var(--ink)}
+.cursor{position:absolute;z-index:20;width:34px;height:34px;left:0;top:0;pointer-events:none;opacity:0;transition:left .9s var(--ease),top .9s var(--ease),opacity .3s,transform .15s}
+.cursor.on{opacity:1}.cursor.down{transform:scale(.86)}
+</style>
+
+<nav class="progress" id="progress" aria-label="Progress"></nav>
+<div class="notes" id="notes"><b>Speaker notes</b><span></span></div>
+
+<main id="deck">
+
+<style>
+/* atmos additions */
+:root{--sky:#BFD3EC;--grass:#6FA84A;--sun:#F2B33D;--calm:#2E9E8A;--cozy:#E2643A;--blue:#3A6FD8;--storm:#6B4FA8}
+.shot{display:block;width:100%;height:auto;border-radius:6px}
+.browser .vp img{display:block;width:100%}
+.frame-cap{margin-top:14px;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
+.tag{display:inline-flex;align-items:center;gap:10px;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
+.tag i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:80px;align-items:center}
+.two.l{grid-template-columns:520px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;gap:34px}
+.side .pt h3{font-size:30px}.side .pt p{font-size:23px}
+</style>
+
+<!-- 1 cover -->
+<style>
+.cover{padding:var(--p)}
+.cover .logo{font-size:44px;font-weight:500;letter-spacing:-.04em}
+.cover h1{position:absolute;left:var(--p);top:250px;width:820px;font-size:118px;line-height:.96;font-weight:500;letter-spacing:-.05em}
+.cover h1 em{font-style:normal;color:var(--mute2)}
+.cover .sub{position:absolute;left:var(--p);top:700px;width:700px}
+.cover .meta{position:absolute;left:var(--p);bottom:var(--p);display:flex;gap:72px}
+.cover .meta p{font-size:22px;color:var(--ink)}.cover .meta p span{display:block;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
+.cover .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:860px;overflow:hidden;border-radius:6px;background:var(--sky);margin:0}
+.cover .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.12);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
+.cover.open .ph img{transform:scale(1)}
+.cover .ph figcaption{position:absolute;left:22px;bottom:18px;color:#1D1D1F;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+</style>
+<section class="slide cover" data-part="0">
+<p class="logo" data-in>Atmos</p>
+<h1 class="words">What’s the weather inside you today?</h1>
+<p class="sub lede" data-in>From a weather app with a mood, to a mood journal that grows a garden.</p>
+<div class="meta" data-in><p><span>By</span>Marin Chung</p><p><span>Class</span>Hello World · Final</p><p><span>Date</span>December 14, 2026</p></div>
+<figure class="ph" data-in><img src="img/v2-garden-crop.jpg" alt="A round island garden full of plants, one for each mood entry"><figcaption>Version 2 · one plant for every entry</figcaption></figure>
+<aside>Hi, I’m Marin. My final project is Atmos. It asks one question every day: what’s the weather inside you today? I first built Atmos in September as a weather app with a small mood check-in. For this final, I rebuilt it as a mood journal, where every entry grows a plant in your own garden. I’ll show version 1 first, then why I changed it, then version 2.</aside>
+</section>
+
+<!-- 2 contents -->
+<style>
+.toc2 ol{margin:96px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:48px}
+.toc2 li{display:grid;grid-template-columns:140px 720px 1fr;align-items:baseline;cursor:pointer}
+.toc2 li span{font-size:30px;color:var(--mute2);font-variant-numeric:tabular-nums}
+.toc2 li b{font-size:62px;font-weight:500;letter-spacing:-.035em;line-height:1}
+.toc2 li em{font-style:normal;font-size:28px;color:var(--mute)}
+.toc2 li:hover b{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+</style>
+<section class="slide toc2 body-sl" data-part="0">
+<h2 class="title words" style="margin-top:22px">Contents</h2>
+<ol>
+<li data-in data-jump="3"><span>01</span><b>Version 1</b><em>A weather app with a mood · September</em></li>
+<li data-in data-jump="10"><span>02</span><b>Why I changed it</b><em>Make the journal the main part</em></li>
+<li data-in data-jump="13"><span>03</span><b>Version 2</b><em>A garden that grows from your moods · December</em></li>
+<li data-in data-jump="21"><span>04</span><b>What I learned</b><em>And what comes next</em></li>
+</ol>
+<aside>Here’s the plan. First version 1, the app I made in September. Then why I decided to change it. Then version 2, which is what I built for this final. And I’ll close with what I learned and what I want to do next.</aside>
+</section>
+
+<!-- 3 V1 opener -->
+<style>
+.opener{display:grid;grid-template-columns:700px minmax(0,1fr);gap:80px;align-items:center;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
+.opener .num{font-size:220px;line-height:.8;font-weight:300;letter-spacing:-.06em;color:var(--line)}
+.opener h2{font-size:76px;line-height:1.02;font-weight:500;letter-spacing:-.04em;margin:40px 0 28px}
+.opener .lede{font-size:32px}
+.opener .facts{display:flex;gap:44px;margin-top:56px}.opener .facts p{white-space:nowrap}
+.opener .facts p{font-size:22px}.opener .facts p span{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
+</style>
+<section class="slide opener" data-part="1">
+<div>
+<p class="num" data-in>01</p>
+<h2 class="words">Version 1. A weather app that also asks how you are.</h2>
+<p class="lede" data-in>Live weather for your city, and a mood you can leave on a globe everyone shares.</p>
+<div class="facts" data-in><p><span>When</span>September 2026</p><p><span>Built</span>In one week, with Claude</p><p><span>Users</span>36 entries · 12 cities</p></div>
+</div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"></div></div>
+<aside>Version 1. I made it in September for a vibe coding assignment. On the left is today’s weather for your city, in the middle a dotted globe, and on the right a small check-in where you pick a mood and write a line. Every entry shows up on the globe where it was written.</aside>
+</section>
+
+<!-- 4 initial idea -->
+<style>
+.idea .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
+.idea .q{font-size:46px;line-height:1.15;font-weight:500;letter-spacing:-.03em;margin-bottom:80px;max-width:1300px}
+.idea .q span{color:var(--mute2)}
+.idea .pt h3{font-size:34px}.idea .pt p{font-size:25px}
+</style>
+<section class="slide idea body-sl" data-part="1">
+<h2 class="title words" style="margin-top:22px">It started with a brief: 100 users in one week.</h2>
+<div>
+<p class="q" data-in><span>So I picked something people already open every day.</span> The weather. And the weather changes my mood more than I’d like to admit.</p>
+<div class="grid">
+<div class="pt" data-in><h3>A daily habit</h3><p>Most people already check the weather in the morning, so nobody has to learn a new habit.</p></div>
+<div class="pt" data-in><h3>Weather shapes mood</h3><p>Grey skies, heat and rain change how a day feels, and naming that feeling takes a few seconds.</p></div>
+<div class="pt" data-in><h3>Worth sharing</h3><p>Seeing how others feel under the same sky gives people a reason to come back and send it on.</p></div>
+</div>
+</div>
+<aside>The assignment was to build something in one week and get 100 people to actually use it. That felt like a lot, so I thought the easiest way was to attach to a habit people already have. Checking the weather is one of mine. So the idea was: see the weather, and in the same place, say how you feel. And because everyone’s mood sits on one shared globe, there’s a reason to come back.</aside>
+</section>
+
+<!-- 5 research -->
+<style>
+.res .wrap{display:grid;grid-template-columns:560px minmax(0,1fr);gap:96px;align-items:start}
+.res .stats{display:flex;flex-direction:column;gap:40px}
+.res .st b{display:block;font-size:84px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.res .st h3{font-size:26px;font-weight:500;margin:8px 0 4px}
+.res .st p{font-size:20px;color:var(--mute);line-height:1.4}
+.tbl{width:100%;border-collapse:collapse;font-size:24px}
+.tbl th{text-align:left;font-weight:500;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);padding:0 18px 16px 0;border-bottom:2px solid var(--ink)}
+.tbl td{padding:20px 18px 20px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.tbl td:first-child{font-weight:500;color:var(--ink)}
+.tbl tr.me td{color:var(--ink);font-weight:500;background:linear-gradient(90deg,#F5F5F7,#F5F5F7)}
+.tbl tr.me td:first-child{padding-left:14px}
+</style>
+<section class="slide res body-sl" data-part="1" data-fx="count">
+<h2 class="title words" style="margin-top:22px">Weather apps are daily. Mood apps are private.</h2>
+<div class="wrap">
+<div class="stats">
+<div class="st" data-in><b><span data-count="39">39</span>%</b><h3>check a weather app regularly</h3><p>Ipsos global survey, 2013</p></div>
+<div class="st" data-in><b><span data-count="450">450</span>+</b><h3>people in a mood and temperature study</h3><p>Texas A&amp;M, 2026: outdoor temperature linked to mood, energy and sleep</p></div>
+<div class="st" data-in><b><span data-count="14478">14,478</span></b><h3>people in a weather and mood study</h3><p>Maastricht, 2010: weather barely moves mood on average, but it differs by person</p></div>
+</div>
+<table class="tbl" data-in>
+<tr><th></th><th>Real weather</th><th>Mood check-in</th><th>Shared</th></tr>
+<tr><td>Weather apps</td><td>Yes, lots of data</td><td>No</td><td>No</td></tr>
+<tr><td>Daylio</td><td>No</td><td>Yes, with icons</td><td>No, private</td></tr>
+<tr><td>Bearable</td><td>Logged next to symptoms</td><td>Yes, for health</td><td>No, private</td></tr>
+<tr><td>Meather</td><td>Only as a metaphor</td><td>Yes, as a diary</td><td>No, private</td></tr>
+<tr class="me"><td>Atmos v1</td><td>Live for each city</td><td>Six moods and a line</td><td>On a shared globe</td></tr>
+</table>
+</div>
+<aside>Before building, I looked at how often people check the weather and what research says about weather and mood. About four in ten people check a weather app regularly. Studies do link weather to mood, but the effect is different for each person, which is why asking the person made sense. Then I compared existing apps. Weather apps show tons of data but never ask how you are. Mood trackers ask, but keep everything private. Atmos sat in the gap: real weather, a quick check-in, and a shared view.</aside>
+</section>
+
+<!-- 6 iterations -->
+<style>
+.its .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;align-items:start}
+.its figure{margin:0;transition:opacity .5s var(--ease)}
+.its figure img{width:100%;border-radius:6px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.35)}
+.its figure b{display:block;margin-top:22px;font-size:20px;color:var(--mute2);font-variant-numeric:tabular-nums}
+.its figure h3{font-size:30px;font-weight:500;letter-spacing:-.02em;margin:6px 0 8px}
+.its figure p{font-size:22px;line-height:1.4;color:var(--mute)}
+.its[data-at] figure{opacity:.3}
+.its[data-at="0"] figure:nth-child(1),.its[data-at="1"] figure:nth-child(-n+2),.its[data-at="2"] figure:nth-child(-n+3),.its[data-at="3"] figure{opacity:1}
+</style>
+<section class="slide its body-sl" data-part="1" data-steps="3">
+<h2 class="title words" style="margin-top:22px">Four rounds with Claude, from one city to the world.</h2>
+<div class="row" data-in>
+<figure><img src="img/it1.jpg" alt=""><b>01</b><h3>New York only</h3><p>Today’s weather and a spot to leave your mood.</p></figure>
+<figure><img src="img/it2.jpg" alt=""><b>02</b><h3>Every city</h3><p>Cities around the world, and a feed to see each other.</p></figure>
+<figure><img src="img/it3.jpg" alt=""><b>03</b><h3>Time and forecast</h3><p>A 24 hour timeline and a 7 day forecast.</p></figure>
+<figure><img src="img/it4.jpg" alt=""><b>04</b><h3>Modes and details</h3><p>Wind, Rain, Temp and Air, with short descriptions.</p></figure>
+</div>
+<aside>I built it by talking it through with Claude. It started with only New York. Then I realised the fun part was seeing each other, so I opened it to every city and added a feed. Then a 24 hour timeline and forecast to make the weather more useful. And last, four weather modes, each with a one-line description so nobody needs a legend.</aside>
+</section>
+
+<!-- 7 modes -->
+<style>
+.modes .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+.modes figure{margin:0}
+.modes img{width:100%;aspect-ratio:1152/1338;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--line2)}
+.modes h3{font-size:28px;font-weight:500;margin:20px 0 6px}
+.modes p{font-size:20px;line-height:1.4;color:var(--mute)}
+</style>
+<section class="slide modes body-sl" data-part="1">
+<h2 class="title words" style="margin-top:22px">Five ways to read the sky. Mood was one of them.</h2>
+<div class="row">
+<figure data-in><img src="img/v1-mood-mode.jpg" alt=""><h3>Mood</h3><p>Each glyph is someone’s entry, where it was written.</p></figure>
+<figure data-in><img src="img/v1-wind.jpg" alt=""><h3>Wind</h3><p>Lines are air moving across the area.</p></figure>
+<figure data-in><img src="img/v1-rain.jpg" alt=""><h3>Rain</h3><p>Clouds turn blue to purple where it rains.</p></figure>
+<figure data-in><img src="img/v1-temp.jpg" alt=""><h3>Temp</h3><p>Color for temperature, a ring for the day.</p></figure>
+<figure data-in><img src="img/v1-air.jpg" alt=""><h3>Air</h3><p>Green is clean air, red is less healthy.</p></figure>
+</div>
+<aside>The middle panel had five modes. Mood was the default: a rotating globe where each glyph is someone’s entry. The other four were about the weather itself: wind, rain, temperature and air quality. Keep this in mind, because it becomes the reason for version 2: four of the five modes were weather.</aside>
+</section>
+
+<!-- 8 journal + feed -->
+<style>
+.jf .imgs{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.jf .imgs img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
+.jf .ko{margin-top:8px;font-size:21px;line-height:1.5;color:var(--mute)}
+.jf .ko b{color:var(--ink);font-weight:500}
+</style>
+<section class="slide jf body-sl" data-part="1">
+<h2 class="title words" style="margin-top:22px">Check in, then see who feels the same.</h2>
+<div class="two">
+<div class="imgs" data-in><img src="img/v1-journal.jpg" alt="The check-in: six moods, a nickname and a line"><img src="img/v1-feed.jpg" alt="The feed: Under the same sky"></div>
+<div class="side">
+<div class="pt" data-in><h3>Six moods and a line</h3><p>Radiant, Calm, Cozy, Foggy, Blue, Stormy. Up to 240 characters, public or only me.</p></div>
+<div class="pt" data-in><h3>Under the same sky</h3><p>Filter by All, This city or Mine, and tap “Me too” on entries that feel familiar.</p></div>
+<div class="pt" data-in><h3>Korean, rewritten</h3><p class="ko">Not translated. <b>“오늘 내 마음속 날씨는?”</b> instead of a literal line.</p></div>
+</div>
+</div>
+<aside>The right panel was the journal. You pick one of six moods, add a nickname and a line or two. Below it is the feed, Under the same sky, where you can filter by city and tap Me too. I also added Korean, and I rewrote every Korean line myself because machine translation lost the tone.</aside>
+</section>
+
+<!-- 9 result -->
+<style>
+.result .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
+.result .st b{display:block;font-size:150px;font-weight:500;letter-spacing:-.05em;line-height:1}
+.result .st h3{font-size:34px;font-weight:500;margin:18px 0 8px}
+.result .st p{font-size:24px;color:var(--mute);line-height:1.4}
+</style>
+<section class="slide result body-sl" data-part="1" data-fx="count">
+<h2 class="title words" style="margin-top:22px">People used it, from cities I didn’t expect.</h2>
+<div class="grid">
+<div class="st pt" data-in><b data-count="36">36</b><h3>Public entries</h3><p>Calm showed up the most.</p></div>
+<div class="st pt" data-in><b data-count="12">12</b><h3>Cities</h3><p>New York, Los Angeles, Berlin, Busan, Jeju, London, Seoul and more.</p></div>
+<div class="st pt" data-in><b data-count="22">22</b><h3>“Me too” reactions</h3><p>People reacting to how strangers feel.</p></div>
+</div>
+<aside>Version 1 went live and people did use it: 36 public entries from 12 cities, and 22 Me too reactions. Calm was the most common mood.</aside>
+</section>
+
+<!-- 10 the problem with v1 -->
+<style>
+.prob .browser{position:relative}
+.prob .hl{position:absolute;top:44px;bottom:0;right:0;width:23.6%;box-shadow:inset 0 0 0 4px var(--r);border-radius:0 0 12px 0;opacity:0;transition:opacity .6s var(--ease)}
+.prob .dim{position:absolute;top:44px;bottom:0;left:0;right:23.6%;background:rgba(255,255,255,.55);opacity:0;transition:opacity .6s var(--ease)}
+.prob[data-at="1"] .hl,.prob[data-at="1"] .dim{opacity:1}
+
+.prob .browser{max-width:960px}
+</style>
+<section class="slide prob body-sl" data-part="2" data-steps="1">
+<h2 class="title words" style="margin-top:22px">But it was mostly a weather app.</h2>
+<div class="two">
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt=""></div><i class="dim"></i><i class="hl"></i></div>
+<div class="side">
+<div class="pt" data-in><h3>The mood was a side panel</h3><p>About a quarter of the screen. The rest was weather.</p></div>
+<div class="pt" data-in><h3>Post it and it’s gone</h3><p>An entry became one dot on a globe of strangers.</p></div>
+<div class="pt" data-in><h3>Nothing to look back on</h3><p>No way to see your own days or how they add up.</p></div>
+</div>
+</div>
+<aside>Here’s what I noticed using it myself. The part I cared about, the mood, was a side panel, about a quarter of the screen. Everything else was weather. Once you posted, your entry became one dot among strangers, and there was nothing that showed you your own days over time. So the habit was the weather, not the check-in.</aside>
+</section>
+
+<!-- 11 why -->
+<style>
+.why .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
+.why .pt h3{font-size:34px}.why .pt p{font-size:25px}
+.why .pt small{display:block;margin-top:12px;font-size:18px;color:var(--mute2)}
+</style>
+<section class="slide why body-sl" data-part="2">
+<h2 class="title words" style="margin-top:22px">The problem I wanted to work on instead.</h2>
+<div class="grid">
+<div class="pt" data-in><h3>We rarely stop to notice how we feel</h3><p>Days go by without a moment to check in with yourself.</p></div>
+<div class="pt" data-in><h3>Naming a feeling helps</h3><p>Putting a feeling into words can make it a little easier to handle.<small>Lieberman et al., 2007, “Putting feelings into words”</small></p></div>
+<div class="pt" data-in><h3>Mood apps feel like a form</h3><p>So people stop using them after a few days.</p></div>
+</div>
+<aside>For the final, I went back to the problem. Most of us don’t stop to notice how we feel during the day. Research on affect labelling shows that just putting a feeling into words can make it a little easier to handle. But most mood apps feel like filling out a form, so people drop them. I wanted something you’d want to come back to.</aside>
+</section>
+
+<!-- 12 flip -->
+<style>
+.flip .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:96px;align-items:start}
+.flip .big{font-size:60px;line-height:1.1;font-weight:500;letter-spacing:-.035em}
+.flip .big span{color:var(--mute2)}
+.flip ol{margin:0;padding:0;list-style:none;counter-reset:m}
+.flip li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:22px 0;border-top:1px solid var(--line);font-size:28px}
+.flip li:last-child{border-bottom:1px solid var(--line)}
+.flip li::before{content:counter(m,decimal-leading-zero);color:var(--mute2);font-size:22px;padding-top:4px}
+.flip .care{margin-top:56px;padding:26px 30px;border-radius:8px;background:var(--g50);font-size:23px;line-height:1.45;color:var(--ink2)}
+.flip .care b{font-weight:500;color:var(--ink)}
+</style>
+<section class="slide flip body-sl" data-part="2">
+<h2 class="title words" style="margin-top:22px">So I flipped it: the journal comes first.</h2>
+<div class="wrap">
+<div>
+<p class="big" data-in><span>Version 1 asked</span> “What’s the weather outside?” <span>Version 2 asks</span> “What’s the weather inside?”</p>
+<p class="care" data-in><b>Biggest question.</b> Does using weather to name a feeling actually help people notice how they feel, or is it just cute?</p>
+</div>
+<div>
+<p class="tag" data-in style="margin-bottom:18px">What I had to build</p>
+<ol data-in>
+<li>A journal as the first screen</li>
+<li>A short question for each mood</li>
+<li>Private entries by default</li>
+<li>A way to see my past days</li>
+</ol>
+<p class="care" data-in><b>Care.</b> It’s a journal, not therapy. It gives no advice, and entries stay private unless you share them.</p>
+</div>
+</div>
+<aside>So for version 2 I flipped the priority. The journal is the first screen, and the weather becomes the language for the feeling, not the main content. I set four musts: journal first, a short question for each mood, private by default, and a way to look back at past days. My biggest question was whether the weather metaphor really helps people notice their feelings, or whether it’s just cute. And one rule: it’s a journal, not therapy. No advice, and private unless you choose to share.</aside>
+</section>
+
+<!-- 13 V2 opener -->
+<section class="slide opener" data-part="3">
+<div>
+<p class="num" data-in>02</p>
+<h2 class="words">Version 2. Every mood grows a plant.</h2>
+<p class="lede" data-in>A small island that is yours. Each check-in plants something, and over weeks it becomes a garden of your days.</p>
+<div class="facts" data-in><p><span>When</span>Nov – Dec 2026</p><p><span>Built</span>three.js, Supabase, Claude</p><p><span>Default</span>Private</p></div>
+</div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden full of plants, with the weather card, a menu and today’s check-in"></div></div>
+<aside>This is version 2. Instead of a globe of strangers, you get your own small island. Every check-in plants something on it. After a month, the garden is a picture of how your month felt. The weather is still there, in the card and in the sky, but it supports the journal instead of competing with it.</aside>
+</section>
+
+<!-- 14 check in -->
+<style>
+.ck .imgs{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ck .imgs img{width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 62%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
+.mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-top:4px}
+.mp p{font-size:21px;color:var(--ink2);display:flex;gap:8px;align-items:baseline}
+.mp p i{width:12px;height:12px;border-radius:50%;flex:none;transform:translateY(1px)}
+</style>
+<section class="slide ck body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">Checking in takes two steps.</h2>
+<div class="two">
+<div class="imgs" data-in><img src="img/v2-ck1.jpg" alt="Step 1: pick one of six moods"><img src="img/v2-ck2.jpg" alt="Step 2: a question that fits the mood, a line, and Private on by default"></div>
+<div class="side">
+<div class="pt" data-in><h3>Pick the weather inside</h3><p>The same six moods as version 1, now drawn as little characters.</p></div>
+<div class="pt" data-in><h3>A question that fits the mood</h3><p>Calm asks “Where did you find a quiet moment?” Blue asks “What is weighing on you?”</p></div>
+<div class="pt" data-in><h3>Private by default</h3><p>A photo is optional. Sharing is a choice you make each time.</p></div>
+<div data-in><p class="tag" style="margin-bottom:12px">Each mood grows its own plant</p><div class="mp"><p><i style="background:var(--sun)"></i>Radiant · sunflower</p><p><i style="background:var(--calm)"></i>Calm · fern</p><p><i style="background:var(--cozy)"></i>Cozy · berry shrub</p><p><i style="background:#9AA3AE"></i>Foggy · pampas</p><p><i style="background:var(--blue)"></i>Blue · bluebells</p><p><i style="background:var(--storm)"></i>Stormy · thistle</p></div></div>
+</div>
+</div>
+<aside>Checking in is two steps. First you pick the weather inside, the same six moods as before, now as small characters. Then you get a question that fits that mood. Calm asks where you found a quiet moment. Blue asks what is weighing on you. You write a line, add a photo if you want, and it is private by default. Each mood grows its own plant: radiant is a sunflower, calm a fern, cozy a berry shrub, and so on. The real weather when you wrote it also shapes how the plant grows.</aside>
+</section>
+
+<!-- 15 days -->
+<style>
+.days .imgs{position:relative;max-width:980px}
+.days .imgs img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
+.days .imgs img+img{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
+.days[data-at="1"] .imgs img+img{opacity:1}
+</style>
+<section class="slide days body-sl" data-part="3" data-steps="1">
+<h2 class="title words" style="margin-top:22px">Looking back: a garden, and a calendar.</h2>
+<div class="two">
+<div class="imgs" data-in><img src="img/v2-days.jpg" alt="Days: the month as a calendar of mood characters, with a mood breakdown"><img src="img/v2-week.jpg" alt="Days: the week view"></div>
+<div class="side">
+<div class="pt" data-in><h3>Month and week views</h3><p>Every day shows its mood. A bar shows how the month felt overall.</p></div>
+<div class="pt" data-in><h3>A full week grows a birch</h3><p>Seven days in a row plants a tree with apples you can pick.</p></div>
+<div class="pt" data-in><h3>The island grows with you</h3><p>At 30, 60 and 100 entries the island adds a new ring of land.</p></div>
+</div>
+</div>
+<aside>This answers the fourth must: seeing your past days. The garden itself is one way to look back, and Days gives you a calendar. In month view each day shows its mood, and the bar shows the mix of the month. Click and you get the week view. Consistency is rewarded gently: a full week grows a birch tree, and the island gets bigger as you write more.</aside>
+</section>
+
+<!-- 16 live -->
+<style>
+.lv{display:flex;gap:72px;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
+.lv .browser{flex:1;display:flex;flex-direction:column}
+.lv .side{flex:0 0 520px;display:flex;flex-direction:column;justify-content:center;gap:44px}
+.lv .browser iframe{flex:1;width:100%;border:0;display:block;background:#DCE6F2}
+.lv .side .title{font-size:60px}
+.lv ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.lv li{padding:20px 0 22px;border-top:1px solid var(--line);cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
+.lv li:last-child{border-bottom:1px solid var(--line)}
+.lv li h3{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.lv li p{font-size:23px;line-height:1.4;color:var(--mute);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s var(--ease),margin .6s var(--ease)}
+.lv li.on{opacity:1}
+.lv li.on p{max-height:100px;opacity:1;margin-top:8px}
+.lv .demo-note{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
+</style>
+<section class="slide lv" data-part="3" data-live data-fx="live" data-steps="4">
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · live</span></div><iframe data-src="../#demo" title="Atmos version 2, live" allow="autoplay"></iframe></div>
+<div class="side">
+<h2 class="title words">The live app.</h2>
+<ol data-in>
+<li data-act="garden"><h3>Your garden</h3><p>Drag to turn it. Tap a plant to read that day.</p></li>
+<li data-act="checkin"><h3>Check in</h3><p>Pick a mood, answer one question.</p></li>
+<li data-act="days"><h3>Days</h3><p>The month at a glance, then the week.</p></li>
+<li data-act="neighbors"><h3>Neighbors</h3><p>Gardens of people who chose to share.</p></li>
+<li data-act="visit"><h3>Visit</h3><p>Fly to a neighbor’s island and say hi.</p></li>
+</ol>
+<p class="demo-note" data-in>Sample month · nothing is saved</p>
+</div>
+<aside>Let me show the live app. This is running with a sample month, so nothing I do here is saved. One: the garden, I can drag to turn it and tap a plant to read that day. Two: checking in. Three: Days. Four: neighbors, the people who chose to share publicly. Five: visiting a neighbor’s island.</aside>
+</section>
+
+<!-- 17 care -->
+<style>
+.care2 .imgs{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.care2 .imgs img{width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
+.care2 .imgs img.r{object-position:100% 0}
+</style>
+<section class="slide care2 body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">Small chores, so there’s a reason to come back.</h2>
+<div class="two">
+<div class="imgs" data-in><img src="img/v2-mow.jpg" alt="Mowing the lawn by dragging across the grass"><img class="r" src="img/v2-shop.jpg" alt="The petal shop with decorations"></div>
+<div class="side">
+<div class="pt" data-in><h3>Grass grows back every day</h3><p>Mow it, water your plants, pick apples and berries.</p></div>
+<div class="pt" data-in><h3>Petals, not points</h3><p>Entries and care earn petals to spend on lanterns, fences and gnomes.</p></div>
+<div class="pt" data-in><h3>Make it yours</h3><p>Arrange everything by dragging, and dress up your little character.</p></div>
+</div>
+</div>
+<aside>Mood apps lose people after a few days, so I borrowed from games like Animal Crossing. The grass grows back every day, so there’s a small reason to open the app. You can mow, water your plants, and pick fruit. These earn petals, which you spend in a shop on decorations, and you can arrange everything and dress up your character. None of it asks you to write more; it just keeps the garden alive.</aside>
+</section>
+
+<!-- 18 together -->
+<style>
+.tog .imgs{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.tog .imgs img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
+.tog .imgs .stack{display:flex;flex-direction:column;gap:28px}
+.tog .imgs .stack img{aspect-ratio:16/10;object-fit:cover}
+.tog .imgs .stack img.lt{object-position:50% 70%}
+</style>
+<section class="slide tog body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">Private by default. Together when you invite someone.</h2>
+<div class="two">
+<div class="imgs" data-in><img src="img/v2-visit.jpg" alt="Visiting Kee’s garden: both characters on the island, chatting"><div class="stack"><img src="img/v2-neighbors.jpg" alt="Neighbors and friends"><img class="lt" src="img/v2-letter.jpg" alt="Writing a letter to Kee"></div></div>
+<div class="side">
+<div class="pt" data-in><h3>Friends with Google sign-in</h3><p>Add by email or a 6 letter code, and visit their island.</p></div>
+<div class="pt" data-in><h3>Visit, live</h3><p>Your character walks around their garden. If they’re home, you see each other move and can chat.</p></div>
+<div class="pt" data-in><h3>Leave a letter</h3><p>A short note on paper you pick, waiting in their mailbox.</p></div>
+</div>
+</div>
+<aside>Version 1 was social by default: everything went on a public globe. Version 2 flips that too. Your garden is private unless you share, and the social part is with friends you invite. You sign in with Google, add a friend by email or code, and visit their island. If they’re in the app at the same time, you see each other’s characters move in real time and can chat. You can also leave a letter in their mailbox, and help water or mow their garden.</aside>
+</section>
+
+<!-- 19 mobile -->
+<style>
+.mob{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:56px;align-items:center}
+.mob .phone{width:300px;height:650px}.mob .phone .scr{border-radius:38px}
+.mob .phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top}
+.mob .side{padding-left:24px}
+</style>
+<section class="slide body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">On the phone, the garden comes first.</h2>
+<div class="mob">
+<div class="phone" data-in><div class="notch"></div><div class="scr"><img src="img/v2-mobile.jpg" alt="Atmos on a phone: garden, check-in and a slim menu"></div></div>
+<div class="phone" data-in><div class="notch"></div><div class="scr"><img src="img/v2-mobile-ck.jpg" alt="Check-in on a phone"></div></div>
+<div class="side">
+<div class="pt" data-in><h3>One question, one button</h3><p>The calendar moves into the menu so the garden has room.</p></div>
+<div class="pt" data-in><h3>Tap to walk</h3><p>Tap the ground and your character walks there.</p></div>
+<div class="pt" data-in><h3>Calm sound</h3><p>A soft kalimba, birds by day, crickets at night, rain when it rains.</p></div>
+</div>
+</div>
+<aside>Most people would check in on their phone, so the phone layout keeps only today’s question and one button, and the calendar moves into the menu. On a phone you tap the ground to walk. I also added calm sound: a soft kalimba melody, with birds during the day, crickets at night and rain when it’s raining in your city.</aside>
+</section>
+
+<!-- 20 compare -->
+<style>
+.cmp .tbl{font-size:26px}
+.cmp .tbl td{padding:22px 24px 22px 0}
+.cmp .tbl td:nth-child(3){color:var(--ink)}
+.cmp .tbl th:nth-child(3){color:var(--ink)}
+</style>
+<section class="slide cmp body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">Version 1 and version 2, side by side.</h2>
+<table class="tbl" data-in>
+<tr><th style="width:300px"></th><th>Version 1 · September</th><th>Version 2 · December</th></tr>
+<tr><td>Main screen</td><td>Weather and a globe</td><td>Your own garden</td></tr>
+<tr><td>Check-in</td><td>Mood and a line, in a side panel</td><td>Mood, a question that fits it, a line, a photo</td></tr>
+<tr><td>Default</td><td>Public</td><td>Private</td></tr>
+<tr><td>Looking back</td><td>A feed of strangers</td><td>Your garden, a month and a week calendar</td></tr>
+<tr><td>Together</td><td>Glyphs on a shared globe, “Me too”</td><td>Friends, visits, live chat, letters</td></tr>
+<tr><td>Reason to return</td><td>Checking the weather</td><td>A garden to look after</td></tr>
+</table>
+<aside>Here are the two versions side by side. The main screen went from weather to your own garden. The check-in went from a side panel to two focused steps with a question. The default went from public to private. Looking back went from a feed of strangers to your own garden and calendar. Being together went from a shared globe to friends and visits. And the reason to return went from the weather to a garden you look after.</aside>
+</section>
+
+<!-- 21 learned -->
+<style>
+.learn .grid{display:grid;grid-template-columns:1fr 1fr;gap:64px 96px;align-content:start}
+.learn .pt h3{font-size:36px}.learn .pt p{font-size:26px}
+</style>
+<section class="slide learn body-sl" data-part="4">
+<h2 class="title words" style="margin-top:22px">What I learned.</h2>
+<div class="grid">
+<div class="pt" data-in><h3>Decide what the main character is</h3><p>Version 1 had two, and the weather won. Picking the journal made every other choice easier.</p></div>
+<div class="pt" data-in><h3>A reward that grows beats a form</h3><p>A plant you can watch change says “you showed up” without a streak counter.</p></div>
+<div class="pt" data-in><h3>Private first, social by invitation</h3><p>Feelings are personal. Sharing should be a choice, with people you know.</p></div>
+<div class="pt" data-in><h3>With AI, I became the director</h3><p>I could try a 3D garden, sign-in and live chat in days. My job was judging and cutting.</p></div>
+</div>
+<aside>Four things I learned. First, decide what the main character of the product is. Version 1 had two, and the weather won. Second, a reward that grows works better than a form. A plant says you showed up without a streak counter shaming you. Third, with feelings, private first and social only by invitation. And fourth, building with Claude let me try big things like a 3D garden, sign-in and real-time chat in days, so my role became directing: deciding what to keep and what to cut.</aside>
+</section>
+
+<!-- 22 next -->
+<style>
+.next .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
+.next .pt h3{font-size:34px}.next .pt p{font-size:25px}
+</style>
+<section class="slide next body-sl" data-part="4">
+<h2 class="title words" style="margin-top:22px">What comes next.</h2>
+<div class="grid">
+<div class="pt" data-in><h3>Answer the big question</h3><p>Five classmates use it for three days. Then I ask: did it help you notice anything?</p></div>
+<div class="pt" data-in><h3>Open sign-in to everyone</h3><p>Publish the Google sign-in with a privacy policy, so anyone can make friends.</p></div>
+<div class="pt" data-in><h3>Keep it gentle</h3><p>No streak guilt. If you miss days, the garden waits for you.</p></div>
+</div>
+<aside>Next, I want to answer my biggest question properly: five classmates using it for three days, and then asking whether it helped them notice how they feel. I also need to publish the Google sign-in with a privacy policy so anyone can add friends. And I want to keep it gentle: no guilt for missed days, the garden just waits for you.</aside>
+</section>
+
+<!-- 23 thanks -->
+<style>
+.end h2{position:absolute;left:var(--p);top:330px;font-size:200px;line-height:.92;font-weight:500;letter-spacing:-.05em}
+.end .links{position:absolute;left:var(--p);top:640px;width:900px;display:flex;flex-direction:column;gap:20px}
+.end .links a{display:flex;gap:32px;align-items:baseline;color:var(--ink);text-decoration:none;font-size:34px;letter-spacing:-.02em}
+.end .links a span{width:170px;font-size:22px;color:var(--mute2);flex:none}
+.end .links a:hover{text-decoration:underline;text-underline-offset:6px}
+.end .logo{position:absolute;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
+.end .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:700px;border-radius:6px;overflow:hidden;background:var(--sky);margin:0}
+.end .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.08);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
+.end.open .ph img{transform:none}
+</style>
+<section class="slide end" data-part="4">
+<p class="logo" data-in>Atmos</p>
+<h2 class="words">Thank you.</h2>
+<div class="links" data-in>
+<a href="https://serene-pegasus-cd10d3.netlify.app/" target="_blank" rel="noopener"><span>Version 2</span>serene-pegasus-cd10d3.netlify.app</a>
+<a href="https://atmos-cd-347fa3dcbb.netlify.app/" target="_blank" rel="noopener"><span>Version 1</span>atmos-cd-347fa3dcbb.netlify.app</a>
+<a href="https://github.com/Hyeeee/hello-world/tree/main/atmos" target="_blank" rel="noopener"><span>Code</span>github.com/Hyeeee/hello-world</a>
+</div>
+<figure class="ph" data-in><img src="img/v2-garden-crop.jpg" alt=""></figure>
+<aside>Thank you. Both versions are live, so you can try them on your phone right now. I’m happy to take questions.</aside>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const stage = document.getElementById('stage');
+// fill the whole window: keep 1080 tall (or 1920 wide) and stretch the other side to the window's shape
+const fit = () => {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080), W = Math.max(1920, innerWidth / s), H = Math.max(1080, innerHeight / s);
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  stage.style.transform = `translate(${-W / 2 * s}px, ${-H / 2 * s}px) scale(${s})`; stage.dataset.s = s;
+};
+fit(); addEventListener('resize', fit);
+
+const slides = [...document.querySelectorAll('.slide')];
+const PARTS = ['Intro', 'Version 1', 'Why change', 'Version 2', 'Close'];
+const progress = document.getElementById('progress');
+const segs = PARTS.map((name, p) => {
+  const idx = slides.map((s, i) => +s.dataset.part === p ? i : -1).filter(i => i >= 0);
+  const el = document.createElement('button');
+  el.className = 'seg'; el.style.flexGrow = idx.length;
+  el.innerHTML = `<i><b></b></i><span>${name}</span>`;
+  el.onclick = e => { e.stopPropagation(); go(idx[0]); };
+  progress.append(el);
+  return { el, idx };
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// headlines arrive word by word
+document.querySelectorAll('.words').forEach(h => {
+  h.innerHTML = h.textContent.trim().split(/(\s+)/).map(w => /^\s+$/.test(w) ? w : `<x-w>${w}</x-w>`).join('');
+});
+function wordsIn(sl, delay) {
+  if (reduce) return;
+  let n = 0;
+  sl.querySelectorAll('.words x-w').forEach(w => w.animate(
+    [{ transform: 'translateY(.34em)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }],
+    { duration: 620, delay: delay + (n++) * 45, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' }));
+  const after = delay + n * 45 + 120;
+  sl.querySelectorAll('[data-in]').forEach((el, k) => { el.style.setProperty('--wait', after + 'ms'); el.style.setProperty('--i', k); });
+}
+
+let run = 0;
+const alive = t => t === run;
+const FX = {};
+
+// count-up numbers on the slide that opens
+FX.count = { start(t, sl) { sl.querySelectorAll('[data-count]').forEach((el, i) => {
+  const to = +el.dataset.count, fmt = v => v.toLocaleString('en-US'), t0 = performance.now() + 700 + i * 160, dur = 1100;
+  el.textContent = fmt(0);
+  const tick = now => { if (!alive(t)) { el.textContent = fmt(to); return; } const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}); } };
+
+// live slide: the real app in a frame, a sample month, steps drive it
+const SITE = '';
+function loadLive(sl) {
+  const f = sl && sl.querySelector('iframe[data-src]'); if (!f || f.src) return;
+  f.src = SITE + f.dataset.src;
+  f.addEventListener('load', () => {
+    try {
+      const w = f.contentWindow;
+      w.addEventListener('keydown', e => {
+        const field = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+        if (e.key === 'PageDown' || (!field && e.key === 'ArrowRight')) { e.preventDefault(); nextK(); }
+        else if (e.key === 'PageUp' || (!field && e.key === 'ArrowLeft')) { e.preventDefault(); prevK(); }
+      });
+      // neighbours from the real public feed, read only
+      setTimeout(() => { try { w.eval(`rpc('feed_v2',{p_device:'00000000-0000-4000-8000-000000000000',p_limit:150}).then(r=>{ S.posts=(r||[]).map(mapRow); S.feedLoaded=true; if(!S.flow&&!S.visit) render(); }).catch(()=>{})`); } catch (_) {} }, 1200);
+      if (sl.dataset.at) setTimeout(() => FX.live.step(+sl.dataset.at, sl), 2500);
+    } catch (_) {}
+  }, { once: true });
+}
+const LIVE = {
+  garden: `if(S.flow) closeFlow(); closeLayer(); if(S.visit) goHome(); else { S.tab='today'; render(); }`,
+  checkin: `if(S.visit) goHome(); closeLayer(); S.tab='today'; render(); setTimeout(()=>{ if(!S.flow) openFlow(); setTimeout(()=>{ const b=document.querySelector('[data-mood=calm]'); b&&b.click(); },500); },S.visit?2600:200);`,
+  days: `if(S.flow) closeFlow(); if(S.visit) goHome(); setTimeout(()=>{ const b=document.querySelector('[data-tab=days]'); b&&b.click(); },S.visit?2600:100);`,
+  neighbors: `if(S.flow) closeFlow(); if(S.visit) goHome(); setTimeout(()=>{ const b=document.querySelector('[data-tab=globe]'); b&&b.click(); },S.visit?2600:100);`,
+  visit: `if(S.flow) closeFlow(); closeLayer(); S.tab='today'; render(); setTimeout(()=>{ const n=neighbors(); if(n.length) goVisit(n[0].key); },500);`
+};
+FX.live = {
+  step(k, sl) {
+    const lis = [...sl.querySelectorAll('li[data-act]')], li = lis[k]; if (!li) return;
+    lis.forEach((x, j) => x.classList.toggle('on', j === k));
+    const f = sl.querySelector('iframe'); loadLive(sl);
+    try { const w = f.contentWindow; if (w && w.eval && w.document.readyState === 'complete') w.eval(LIVE[li.dataset.act]); } catch (_) {}
+  }
+};
+document.querySelectorAll('[data-jump]').forEach(li => li.addEventListener('click', e => { e.stopPropagation(); go(+li.dataset.jump - 1); }));
+document.querySelectorAll('.lv').forEach(sl => sl.querySelectorAll('li[data-act]').forEach((li, j) => li.addEventListener('click', e => { e.stopPropagation(); setStep(sl, j); })));
+
+// steps and progress
+const stepsOf = sl => +(sl.dataset.steps || 0);
+function setStep(sl, k) {
+  sl.dataset.at = k;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k));
+  sl.querySelectorAll('[data-only]').forEach(e => e.classList.toggle('shown', +e.dataset.only === k));
+  const fx = FX[sl.dataset.fx]; if (fx && fx.step) fx.step(k, sl);
+  updateProgress();
+}
+function updateProgress() {
+  const u = sl => stepsOf(sl) + 1;
+  segs.forEach(({ el, idx }) => {
+    let total = 0, done = 0;
+    idx.forEach(j => { total += u(slides[j]); if (j < cur) done += u(slides[j]); else if (j === cur) done += +(slides[j].dataset.at || 0) + 1; });
+    el.querySelector('b').style.width = Math.min(1, done / total) * 100 + '%';
+    el.classList.toggle('now', idx.includes(cur));
+  });
+}
+
+let cur = -1, leaveT = 0;
+const notes = document.getElementById('notes');
+function go(i, atEnd = false) {
+  i = Math.max(0, Math.min(slides.length - 1, i)); if (i === cur) return;
+  const prev = slides[cur], next = slides[i];
+  document.body.classList.toggle('back', i < cur);
+  run++; next._t = run;
+  slides.forEach(s => s.classList.remove('leaving'));
+  if (prev) { prev.classList.remove('open'); prev.classList.add('leaving'); clearTimeout(leaveT); leaveT = setTimeout(() => prev.classList.remove('leaving'), 600); }
+  next.classList.add('open');
+  cur = i;
+  wordsIn(next, prev ? 420 : 250);
+  document.body.classList.toggle('on-cover', i === 0);
+  document.body.classList.toggle('on-end', i === slides.length - 1);
+  loadLive(next); loadLive(slides[i + 1]);
+  const fx = FX[next.dataset.fx]; if (fx && fx.start && !reduce) fx.start(run, next);
+  setStep(next, atEnd ? stepsOf(next) : 0);
+  notes.querySelector('span').textContent = next.querySelector('aside')?.textContent || '';
+  try { history.replaceState(null, '', '#' + (i + 1)); } catch (_) {}
+}
+const nextK = () => { const sl = slides[cur], k = +(sl.dataset.at || 0); if (k < stepsOf(sl)) setStep(sl, k + 1); else go(cur + 1); };
+const prevK = () => { const sl = slides[cur], k = +(sl.dataset.at || 0); if (k > 0) setStep(sl, k - 1); else go(cur - 1, true); };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextK(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prevK(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+  else if (e.key === 'f' || e.key === 'F') { try { document.documentElement.requestFullscreen(); } catch (_) {} }
+});
+addEventListener('click', e => { if (e.target.closest('button, a') || slides[cur].hasAttribute('data-live')) return; e.clientX > innerWidth / 3 ? nextK() : prevK(); });
+let wheelT = 0; addEventListener('wheel', e => { if (slides[cur].hasAttribute('data-live')) return; if (Date.now() - wheelT < 700 || Math.abs(e.deltaY) < 20) return; wheelT = Date.now(); e.deltaY > 0 ? nextK() : prevK(); }, { passive: true });
+let tx = null; addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) dx < 0 ? nextK() : prevK(); tx = null; }, { passive: true });
+const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
+addEventListener('hashchange', () => go(fromHash()));
+go(fromHash());
+}
+</script>
+</body>
+</html>
