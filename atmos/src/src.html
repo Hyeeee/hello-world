@@ -968,6 +968,13 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
 .nb-sel>div{flex:1;min-width:0}.nb-sel b{display:block;font-weight:500;font-size:20px}.nb-sel small{color:var(--mute,#8a8a8a);font-size:14px}
 .nb-visit{width:auto;padding:0 18px;height:44px;display:inline-flex;align-items:center;gap:8px;flex:none}
 .card.nb.on{box-shadow:inset 0 0 0 2px #141414}
+
+/* #showcase: only the garden, turning, on a transparent page (used on the deck cover) */
+html.showcase,html.showcase body{background:transparent!important}
+html.showcase body *{visibility:hidden!important}
+html.showcase #gcv{visibility:visible!important;pointer-events:none}
+html.showcase #gwrap{background:transparent!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border-radius:0!important;transform:none!important;z-index:1}
+html.showcase #gcv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
 </head>
 <body>
@@ -1646,7 +1653,7 @@ function mountGarden(){
   if(S.gardenShown) return;
   const go=()=>{ const el=$('#gwrap'); if(!el||S.tab!=='today') return;
     const n=nowHour(), cw=curWx(), cond=cw?cw.cond:'clear', sk=skyFor(n.h+n.m/60,cond);
-    try{ window.AtmosGarden.mount({el, place:homePlace(), mow:mowData(), pos:store.get('pos',{}), entries:gardenEntries(), sky:sk.c, cond, slot:sk.slot, onPick:e=>openEntrySheet(e), onReady:()=>{}, neighbors:gardenNeighbors(), decor:DECO.list, onDecor:saveDecor, onNeighbor:k=>k==='__home'?goHome():goVisit(k), onGrow:(t)=>{ if(Date.now()-(S.justPlanted||0)<90000) toast(`Your island grew a new ring — room for ${window.AtmosGarden.TIERS[t+1]||'many more'} plants`); }}); window.AtmosGarden.setTime(S.gTime); window.AtmosGarden.setResident(myResident()); window.AtmosGarden.setHarvested(harvestedToday()); setTimeout(()=>{ RT.keys=''; rtHome(); },1200); S.gardenShown=true; S.gardenKey=gardenKey(); $('#gMsg').hidden=!!myEntries().length; refreshHero(); if(S.pendingVisit){ const k=S.pendingVisit; S.pendingVisit=null; setTimeout(()=>goVisit(k),700); } }
+    try{ window.AtmosGarden.mount({el, bare:!!S.showcase, place:homePlace(), mow:mowData(), pos:store.get('pos',{}), entries:gardenEntries(), sky:sk.c, cond, slot:sk.slot, onPick:e=>openEntrySheet(e), onReady:()=>{}, neighbors:S.showcase?[]:gardenNeighbors(), decor:DECO.list, onDecor:saveDecor, onNeighbor:k=>k==='__home'?goHome():goVisit(k), onGrow:(t)=>{ if(Date.now()-(S.justPlanted||0)<90000) toast(`Your island grew a new ring — room for ${window.AtmosGarden.TIERS[t+1]||'many more'} plants`); }}); window.AtmosGarden.setTime(S.gTime); window.AtmosGarden.setResident(myResident()); window.AtmosGarden.setHarvested(harvestedToday()); setTimeout(()=>{ RT.keys=''; rtHome(); },1200); S.gardenShown=true; S.gardenKey=gardenKey(); $('#gMsg').hidden=!!myEntries().length; refreshHero(); if(S.pendingVisit){ const k=S.pendingVisit; S.pendingVisit=null; setTimeout(()=>goVisit(k),700); } }
     catch(err){ $('#gMsg').textContent=L.gardenFail; } };
   if(window.AtmosGarden) go(); else { window.addEventListener('atmos-garden-ready',go,{once:true}); setTimeout(()=>{ if(!window.AtmosGarden && $('#gMsg')) $('#gMsg').textContent=L.gardenFail; },15000); }
 }
@@ -2288,7 +2295,8 @@ async function startSupabase(){
 }
 
 /* =============================== boot =============================== */
-if(location.hash==='#demo'){                       // sample month for presenting the reports; nothing is saved
+if(location.hash==='#showcase'){ S.showcase=true; document.documentElement.classList.add('showcase'); }
+if(location.hash==='#demo'||location.hash==='#showcase'){                       // sample month for presenting the reports; nothing is saved
   S.demo=true; const out=[]; const now=new Date(); const start=new Date(now.getFullYear(),now.getMonth()-1,1);
   const T=['Coffee on the fire escape before anyone else was up.','Crit went better than I expected. Small win.','Rain all afternoon. Stayed in and sketched.','Couldn’t focus. Everything felt a bit far away.','Missed home today. Called mom on the walk back.','Studio was empty after class. Made tea and fixed the type on my poster.','Long day, too many tabs open in my head.','Walked the High Line at sunset with Jun.','Deadline panic. Then it was fine.','Quiet morning at the library on 23rd.'];
   const M=['calm','radiant','cozy','foggy','blue','cozy','stormy','radiant','stormy','calm'], C=['partly','clear','rain','fog','rain','cloudy','cloudy','clear','storm','partly'];

@@ -130,7 +130,9 @@ body.back{--dir:-1}
 .cover .sub{position:absolute;left:var(--p);top:700px;width:700px}
 .cover .meta{position:absolute;left:var(--p);bottom:var(--p);display:flex;gap:72px}
 .cover .meta p{font-size:22px;color:var(--ink)}.cover .meta p span{display:block;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
-.cover .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:860px;overflow:hidden;border-radius:6px;background:var(--sky);margin:0}
+.cover .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:900px;overflow:hidden;margin:0}
+.cover .ph iframe.spin{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
+.cover .ph figcaption{color:var(--mute2)!important}
 .cover .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.12);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .cover.open .ph img{transform:scale(1)}
 .cover .ph figcaption{position:absolute;left:22px;bottom:18px;color:#1D1D1F;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
@@ -139,7 +141,7 @@ body.back{--dir:-1}
 <p class="logo" data-in>Atmos</p>
 <h1 class="words">What’s the weather inside you today?</h1>
 <div class="meta" data-in><p><span>By</span>Marin Chung</p><p><span>Class</span>Hello World · Final</p><p><span>Date</span>December 14, 2026</p></div>
-<figure class="ph" data-in><img src="img/v2-garden-crop.jpg" alt="A round island garden full of plants, one for each mood entry"><figcaption>Version 2 · one plant for every entry</figcaption></figure>
+<figure class="ph" data-in><iframe class="spin" src="../#showcase" title="A round island garden full of plants, one for each mood entry, turning slowly" tabindex="-1" aria-hidden="true"></iframe><figcaption>Version 2 · one plant for every entry</figcaption></figure>
 <aside>Hi, I’m Marin. My project is Atmos, a mood journal that asks one question every day: what’s the weather inside you today? Every answer grows a plant in your own garden. Let me show it first.</aside>
 </section>
 

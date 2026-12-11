@@ -376,7 +376,8 @@ function mount(opts) {
   const page = el.querySelector('canvas');
   if (keep) { for (const a of page.attributes) keep.canvas.setAttribute(a.name, a.value); page.replaceWith(keep.canvas); }
   const canvas = keep ? keep.canvas : page;
-  const renderer = keep ? keep.renderer : new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const renderer = keep ? keep.renderer : new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts.bare, powerPreference: 'high-performance' });
+  if (opts.bare) renderer.setClearColor(0x000000, 0);
   keep = { renderer, canvas };
   const off = new AbortController(), on = (type, fn) => canvas.addEventListener(type, fn, { signal: off.signal });   // this mount's listeners, removed on unmount
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 2.5 : 2));
@@ -388,7 +389,7 @@ function mount(opts) {
   controls.minDistance = 5; controls.maxDistance = 26; controls.maxPolarAngle = 1.38; controls.minPolarAngle = .25; controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = .35;
   controls.addEventListener('start', () => { controls.autoRotate = false; if (S) S.userMoved = true; });
 
-  scene.add(makeSky(sky)); const skyCols = sky; scene.fog = new THREE.Fog(col(sky[2]), cond === 'fog' ? 12 : 26, cond === 'fog' ? 40 : 90);
+  const skyCols = sky; if (!opts.bare) scene.add(makeSky(sky)); if (!opts.bare) scene.fog = new THREE.Fog(col(sky[2]), cond === 'fog' ? 12 : 26, cond === 'fog' ? 40 : 90);
   const night = slot === 'night', warm = slot === 'dawn' || slot === 'dusk';
   const hemi = new THREE.HemisphereLight(col(sky[1]).lerp(col('#ffffff'), .4), col('#8A7458'), night ? 1.25 : 1.45); scene.add(hemi);
   const sun = new THREE.DirectionalLight(night ? '#AFC3FF' : warm ? '#FFC58A' : '#FFF4DE', night ? 1.45 : /cloudy|rain|storm|fog/.test(cond) ? 1.75 : 2.8);
@@ -399,7 +400,7 @@ function mount(opts) {
 
   // live weather above the garden
   const fx = new THREE.Group(); scene.add(fx); let rain = null, snow = null;
-  const nClouds = { clear: 0, partly: 4, cloudy: 9, fog: 5, rain: 8, snow: 7, storm: 9 }[cond] ?? 3;
+  const nClouds = opts.bare ? 0 : { clear: 0, partly: 4, cloudy: 9, fog: 5, rain: 8, snow: 7, storm: 9 }[cond] ?? 3;
   const ct = cloudTex(), cloudCol = /rain|storm/.test(cond) ? '#9AA0AE' : night ? '#8C93AA' : '#FFFFFF';
   for (let i = 0; i < nClouds; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, color: cloudCol, transparent: true, opacity: cond === 'storm' ? .95 : .85, depthWrite: false, fog: false })); sp.position.set(-12 + Math.random() * 24, 9 + Math.random() * 4, -10 + Math.random() * 14); sp.scale.set(7 + Math.random() * 5, 4 + Math.random() * 2, 1); sp.userData.v = .2 + Math.random() * .3; fx.add(sp); }
   if (/rain|storm/.test(cond)) { const n = mobile ? 900 : 1600, pos = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * 18, y = Math.random() * 12, z = (Math.random() - .5) * 18; pos.set([x, y, z, x - .04, y - .35, z], i * 6); }
@@ -415,7 +416,8 @@ function mount(opts) {
     const lamp = new THREE.PointLight('#FFD58A', 6, 9, 1.6); lamp.position.set(0, 2.2, 0); scene.add(lamp); }
   const plants = new THREE.Group(); scene.add(plants);
   const decorG = new THREE.Group(); scene.add(decorG);
-  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, off, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, pos: opts.pos || {}, theme: themeFor(opts.place), skyCols };
+  S = { renderer, scene, camera, controls, U, plants, rain, snow, fx, sun, hemi, cond, el, onPick, onNeighbor: opts.onNeighbor, onGrow: opts.onGrow, onDecor: opts.onDecor, off, isles: [], items: [], byId: new Map(), time: Date.now(), raf: 0, last: performance.now(), mobile, R: 0, night, decorG, decor: new Map(), edit: null, anim: null, mowCells: opts.mow || {}, pos: opts.pos || {}, theme: themeFor(opts.place), skyCols, bare: !!opts.bare };
+  if (opts.bare) { controls.autoRotateSpeed = 1.1; controls.enableZoom = false; }
   setBackdrop();
   setEntries(entries); setDecor(opts.decor || []); setNeighbors(opts.neighbors); S.ready = true;
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const asp = w / h; camera.fov = asp < .75 ? 46 : 34; camera.updateProjectionMatrix(); S.asp = asp; S.vw = w; S.vh = h; fitCamera(); });
@@ -566,7 +568,7 @@ function arrive(done) {
   animCam(tgt.clone().add(dir.multiplyScalar(S.homeDist)), tgt, 1700, 'out', () => { controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; done && done(); }, base);
 }
 function visit(on) { if (S) S.visiting = !!on; }
-function setBackdrop() { if (S.back) { S.scene.remove(S.back); S.back.traverse(o => o.geometry && o.geometry.dispose()); } S.back = buildBackdrop(S.theme.sky, S.skyCols); S.scene.add(S.back); }
+function setBackdrop() { if (S.bare) return; if (S.back) { S.scene.remove(S.back); S.back.traverse(o => o.geometry && o.geometry.dispose()); } S.back = buildBackdrop(S.theme.sky, S.skyCols); S.scene.add(S.back); }
 function setTheme(o) { if (!S) return; S.theme = themeFor(o); setBackdrop(); if (S.R) { const R = S.R; S.R = 0; setLand(R); S.landAnim = null; } }
 function puffTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rngOf(5);
