@@ -957,6 +957,17 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
 @media (max-width:899px){ .g-msg.g-empty{display:none!important} }
 .g-msg.g-empty:not(.ready){display:none!important}
 .wx-head{justify-content:flex-start!important}.wx-head #locBtn{margin-left:auto}.wx-head #sndBtn{margin-left:6px}
+
+/* simpler menus (dry run change) */
+.seg.sub{display:inline-flex;margin:4px 0 16px;align-self:flex-start}
+.me .seg.sub{margin:2px 0 18px}
+.me-stats{display:block;margin-top:6px}
+.cols.one{grid-template-columns:minmax(0,1fr)!important}
+.cols.one .col-a{max-width:640px}
+.nb-sel{display:flex;align-items:center;gap:14px;padding:18px 4px 14px}
+.nb-sel>div{flex:1;min-width:0}.nb-sel b{display:block;font-weight:500;font-size:20px}.nb-sel small{color:var(--mute,#8a8a8a);font-size:14px}
+.nb-visit{width:auto;padding:0 18px;height:44px;display:inline-flex;align-items:center;gap:8px;flex:none}
+.card.nb.on{box-shadow:inset 0 0 0 2px #141414}
 </style>
 </head>
 <body>
@@ -2331,6 +2342,7 @@ function weekViewHTML(ents,g,tk){
   if(tot) h+=`<div class="mbar">${MOODS.filter(x=>cnt[x]).map(x=>`<i style="width:${cnt[x]/tot*100}%;background:${MC[x]}"></i>`).join('')}</div><div class="legend">${MOODS.filter(x=>cnt[x]).map(x=>`<span><i style="background:${MC[x]}"></i>${L.moods[x]} ${cnt[x]}</span>`).join('')}</div>`;
   return h+`</div>`;
 }
+function subTabs(key,items,val){ return `<div class="seg sub" role="tablist">${items.map(([k,n])=>`<button data-sub="${key}" data-subv="${k}" aria-pressed="${val===k}">${esc(n)}</button>`).join('')}</div>`; }
 function daysHTML(){
   const ents=myEntries(), g=byDay(ents);
   const now=new Date(); const m=S.daysMonth||{y:now.getFullYear(),m:now.getMonth()}; S.daysMonth=m;
@@ -2338,7 +2350,7 @@ function daysHTML(){
   const mname=new Intl.DateTimeFormat(LOCALE(),{month:'long',year: m.y!==now.getFullYear()?'numeric':undefined}).format(first);
   const inMonth=ents.filter(e=>{const d=new Date(e.createdAt);return d.getFullYear()===m.y&&d.getMonth()===m.m});
   const cnt={}; inMonth.forEach(e=>cnt[e.mood]=(cnt[e.mood]||0)+1); const tm=topMood(inMonth); const top=tm?[tm]:null;
-  const tk=todayKey();
+  const tk=todayKey(); if(!S.daysSel) S.daysSel=tk;
   let cells=''; const wd=SET.lang==='ko'?['월','화','수','목','금','토','일']:['M','T','W','T','F','S','S'];
   cells+=wd.map(d=>`<div class="wd">${d}</div>`).join('');
   for(let i=0;i<lead;i++) cells+='<div></div>';
@@ -2351,7 +2363,6 @@ function daysHTML(){
   if(tot){ h+=`<div class="mbar">${MOODS.filter(x=>cnt[x]).map(x=>`<i style="width:${cnt[x]/tot*100}%;background:${MC[x]}"></i>`).join('')}</div><div class="legend">${MOODS.filter(x=>cnt[x]).map(x=>`<span><i style="background:${MC[x]}"></i>${L.moods[x]} ${cnt[x]}</span>`).join('')}</div>`; }
   h+=`</div>`;
   if(S.daysView==='week'){ const i0=h.indexOf('<header class="ph"'); h=h.slice(0,i0)+weekViewHTML(ents,g,tk); }
-  h+=progressHTML(g,m,tk);
   h+=`</div><div class="col-b">`;
   const sel=S.daysSel; const list=sel?(g[sel]||[]):[];
   if(sel){ const sd=new Date(sel+'T12:00'); h+=`<div class="ph" style="padding-top:22px;padding-bottom:0"><span class="lbl" style="margin:0">${esc(new Intl.DateTimeFormat(LOCALE(),{weekday:'long',month:'long',day:'numeric'}).format(sd))}</span></div>`; }
@@ -2359,8 +2370,6 @@ function daysHTML(){
   if(sel && !list.length) h+=`<div class="card empty"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#C9C3B8" stroke-width="2" stroke-dasharray="4 5" filter="url(#rough)"/></svg><span class="lbl">${tot?L.noDay:L.emptyMonth}</span></div>`;
   h+=list.map(entryHTML).join('');
   h+=`</div>`;
-  const recent=ents.filter(e=>dKey(e.createdAt)!==sel).slice(0,6);
-  if(recent.length) h+=`<div class="ph" style="padding-top:22px;padding-bottom:0"><span class="lbl" style="margin:0">Recent entries</span></div><div class="list">${recent.map(entryHTML).join('')}</div>`;
   h+=`</div></div>`;
   return h;
 }
@@ -2722,21 +2731,17 @@ async function frLoad(){ if(!SBA||!AUTH.user) return; try{ const {data:code}=awa
 setTimeout(()=>{ if(typeof initAuth==='function') initAuth(); }, /[?&]code=/.test(location.search)?0:2500);
 { const m=/[?&]friend=([A-Za-z0-9]{6})/.exec(location.search); if(m){ store.set('pendingFriend',m[1].toUpperCase()); history.replaceState(null,'',location.pathname+location.hash); } }
 function globeHTML(){
-  const all=publicPosts(), cw=curWx(), nb=neighbors(), same=sameSkyPosts();
-  const f=S.globeFilter==='near'||S.globeFilter==='all'||S.globeFilter==='sky'?S.globeFilter:'sky';
-  let list = f==='sky' ? same : all;
-  if(f==='near'){ const ll=postLatLon({city:placeKey()}); list=all.filter(p=>{const q=postLatLon(p);return ll&&q&&hav(ll[0],ll[1],q[0],q[1])<300}); }
-  if(S.globePlace) list=all.filter(p=>personKey(p)===S.globePlace);
-  const sky=cw?SKY_WORD[cw.cond]:'the same sky';
-  let h=`<div class="cols"><div class="col-a"><header class="ph"><h1>Neighbors</h1><span class="lbl">${nb.filter(n=>n.same).length} under ${esc(sky)} right now · ${nb.length} gardens nearby</span></header>
-    ${friendsHTML()}
-    <div class="nb-list">${nb.map(n=>`<div class="card nb${S.globePlace===n.key?' on':''}"><button class="nb-main" data-nb="${esc(n.key)}"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div></button><button class="chip nb-go" data-visit="${esc(n.key)}">Visit ${ICO.arrow}</button></div>`).join('')||'<p class="mut" style="padding:8px">No neighbors yet.</p>'}</div>
-    <p class="g-hint" style="padding:12px 8px 0">Visit a garden to water what moves you — watered plants grow taller. Take a seed and it grows at the edge of your island.</p>
-  </div><div class="col-b"><div class="g-ctrl"><div class="seg" id="gSeg"><button data-g="sky" aria-pressed="${f==='sky'&&!S.globePlace}">Same sky</button><button data-g="all" aria-pressed="${f==='all'&&!S.globePlace}">Everyone</button><button data-g="near" aria-pressed="${f==='near'&&!S.globePlace}">${L.near}</button></div>${S.globePlace?`<button class="chip" aria-pressed="true" id="gPlace">${esc(S.globePlace.split('|')[0])} ✕</button>`:''}</div>
-  <div class="list">`;
-  if(!list.length) h+=`<div class="card empty"><span class="lbl">${f==='sky'?`Nobody else has written under ${esc(sky)} lately.`:'—'}</span></div>`;
-  h+=list.slice(0,60).map(feedCardHTML).join('');
-  h+=`</div></div></div>`;
+  const nb=neighbors(), cw=curWx(), sky=cw?SKY_WORD[cw.cond]:'the same sky';
+  const v=S.nbView==='friends'?'friends':'gardens';
+  const head=`<header class="ph"><h1>Neighbors</h1><span class="lbl">${nb.length} gardens · ${nb.filter(n=>n.same).length} under ${esc(sky)} right now</span></header>${subTabs('nbView',[['gardens','Gardens'],['friends','Friends']],v)}`;
+  if(v==='friends') return `<div class="cols one"><div class="col-a">${head}${friendsHTML()}</div></div>`;
+  const selKey=(S.globePlace&&nb.some(n=>n.key===S.globePlace))?S.globePlace:(nb[0]&&nb[0].key);
+  const sel=nb.find(n=>n.key===selKey);
+  let h=`<div class="cols"><div class="col-a">${head}
+    <div class="nb-list">${nb.map(n=>`<div class="card nb${selKey===n.key?' on':''}"><button class="nb-main" data-nb="${esc(n.key)}"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div></button></div>`).join('')||'<p class="mut" style="padding:8px">No gardens yet.</p>'}</div>
+  </div><div class="col-b">`;
+  if(sel) h+=`<div class="nb-sel"><div><b>${esc(sel.nick||'someone')}’s garden</b><small>${esc(sel.place||'')} · ${sel.posts.length} plant${sel.posts.length===1?'':'s'}</small></div><button class="btn nb-visit" data-visit="${esc(sel.key)}">Visit ${ICO.arrow}</button></div><div class="list">${sel.posts.slice(0,8).map(feedCardHTML).join('')}</div>`;
+  h+=`</div></div>`;
   return h;
 }
 function openNeighborSheet(key){
@@ -2835,6 +2840,15 @@ function meHTML(){
   const ents=myEntries(), pt=petals(), li=landInfo();
   const seg=(key,items,val)=>`<div class="seg in" data-seg="${key}">${items.map((t,i)=>`<button data-v="${i}" aria-pressed="${val===i}">${esc(t)}</button>`).join('')}</div>`;
   const tg=(key,on)=>`<button class="tg" role="switch" aria-checked="${on}" data-tg="${key}"></button>`;
+  const mv=['look','account','settings'].includes(S.meView)?S.meView:'look';
+  const stats=`<span class="lbl me-stats">${ents.length} entries · ${streak(ents)}-day streak · ${PETAL}${pt.left} petals · Ring ${li?li.ring:1}${li&&li.next?` (${li.next-ents.length} more to grow)`:''}</span>`;
+  const body = mv==='look' ? lookHTML() : mv==='account' ? accountHTML() : `<div class="me-list card">
+   <section class="set"><h3>${L.name}</h3><input class="field" id="nickIn" maxlength="24" placeholder="${esc(L.namePh)}" value="${esc(SET.nick)}"></section>
+   <section class="set"><h3>${L.tone}</h3>${seg('tone',L.toneN,SET.tone)}<p class="mut" style="margin-top:10px;font-size:14px">“${esc(L.q[SET.tone].calm)}”</p></section>
+   <section class="set"><div class="trow"><div>${L.startPriv}<small>Private entries grow only in your garden</small></div>${tg('priv',!!SET.priv)}</div></section>
+   <section class="set"><h3>${L.units}</h3>${seg('unit',['°C','°F'],SET.unit==='F'?1:0)}</section>
+  </div>`;
+  return `<div class="me"><header class="ph"><h1>${esc(SET.nick||'Me')}</h1>${stats}</header>${subTabs('meView',[['look','Character'],['account','Account'],['settings','Settings']],mv)}${body}${S.connected?'':`<p class="foot">${esc(L.offline)}</p>`}</div>`;
   return `<div class="me"><header class="ph"><h1>${esc(SET.nick||'Me')}</h1></header>
   <div class="mstats"><div class="card"><span class="lbl">${L.total}</span><div class="big-n">${ents.length}</div></div><div class="card"><span class="lbl">${L.streak}</span><div class="big-n">${streak(ents)}</div></div><div class="card"><span class="lbl">Petals</span><div class="big-n pn">${PETAL}${pt.left}</div></div><div class="card"><span class="lbl">Island</span><div class="big-n">Ring ${li?li.ring:1}</div><small class="mut">${li&&li.next?`${li.left} more entr${li.left===1?'y':'ies'} to grow`:''}</small></div></div>
   ${accountHTML()}
@@ -2855,6 +2869,7 @@ $('#view').addEventListener('click',async e=>{
   if(t.matches&&t.matches('[data-flowbg]')){ closeFlow(); return; }
   if(t.closest('#sndBtn')){ const v=!SND.on(); SND.setOn(v); const b=t.closest('#sndBtn'); b.innerHTML=v?ICO.soundOn:ICO.soundOff; b.setAttribute('aria-pressed',v); toast(v?'Sound on':'Sound off'); return; }
   if(t.closest('#locBtn')){ const b=t.closest('#locBtn'); b.classList.add('busy'); useLocation(); return; }
+  const sbt=t.closest('[data-subv]'); if(sbt){ S[sbt.dataset.sub]=sbt.dataset.subv; render(); return; }
   const lk=t.closest('[data-look]'); if(lk){ SET.look=Object.assign(curLook(),{[lk.dataset.look]:lk.dataset.v}); saveSet(); const G=window.AtmosGarden; if(G&&G.mounted&&!S.visit) G.setResident(myResident()); render(); return; }
   const fa=t.closest('[data-fradd]'); if(fa&&SBA){ SBA.rpc('add_friend',{p_user:fa.dataset.fradd}).then(({data})=>{ toast(data==='friends'?'You’re friends now':'Friend request sent'); FR.found=null; FR.q=''; frLoad(); }); return; }
   const fy=t.closest('[data-fryes]'); if(fy&&SBA){ SBA.rpc('answer_friend',{p_user:fy.dataset.fryes,p_accept:true}).then(()=>{ toast('You’re friends now'); frLoad(); }); return; }
@@ -2894,7 +2909,7 @@ $('#view').addEventListener('click',async e=>{
   const go=t.closest('[data-tab-go]'); if(go){ S.tab=go.dataset.tabGo; S.globeFilter='sky'; S.globePlace=null; if(!isDesk()) S.gardenShown=false; render(); scrollTo({top:0}); return; }
   const pp=t.closest('[data-plantpost]'); if(pp){ plantSeed(S.posts.find(p=>p.id===pp.dataset.plantpost)); render(); return; }
   if(t.closest('[data-ackwater]')){ ackWaters(); render(); return; }
-  const nbb=t.closest('[data-nb]'); if(nbb){ S.globePlace = S.globePlace===nbb.dataset.nb ? null : nbb.dataset.nb; render(); return; }
+  const nbb=t.closest('[data-nb]'); if(nbb){ S.globePlace = nbb.dataset.nb; render(); return; }
   const ub=t.closest('[data-unit]'); if(ub){ SET.unit=ub.dataset.unit; saveSet(); render(); return; }
   const rb=t.closest('[data-report]'); if(rb){ openReport(rb.dataset.report, rb.dataset.start); return; }
   const day=t.closest('[data-day]'); if(day){ S.daysSel=day.dataset.day; render(); return; }

@@ -26,6 +26,22 @@ No cards were written for my project. What follows is what I saw and heard while
 
 Why this one: it came from the instructor, I agreed with it as soon as I heard it, and it affects every visit, not only people who look closely at a city. The garden is meant to be the main thing on screen. Busy panels pull attention away from it, which is the opposite of the choice the whole project is built on (doing in the garden, not reading panels).
 
+### What changed
+
+Each panel now does one job, and anything extra moved behind a small tab.
+
+- **Days:** the calendar on the left, the selected day on the right (today by default). Removed the “this week” card, which repeated the week view, and the “recent entries” list, which repeated the calendar.
+- **Neighbors:** two tabs, Gardens and Friends. Gardens is a list of people; pick one to see their latest entries and a Visit button. Removed the Same sky / Everyone / Near me filters and the long hint.
+- **Me:** the four stat cards became one line under your name. Character, Account and Settings are three tabs instead of one long page.
+
+Before:
+
+![Menus before](img/menus-before.jpg)
+
+After:
+
+![Menus after](img/menus-after.jpg)
+
 ## What I will leave alone, and why
 
 - **City guide and local plants.** Both are good ideas, but they are content work across dozens of cities. Doing them well needs research on each place. Doing them quickly would mean guessing. They go in the next steps instead of the final week.
