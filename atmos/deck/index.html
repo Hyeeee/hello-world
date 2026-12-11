@@ -107,6 +107,19 @@ body.back{--dir:-1}
 .two.l{grid-template-columns:520px minmax(0,1fr)}
 .side{display:flex;flex-direction:column;gap:34px}
 .side .pt h3{font-size:30px}.side .pt p{font-size:23px}
+.opener{display:grid;grid-template-columns:700px minmax(0,1fr);gap:80px;align-items:center;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
+.opener .num{font-size:220px;line-height:.8;font-weight:300;letter-spacing:-.06em;color:var(--line)}
+.opener h2{font-size:76px;line-height:1.02;font-weight:500;letter-spacing:-.04em;margin:40px 0 28px}
+.opener .lede{font-size:32px}
+.opener .facts{display:flex;gap:44px;margin-top:56px}.opener .facts p{white-space:nowrap}
+.opener .facts p{font-size:22px}.opener .facts p span{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
+.opener .facts p{white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:24px}
+.tbl th{text-align:left;font-weight:500;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);padding:0 18px 16px 0;border-bottom:2px solid var(--ink)}
+.tbl td{padding:20px 18px 20px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.tbl td:first-child{font-weight:500;color:var(--ink)}
+.tbl tr.me td{color:var(--ink);font-weight:500;background:linear-gradient(90deg,#F5F5F7,#F5F5F7)}
+.tbl tr.me td:first-child{padding-left:14px}
 </style>
 
 <!-- 1 cover -->
@@ -129,163 +142,27 @@ body.back{--dir:-1}
 <p class="sub lede" data-in>From a weather app with a mood, to a mood journal that grows a garden.</p>
 <div class="meta" data-in><p><span>By</span>Marin Chung</p><p><span>Class</span>Hello World · Final</p><p><span>Date</span>December 14, 2026</p></div>
 <figure class="ph" data-in><img src="img/v2-garden-crop.jpg" alt="A round island garden full of plants, one for each mood entry"><figcaption>Version 2 · one plant for every entry</figcaption></figure>
-<aside>Hi, I’m Marin. My final project is Atmos. It asks one question every day: what’s the weather inside you today? I first built Atmos in September as a weather app with a small mood check-in. For this final, I rebuilt it as a mood journal, where every entry grows a plant in your own garden. I’ll show version 1 first, then why I changed it, then version 2.</aside>
+<aside>Hi, I’m Marin. My project is Atmos, which asks one question every day: what’s the weather inside you today? I’ll show version 1 from September, what I learned from it, and how that shaped version 2.</aside>
 </section>
 
-<!-- 2 contents -->
+<!-- v1 how -->
 <style>
-.toc2 ol{margin:96px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:48px}
-.toc2 li{display:grid;grid-template-columns:140px 720px 1fr;align-items:baseline;cursor:pointer}
-.toc2 li span{font-size:30px;color:var(--mute2);font-variant-numeric:tabular-nums}
-.toc2 li b{font-size:62px;font-weight:500;letter-spacing:-.035em;line-height:1}
-.toc2 li em{font-style:normal;font-size:28px;color:var(--mute)}
-.toc2 li:hover b{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+.v1h .num{font-size:150px}.v1h h2{font-size:66px;margin:26px 0 0}
+.v1h .pts{display:flex;flex-direction:column;gap:24px;margin-top:40px}
+.v1h .pts .pt h3{font-size:30px}.v1h .pts .pt p{font-size:22px}
 </style>
-<section class="slide toc2 body-sl" data-part="0">
-<h2 class="title words" style="margin-top:22px">Contents</h2>
-<ol>
-<li data-in data-jump="3"><span>01</span><b>Version 1</b><em>A weather app with a mood · September</em></li>
-<li data-in data-jump="10"><span>02</span><b>Why I changed it</b><em>Make the journal the main part</em></li>
-<li data-in data-jump="13"><span>03</span><b>Version 2</b><em>A garden that grows from your moods · December</em></li>
-<li data-in data-jump="21"><span>04</span><b>What I learned</b><em>And what comes next</em></li>
-</ol>
-<aside>Here’s the plan. First version 1, the app I made in September. Then why I decided to change it. Then version 2, which is what I built for this final. And I’ll close with what I learned and what I want to do next.</aside>
-</section>
-
-<!-- 3 V1 opener -->
-<style>
-.opener{display:grid;grid-template-columns:700px minmax(0,1fr);gap:80px;align-items:center;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
-.opener .num{font-size:220px;line-height:.8;font-weight:300;letter-spacing:-.06em;color:var(--line)}
-.opener h2{font-size:76px;line-height:1.02;font-weight:500;letter-spacing:-.04em;margin:40px 0 28px}
-.opener .lede{font-size:32px}
-.opener .facts{display:flex;gap:44px;margin-top:56px}.opener .facts p{white-space:nowrap}
-.opener .facts p{font-size:22px}.opener .facts p span{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
-</style>
-<section class="slide opener" data-part="1">
+<section class="slide opener v1h" data-part="1">
 <div>
 <p class="num" data-in>01</p>
 <h2 class="words">Version 1. A weather app that also asks how you are.</h2>
-<p class="lede" data-in>Live weather for your city, and a mood you can leave on a globe everyone shares.</p>
-<div class="facts" data-in><p><span>When</span>September 2026</p><p><span>Built</span>In one week, with Claude</p><p><span>Users</span>36 entries · 12 cities</p></div>
-</div>
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"></div></div>
-<aside>Version 1. I made it in September for a vibe coding assignment. On the left is today’s weather for your city, in the middle a dotted globe, and on the right a small check-in where you pick a mood and write a line. Every entry shows up on the globe where it was written.</aside>
-</section>
-
-<!-- 4 initial idea -->
-<style>
-.idea .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
-.idea .q{font-size:46px;line-height:1.15;font-weight:500;letter-spacing:-.03em;margin-bottom:80px;max-width:1300px}
-.idea .q span{color:var(--mute2)}
-.idea .pt h3{font-size:34px}.idea .pt p{font-size:25px}
-</style>
-<section class="slide idea body-sl" data-part="1">
-<h2 class="title words" style="margin-top:22px">It started with a brief: 100 users in one week.</h2>
-<div>
-<p class="q" data-in><span>So I picked something people already open every day.</span> The weather. And the weather changes my mood more than I’d like to admit.</p>
-<div class="grid">
-<div class="pt" data-in><h3>A daily habit</h3><p>Most people already check the weather in the morning, so nobody has to learn a new habit.</p></div>
-<div class="pt" data-in><h3>Weather shapes mood</h3><p>Grey skies, heat and rain change how a day feels, and naming that feeling takes a few seconds.</p></div>
-<div class="pt" data-in><h3>Worth sharing</h3><p>Seeing how others feel under the same sky gives people a reason to come back and send it on.</p></div>
+<div class="pts">
+<div class="pt" data-in><h3>Weather first</h3><p>Live weather for your city, and a globe with five modes: mood, wind, rain, temp, air.</p></div>
+<div class="pt" data-in><h3>A mood on the side</h3><p>Pick one of six moods, write a line, and it appears on the globe.</p></div>
+<div class="pt" data-in><h3>A shared feed</h3><p>“Under the same sky”: see how others feel and tap “Me too”.</p></div>
 </div>
 </div>
-<aside>The assignment was to build something in one week and get 100 people to actually use it. That felt like a lot, so I thought the easiest way was to attach to a habit people already have. Checking the weather is one of mine. So the idea was: see the weather, and in the same place, say how you feel. And because everyone’s mood sits on one shared globe, there’s a reason to come back.</aside>
-</section>
-
-<!-- 5 research -->
-<style>
-.res .wrap{display:grid;grid-template-columns:560px minmax(0,1fr);gap:96px;align-items:start}
-.res .stats{display:flex;flex-direction:column;gap:40px}
-.res .st b{display:block;font-size:84px;font-weight:500;letter-spacing:-.04em;line-height:1}
-.res .st h3{font-size:26px;font-weight:500;margin:8px 0 4px}
-.res .st p{font-size:20px;color:var(--mute);line-height:1.4}
-.tbl{width:100%;border-collapse:collapse;font-size:24px}
-.tbl th{text-align:left;font-weight:500;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);padding:0 18px 16px 0;border-bottom:2px solid var(--ink)}
-.tbl td{padding:20px 18px 20px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
-.tbl td:first-child{font-weight:500;color:var(--ink)}
-.tbl tr.me td{color:var(--ink);font-weight:500;background:linear-gradient(90deg,#F5F5F7,#F5F5F7)}
-.tbl tr.me td:first-child{padding-left:14px}
-</style>
-<section class="slide res body-sl" data-part="1" data-fx="count">
-<h2 class="title words" style="margin-top:22px">Weather apps are daily. Mood apps are private.</h2>
-<div class="wrap">
-<div class="stats">
-<div class="st" data-in><b><span data-count="39">39</span>%</b><h3>check a weather app regularly</h3><p>Ipsos global survey, 2013</p></div>
-<div class="st" data-in><b><span data-count="450">450</span>+</b><h3>people in a mood and temperature study</h3><p>Texas A&amp;M, 2026: outdoor temperature linked to mood, energy and sleep</p></div>
-<div class="st" data-in><b><span data-count="14478">14,478</span></b><h3>people in a weather and mood study</h3><p>Maastricht, 2010: weather barely moves mood on average, but it differs by person</p></div>
-</div>
-<table class="tbl" data-in>
-<tr><th></th><th>Real weather</th><th>Mood check-in</th><th>Shared</th></tr>
-<tr><td>Weather apps</td><td>Yes, lots of data</td><td>No</td><td>No</td></tr>
-<tr><td>Daylio</td><td>No</td><td>Yes, with icons</td><td>No, private</td></tr>
-<tr><td>Bearable</td><td>Logged next to symptoms</td><td>Yes, for health</td><td>No, private</td></tr>
-<tr><td>Meather</td><td>Only as a metaphor</td><td>Yes, as a diary</td><td>No, private</td></tr>
-<tr class="me"><td>Atmos v1</td><td>Live for each city</td><td>Six moods and a line</td><td>On a shared globe</td></tr>
-</table>
-</div>
-<aside>Before building, I looked at how often people check the weather and what research says about weather and mood. About four in ten people check a weather app regularly. Studies do link weather to mood, but the effect is different for each person, which is why asking the person made sense. Then I compared existing apps. Weather apps show tons of data but never ask how you are. Mood trackers ask, but keep everything private. Atmos sat in the gap: real weather, a quick check-in, and a shared view.</aside>
-</section>
-
-<!-- 6 iterations -->
-<style>
-.its .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;align-items:start}
-.its figure{margin:0;transition:opacity .5s var(--ease)}
-.its figure img{width:100%;border-radius:6px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.35)}
-.its figure b{display:block;margin-top:22px;font-size:20px;color:var(--mute2);font-variant-numeric:tabular-nums}
-.its figure h3{font-size:30px;font-weight:500;letter-spacing:-.02em;margin:6px 0 8px}
-.its figure p{font-size:22px;line-height:1.4;color:var(--mute)}
-.its[data-at] figure{opacity:.3}
-.its[data-at="0"] figure:nth-child(1),.its[data-at="1"] figure:nth-child(-n+2),.its[data-at="2"] figure:nth-child(-n+3),.its[data-at="3"] figure{opacity:1}
-</style>
-<section class="slide its body-sl" data-part="1" data-steps="3">
-<h2 class="title words" style="margin-top:22px">Four rounds with Claude, from one city to the world.</h2>
-<div class="row" data-in>
-<figure><img src="img/it1.jpg" alt=""><b>01</b><h3>New York only</h3><p>Today’s weather and a spot to leave your mood.</p></figure>
-<figure><img src="img/it2.jpg" alt=""><b>02</b><h3>Every city</h3><p>Cities around the world, and a feed to see each other.</p></figure>
-<figure><img src="img/it3.jpg" alt=""><b>03</b><h3>Time and forecast</h3><p>A 24 hour timeline and a 7 day forecast.</p></figure>
-<figure><img src="img/it4.jpg" alt=""><b>04</b><h3>Modes and details</h3><p>Wind, Rain, Temp and Air, with short descriptions.</p></figure>
-</div>
-<aside>I built it by talking it through with Claude. It started with only New York. Then I realised the fun part was seeing each other, so I opened it to every city and added a feed. Then a 24 hour timeline and forecast to make the weather more useful. And last, four weather modes, each with a one-line description so nobody needs a legend.</aside>
-</section>
-
-<!-- 7 modes -->
-<style>
-.modes .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
-.modes figure{margin:0}
-.modes img{width:100%;aspect-ratio:1152/1338;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--line2)}
-.modes h3{font-size:28px;font-weight:500;margin:20px 0 6px}
-.modes p{font-size:20px;line-height:1.4;color:var(--mute)}
-</style>
-<section class="slide modes body-sl" data-part="1">
-<h2 class="title words" style="margin-top:22px">Five ways to read the sky. Mood was one of them.</h2>
-<div class="row">
-<figure data-in><img src="img/v1-mood-mode.jpg" alt=""><h3>Mood</h3><p>Each glyph is someone’s entry, where it was written.</p></figure>
-<figure data-in><img src="img/v1-wind.jpg" alt=""><h3>Wind</h3><p>Lines are air moving across the area.</p></figure>
-<figure data-in><img src="img/v1-rain.jpg" alt=""><h3>Rain</h3><p>Clouds turn blue to purple where it rains.</p></figure>
-<figure data-in><img src="img/v1-temp.jpg" alt=""><h3>Temp</h3><p>Color for temperature, a ring for the day.</p></figure>
-<figure data-in><img src="img/v1-air.jpg" alt=""><h3>Air</h3><p>Green is clean air, red is less healthy.</p></figure>
-</div>
-<aside>The middle panel had five modes. Mood was the default: a rotating globe where each glyph is someone’s entry. The other four were about the weather itself: wind, rain, temperature and air quality. Keep this in mind, because it becomes the reason for version 2: four of the five modes were weather.</aside>
-</section>
-
-<!-- 8 journal + feed -->
-<style>
-.jf .imgs{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-.jf .imgs img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
-.jf .ko{margin-top:8px;font-size:21px;line-height:1.5;color:var(--mute)}
-.jf .ko b{color:var(--ink);font-weight:500}
-</style>
-<section class="slide jf body-sl" data-part="1">
-<h2 class="title words" style="margin-top:22px">Check in, then see who feels the same.</h2>
-<div class="two">
-<div class="imgs" data-in><img src="img/v1-journal.jpg" alt="The check-in: six moods, a nickname and a line"><img src="img/v1-feed.jpg" alt="The feed: Under the same sky"></div>
-<div class="side">
-<div class="pt" data-in><h3>Six moods and a line</h3><p>Radiant, Calm, Cozy, Foggy, Blue, Stormy. Up to 240 characters, public or only me.</p></div>
-<div class="pt" data-in><h3>Under the same sky</h3><p>Filter by All, This city or Mine, and tap “Me too” on entries that feel familiar.</p></div>
-<div class="pt" data-in><h3>Korean, rewritten</h3><p class="ko">Not translated. <b>“오늘 내 마음속 날씨는?”</b> instead of a literal line.</p></div>
-</div>
-</div>
-<aside>The right panel was the journal. You pick one of six moods, add a nickname and a line or two. Below it is the feed, Under the same sky, where you can filter by city and tap Me too. I also added Korean, and I rewrote every Korean line myself because machine translation lost the tone.</aside>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1 · September</span></div><div class="vp"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"></div></div>
+<aside>Version 1 was a one-week project in September. I designed it weather first: live weather for your city and a globe with five modes. Mood was one of those modes, and on the right was a small check-in: pick one of six moods, write a line, and it shows up on the globe. Below that, a shared feed where you could tap Me too.</aside>
 </section>
 
 <!-- 9 result -->
@@ -296,54 +173,42 @@ body.back{--dir:-1}
 .result .st p{font-size:24px;color:var(--mute);line-height:1.4}
 </style>
 <section class="slide result body-sl" data-part="1" data-fx="count">
-<h2 class="title words" style="margin-top:22px">People used it, from cities I didn’t expect.</h2>
+<h2 class="title words" style="margin-top:22px">People tried it, from 12 cities.</h2>
 <div class="grid">
 <div class="st pt" data-in><b data-count="36">36</b><h3>Public entries</h3><p>Calm showed up the most.</p></div>
 <div class="st pt" data-in><b data-count="12">12</b><h3>Cities</h3><p>New York, Los Angeles, Berlin, Busan, Jeju, London, Seoul and more.</p></div>
 <div class="st pt" data-in><b data-count="22">22</b><h3>“Me too” reactions</h3><p>People reacting to how strangers feel.</p></div>
 </div>
-<aside>Version 1 went live and people did use it: 36 public entries from 12 cities, and 22 Me too reactions. Calm was the most common mood.</aside>
+<aside>It went live and people tried it: 36 public entries from 12 cities, and 22 Me too reactions. So people were willing to share a mood. But when I looked at it again, I saw a problem.</aside>
 </section>
 
-<!-- 10 the problem with v1 -->
+<!-- too static -->
 <style>
-.prob .browser{position:relative}
+.prob .browser{position:relative;max-width:960px}
 .prob .hl{position:absolute;top:44px;bottom:0;right:0;width:23.6%;box-shadow:inset 0 0 0 4px var(--r);border-radius:0 0 12px 0;opacity:0;transition:opacity .6s var(--ease)}
-.prob .dim{position:absolute;top:44px;bottom:0;left:0;right:23.6%;background:rgba(255,255,255,.55);opacity:0;transition:opacity .6s var(--ease)}
+.prob .dim{position:absolute;top:44px;bottom:0;left:0;right:23.6%;background:rgba(255,255,255,.6);opacity:0;transition:opacity .6s var(--ease)}
 .prob[data-at="1"] .hl,.prob[data-at="1"] .dim{opacity:1}
-
-.prob .browser{max-width:960px}
+.ratio{margin-top:8px}
+.ratio .bar2{display:flex;height:16px;border-radius:8px;overflow:hidden}
+.ratio .bar2 i{display:block}
+.ratio .lg{display:flex;justify-content:space-between;margin-top:12px;font-size:20px;color:var(--mute)}
+.ratio .lg b{color:var(--ink);font-weight:500}
 </style>
-<section class="slide prob body-sl" data-part="2" data-steps="1">
-<h2 class="title words" style="margin-top:22px">But it was mostly a weather app.</h2>
+<section class="slide prob body-sl" data-part="1" data-steps="1">
+<h2 class="title words" style="margin-top:22px">But it was too static.</h2>
 <div class="two">
 <div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt=""></div><i class="dim"></i><i class="hl"></i></div>
 <div class="side">
-<div class="pt" data-in><h3>The mood was a side panel</h3><p>About a quarter of the screen. The rest was weather.</p></div>
-<div class="pt" data-in><h3>Post it and it’s gone</h3><p>An entry became one dot on a globe of strangers.</p></div>
-<div class="pt" data-in><h3>Nothing to look back on</h3><p>No way to see your own days or how they add up.</p></div>
+<div class="ratio" data-in><div class="bar2"><i style="flex:76;background:#D2D2D7"></i><i style="flex:24;background:var(--r)"></i></div><div class="lg"><span><b>~3/4</b> to look at</span><span><b>~1/4</b> to do</span></div></div>
+<div class="pt" data-in><h3>Mostly things to look at</h3><p>Only the small check-in panel asked you to do anything.</p></div>
+<div class="pt" data-in><h3>One action, then done</h3><p>Post a mood and it becomes one dot among strangers.</p></div>
+<div class="pt" data-in><h3>No reason to come back</h3><p>Nothing changed while you were away, and nothing was waiting for you.</p></div>
 </div>
 </div>
-<aside>Here’s what I noticed using it myself. The part I cared about, the mood, was a side panel, about a quarter of the screen. Everything else was weather. Once you posted, your entry became one dot among strangers, and there was nothing that showed you your own days over time. So the habit was the weather, not the check-in.</aside>
+<aside>Looking at it again, it was too static. About three quarters of the screen was for looking at: weather numbers and a globe. The only part that asked you to do something was this small panel on the right. You post once, your mood becomes one dot among strangers, and that’s it. Nothing changes while you’re away, so there’s no reason to come back. And for a mood journal, coming back every day is the whole point.</aside>
 </section>
 
-<!-- 11 why -->
-<style>
-.why .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
-.why .pt h3{font-size:34px}.why .pt p{font-size:25px}
-.why .pt small{display:block;margin-top:12px;font-size:18px;color:var(--mute2)}
-</style>
-<section class="slide why body-sl" data-part="2">
-<h2 class="title words" style="margin-top:22px">The problem I wanted to work on instead.</h2>
-<div class="grid">
-<div class="pt" data-in><h3>We rarely stop to notice how we feel</h3><p>Days go by without a moment to check in with yourself.</p></div>
-<div class="pt" data-in><h3>Naming a feeling helps</h3><p>Putting a feeling into words can make it a little easier to handle.<small>Lieberman et al., 2007, “Putting feelings into words”</small></p></div>
-<div class="pt" data-in><h3>Mood apps feel like a form</h3><p>So people stop using them after a few days.</p></div>
-</div>
-<aside>For the final, I went back to the problem. Most of us don’t stop to notice how we feel during the day. Research on affect labelling shows that just putting a feeling into words can make it a little easier to handle. But most mood apps feel like filling out a form, so people drop them. I wanted something you’d want to come back to.</aside>
-</section>
-
-<!-- 12 flip -->
+<!-- flip -->
 <style>
 .flip .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:96px;align-items:start}
 .flip .big{font-size:60px;line-height:1.1;font-weight:500;letter-spacing:-.035em}
@@ -352,32 +217,24 @@ body.back{--dir:-1}
 .flip li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:22px 0;border-top:1px solid var(--line);font-size:28px}
 .flip li:last-child{border-bottom:1px solid var(--line)}
 .flip li::before{content:counter(m,decimal-leading-zero);color:var(--mute2);font-size:22px;padding-top:4px}
-.flip .care{margin-top:56px;padding:26px 30px;border-radius:8px;background:var(--g50);font-size:23px;line-height:1.45;color:var(--ink2)}
-.flip .care b{font-weight:500;color:var(--ink)}
+.flip li small{display:block;font-size:21px;color:var(--mute);margin-top:4px}
 </style>
 <section class="slide flip body-sl" data-part="2">
-<h2 class="title words" style="margin-top:22px">So I flipped it: the journal comes first.</h2>
+<h2 class="title words" style="margin-top:22px">So version 2 is built around doing.</h2>
 <div class="wrap">
-<div>
-<p class="big" data-in><span>Version 1 asked</span> “What’s the weather outside?” <span>Version 2 asks</span> “What’s the weather inside?”</p>
-<p class="care" data-in><b>Biggest question.</b> Does using weather to name a feeling actually help people notice how they feel, or is it just cute?</p>
-</div>
-<div>
-<p class="tag" data-in style="margin-bottom:18px">What I had to build</p>
+<p class="big" data-in><span>Version 1:</span> look at the weather, post once. <span>Version 2:</span> your mood grows something, and it keeps changing.</p>
 <ol data-in>
-<li>A journal as the first screen</li>
-<li>A short question for each mood</li>
-<li>Private entries by default</li>
-<li>A way to see my past days</li>
+<li><div>The garden is the whole screen<small>Your days are the main thing you see.</small></div></li>
+<li><div>Every check-in changes it<small>A new plant appears right away.</small></div></li>
+<li><div>Something to do every day<small>Grass grows back, plants need water, fruit ripens.</small></div></li>
+<li><div>A reason to visit friends<small>Walk around their garden, chat, leave a letter.</small></div></li>
 </ol>
-<p class="care" data-in><b>Care.</b> It’s a journal, not therapy. It gives no advice, and entries stay private unless you share them.</p>
 </div>
-</div>
-<aside>So for version 2 I flipped the priority. The journal is the first screen, and the weather becomes the language for the feeling, not the main content. I set four musts: journal first, a short question for each mood, private by default, and a way to look back at past days. My biggest question was whether the weather metaphor really helps people notice their feelings, or whether it’s just cute. And one rule: it’s a journal, not therapy. No advice, and private unless you choose to share.</aside>
+<aside>So I designed version 2 around doing, not looking. Four rules. The garden is the whole screen, so your own days are the main thing you see. Every check-in changes it right away, a new plant appears. There is something small to do every day, because grass grows back and plants need water. And there is a reason to visit friends. The weather is still there, but now it’s the background.</aside>
 </section>
 
 <!-- 13 V2 opener -->
-<section class="slide opener" data-part="3">
+<section class="slide opener" data-part="2">
 <div>
 <p class="num" data-in>02</p>
 <h2 class="words">Version 2. Every mood grows a plant.</h2>
@@ -396,7 +253,7 @@ body.back{--dir:-1}
 .mp p{font-size:21px;color:var(--ink2);display:flex;gap:8px;align-items:baseline}
 .mp p i{width:12px;height:12px;border-radius:50%;flex:none;transform:translateY(1px)}
 </style>
-<section class="slide ck body-sl" data-part="3">
+<section class="slide ck body-sl" data-part="2">
 <h2 class="title words" style="margin-top:22px">Checking in takes two steps.</h2>
 <div class="two">
 <div class="imgs" data-in><img src="img/v2-ck1.jpg" alt="Step 1: pick one of six moods"><img src="img/v2-ck2.jpg" alt="Step 2: a question that fits the mood, a line, and Private on by default"></div>
@@ -407,27 +264,7 @@ body.back{--dir:-1}
 <div data-in><p class="tag" style="margin-bottom:12px">Each mood grows its own plant</p><div class="mp"><p><i style="background:var(--sun)"></i>Radiant · sunflower</p><p><i style="background:var(--calm)"></i>Calm · fern</p><p><i style="background:var(--cozy)"></i>Cozy · berry shrub</p><p><i style="background:#9AA3AE"></i>Foggy · pampas</p><p><i style="background:var(--blue)"></i>Blue · bluebells</p><p><i style="background:var(--storm)"></i>Stormy · thistle</p></div></div>
 </div>
 </div>
-<aside>Checking in is two steps. First you pick the weather inside, the same six moods as before, now as small characters. Then you get a question that fits that mood. Calm asks where you found a quiet moment. Blue asks what is weighing on you. You write a line, add a photo if you want, and it is private by default. Each mood grows its own plant: radiant is a sunflower, calm a fern, cozy a berry shrub, and so on. The real weather when you wrote it also shapes how the plant grows.</aside>
-</section>
-
-<!-- 15 days -->
-<style>
-.days .imgs{position:relative;max-width:980px}
-.days .imgs img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
-.days .imgs img+img{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
-.days[data-at="1"] .imgs img+img{opacity:1}
-</style>
-<section class="slide days body-sl" data-part="3" data-steps="1">
-<h2 class="title words" style="margin-top:22px">Looking back: a garden, and a calendar.</h2>
-<div class="two">
-<div class="imgs" data-in><img src="img/v2-days.jpg" alt="Days: the month as a calendar of mood characters, with a mood breakdown"><img src="img/v2-week.jpg" alt="Days: the week view"></div>
-<div class="side">
-<div class="pt" data-in><h3>Month and week views</h3><p>Every day shows its mood. A bar shows how the month felt overall.</p></div>
-<div class="pt" data-in><h3>A full week grows a birch</h3><p>Seven days in a row plants a tree with apples you can pick.</p></div>
-<div class="pt" data-in><h3>The island grows with you</h3><p>At 30, 60 and 100 entries the island adds a new ring of land.</p></div>
-</div>
-</div>
-<aside>This answers the fourth must: seeing your past days. The garden itself is one way to look back, and Days gives you a calendar. In month view each day shows its mood, and the bar shows the mix of the month. Click and you get the week view. Consistency is rewarded gently: a full week grows a birch tree, and the island gets bigger as you write more.</aside>
+<aside>Checking in is two steps. Pick the weather inside, then answer a question that fits the mood. It’s private by default. Each mood grows its own plant: radiant is a sunflower, calm a fern, cozy a berry shrub. And the real weather when you wrote it shapes how it grows.</aside>
 </section>
 
 <!-- 16 live -->
@@ -446,7 +283,7 @@ body.back{--dir:-1}
 .lv li.on p{max-height:100px;opacity:1;margin-top:8px}
 .lv .demo-note{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
 </style>
-<section class="slide lv" data-part="3" data-live data-fx="live" data-steps="4">
+<section class="slide lv" data-part="2" data-live data-fx="live" data-steps="4">
 <div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · live</span></div><iframe data-src="../#demo" title="Atmos version 2, live" allow="autoplay"></iframe></div>
 <div class="side">
 <h2 class="title words">The live app.</h2>
@@ -468,7 +305,7 @@ body.back{--dir:-1}
 .care2 .imgs img{width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--line2),0 24px 60px -30px rgba(29,29,31,.3)}
 .care2 .imgs img.r{object-position:100% 0}
 </style>
-<section class="slide care2 body-sl" data-part="3">
+<section class="slide care2 body-sl" data-part="2">
 <h2 class="title words" style="margin-top:22px">Small chores, so there’s a reason to come back.</h2>
 <div class="two">
 <div class="imgs" data-in><img src="img/v2-mow.jpg" alt="Mowing the lawn by dragging across the grass"><img class="r" src="img/v2-shop.jpg" alt="The petal shop with decorations"></div>
@@ -489,7 +326,7 @@ body.back{--dir:-1}
 .tog .imgs .stack img{aspect-ratio:16/10;object-fit:cover}
 .tog .imgs .stack img.lt{object-position:50% 70%}
 </style>
-<section class="slide tog body-sl" data-part="3">
+<section class="slide tog body-sl" data-part="2">
 <h2 class="title words" style="margin-top:22px">Private by default. Together when you invite someone.</h2>
 <div class="two">
 <div class="imgs" data-in><img src="img/v2-visit.jpg" alt="Visiting Kee’s garden: both characters on the island, chatting"><div class="stack"><img src="img/v2-neighbors.jpg" alt="Neighbors and friends"><img class="lt" src="img/v2-letter.jpg" alt="Writing a letter to Kee"></div></div>
@@ -502,27 +339,6 @@ body.back{--dir:-1}
 <aside>Version 1 was social by default: everything went on a public globe. Version 2 flips that too. Your garden is private unless you share, and the social part is with friends you invite. You sign in with Google, add a friend by email or code, and visit their island. If they’re in the app at the same time, you see each other’s characters move in real time and can chat. You can also leave a letter in their mailbox, and help water or mow their garden.</aside>
 </section>
 
-<!-- 19 mobile -->
-<style>
-.mob{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:56px;align-items:center}
-.mob .phone{width:300px;height:650px}.mob .phone .scr{border-radius:38px}
-.mob .phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top}
-.mob .side{padding-left:24px}
-</style>
-<section class="slide body-sl" data-part="3">
-<h2 class="title words" style="margin-top:22px">On the phone, the garden comes first.</h2>
-<div class="mob">
-<div class="phone" data-in><div class="notch"></div><div class="scr"><img src="img/v2-mobile.jpg" alt="Atmos on a phone: garden, check-in and a slim menu"></div></div>
-<div class="phone" data-in><div class="notch"></div><div class="scr"><img src="img/v2-mobile-ck.jpg" alt="Check-in on a phone"></div></div>
-<div class="side">
-<div class="pt" data-in><h3>One question, one button</h3><p>The calendar moves into the menu so the garden has room.</p></div>
-<div class="pt" data-in><h3>Tap to walk</h3><p>Tap the ground and your character walks there.</p></div>
-<div class="pt" data-in><h3>Calm sound</h3><p>A soft kalimba, birds by day, crickets at night, rain when it rains.</p></div>
-</div>
-</div>
-<aside>Most people would check in on their phone, so the phone layout keeps only today’s question and one button, and the calendar moves into the menu. On a phone you tap the ground to walk. I also added calm sound: a soft kalimba melody, with birds during the day, crickets at night and rain when it’s raining in your city.</aside>
-</section>
-
 <!-- 20 compare -->
 <style>
 .cmp .tbl{font-size:26px}
@@ -530,11 +346,11 @@ body.back{--dir:-1}
 .cmp .tbl td:nth-child(3){color:var(--ink)}
 .cmp .tbl th:nth-child(3){color:var(--ink)}
 </style>
-<section class="slide cmp body-sl" data-part="3">
+<section class="slide cmp body-sl" data-part="2">
 <h2 class="title words" style="margin-top:22px">Version 1 and version 2, side by side.</h2>
 <table class="tbl" data-in>
 <tr><th style="width:300px"></th><th>Version 1 · September</th><th>Version 2 · December</th></tr>
-<tr><td>Main screen</td><td>Weather and a globe</td><td>Your own garden</td></tr>
+<tr><td>Main screen</td><td>Weather and a globe, to look at</td><td>Your own garden, to look after</td></tr>
 <tr><td>Check-in</td><td>Mood and a line, in a side panel</td><td>Mood, a question that fits it, a line, a photo</td></tr>
 <tr><td>Default</td><td>Public</td><td>Private</td></tr>
 <tr><td>Looking back</td><td>A feed of strangers</td><td>Your garden, a month and a week calendar</td></tr>
@@ -544,35 +360,24 @@ body.back{--dir:-1}
 <aside>Here are the two versions side by side. The main screen went from weather to your own garden. The check-in went from a side panel to two focused steps with a question. The default went from public to private. Looking back went from a feed of strangers to your own garden and calendar. Being together went from a shared globe to friends and visits. And the reason to return went from the weather to a garden you look after.</aside>
 </section>
 
-<!-- 21 learned -->
+<!-- learned + next -->
 <style>
-.learn .grid{display:grid;grid-template-columns:1fr 1fr;gap:64px 96px;align-content:start}
-.learn .pt h3{font-size:36px}.learn .pt p{font-size:26px}
+.learn .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px;align-content:start}
+.learn .pt h3{font-size:34px}.learn .pt p{font-size:25px}
+.learn .nx{margin-top:72px;padding:26px 30px;border-radius:8px;background:var(--g50);font-size:24px;line-height:1.45;color:var(--ink2)}
+.learn .nx b{font-weight:500;color:var(--ink)}
 </style>
-<section class="slide learn body-sl" data-part="4">
+<section class="slide learn body-sl" data-part="3">
 <h2 class="title words" style="margin-top:22px">What I learned.</h2>
+<div>
 <div class="grid">
-<div class="pt" data-in><h3>Decide what the main character is</h3><p>Version 1 had two, and the weather won. Picking the journal made every other choice easier.</p></div>
-<div class="pt" data-in><h3>A reward that grows beats a form</h3><p>A plant you can watch change says “you showed up” without a streak counter.</p></div>
+<div class="pt" data-in><h3>Give people something to do</h3><p>A screen to look at gets checked once. Something that changes brings people back.</p></div>
+<div class="pt" data-in><h3>A reward that grows beats a form</h3><p>A plant says “you showed up” without a streak counter.</p></div>
 <div class="pt" data-in><h3>Private first, social by invitation</h3><p>Feelings are personal. Sharing should be a choice, with people you know.</p></div>
-<div class="pt" data-in><h3>With AI, I became the director</h3><p>I could try a 3D garden, sign-in and live chat in days. My job was judging and cutting.</p></div>
 </div>
-<aside>Four things I learned. First, decide what the main character of the product is. Version 1 had two, and the weather won. Second, a reward that grows works better than a form. A plant says you showed up without a streak counter shaming you. Third, with feelings, private first and social only by invitation. And fourth, building with Claude let me try big things like a 3D garden, sign-in and real-time chat in days, so my role became directing: deciding what to keep and what to cut.</aside>
-</section>
-
-<!-- 22 next -->
-<style>
-.next .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px}
-.next .pt h3{font-size:34px}.next .pt p{font-size:25px}
-</style>
-<section class="slide next body-sl" data-part="4">
-<h2 class="title words" style="margin-top:22px">What comes next.</h2>
-<div class="grid">
-<div class="pt" data-in><h3>Answer the big question</h3><p>Five classmates use it for three days. Then I ask: did it help you notice anything?</p></div>
-<div class="pt" data-in><h3>Open sign-in to everyone</h3><p>Publish the Google sign-in with a privacy policy, so anyone can make friends.</p></div>
-<div class="pt" data-in><h3>Keep it gentle</h3><p>No streak guilt. If you miss days, the garden waits for you.</p></div>
+<p class="nx" data-in><b>Next.</b> Five classmates use it for three days, then I ask: did it help you notice how you feel?</p>
 </div>
-<aside>Next, I want to answer my biggest question properly: five classmates using it for three days, and then asking whether it helped them notice how they feel. I also need to publish the Google sign-in with a privacy policy so anyone can add friends. And I want to keep it gentle: no guilt for missed days, the garden just waits for you.</aside>
+<aside>Three things I learned. First, give people something to do. A screen you only look at gets checked once; something that changes brings you back. Second, a reward that grows works better than a form. Third, with feelings, keep it private first and social only by invitation. Next, I want to test it with five classmates for three days and ask if it actually helped them notice how they feel.</aside>
 </section>
 
 <!-- 23 thanks -->
@@ -587,7 +392,7 @@ body.back{--dir:-1}
 .end .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.08);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .end.open .ph img{transform:none}
 </style>
-<section class="slide end" data-part="4">
+<section class="slide end" data-part="3">
 <p class="logo" data-in>Atmos</p>
 <h2 class="words">Thank you.</h2>
 <div class="links" data-in>
@@ -614,7 +419,7 @@ const fit = () => {
 fit(); addEventListener('resize', fit);
 
 const slides = [...document.querySelectorAll('.slide')];
-const PARTS = ['Intro', 'Version 1', 'Why change', 'Version 2', 'Close'];
+const PARTS = ['Intro', 'Version 1', 'Version 2', 'Close'];
 const progress = document.getElementById('progress');
 const segs = PARTS.map((name, p) => {
   const idx = slides.map((s, i) => +s.dataset.part === p ? i : -1).filter(i => i >= 0);
