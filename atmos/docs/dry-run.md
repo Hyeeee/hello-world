@@ -42,6 +42,11 @@ After:
 
 ![Menus after](img/menus-after.jpg)
 
+### Pull requests
+
+- **#2 (mine): Simplify the Days, Neighbors and Me panels.** Made on a branch, read in Files changed, merged.
+- **#1 (Bruno): Smoother garden, reuse one renderer.** A performance change with no design changes. Tested first by visiting three neighbours and coming back and by changing city three times: no errors, one canvas throughout, plants intact. Merged.
+
 ## What I will leave alone, and why
 
 - **City guide and local plants.** Both are good ideas, but they are content work across dozens of cities. Doing them well needs research on each place. Doing them quickly would mean guessing. They go in the next steps instead of the final week.

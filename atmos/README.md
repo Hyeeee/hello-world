@@ -93,6 +93,9 @@ flowchart LR
 - Week 10 proposal and small experiment: [`../week10/README.md`](../week10/README.md)
 - Dry run, December 7: [`docs/dry-run.md`](docs/dry-run.md)
 - Every change is in the commit history of this folder, with a message saying what changed.
+- Pull requests: #2 simplified the menus after the dry run. #1, from Bruno, keeps one renderer so the garden rebuilds without stalling. I tested it (visiting three neighbours and back, changing city three times) before merging.
+- **Stopping date: December 13, 2026.** After that, only fixes and rehearsal until the presentation on December 14.
+- The version presented on December 14 is tagged [`final-presentation`](https://github.com/Hyeeee/hello-world/releases/tag/final-presentation).
 
 ## AI use
 
@@ -124,6 +127,7 @@ flowchart LR
 
 - **It is not yet shown that it helps people notice how they feel.** The next check is five classmates using it for three days, then asking them.
 - **First-time use is untested.** At the dry run I explained the app before people played.
+- **Performance was measured on one fast PC (by Bruno), not on a phone.**
 - **Google sign-in is in testing mode.** Only people added as testers can sign in with Google. Email-link sign-in works for anyone.
 - **Live visits were tested with two people at a time.**
 - **City look and local plants** follow a general rule, not a designed guide for each city (feedback from the dry run, left for later).
