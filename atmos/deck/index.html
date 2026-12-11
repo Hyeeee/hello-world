@@ -277,33 +277,40 @@ body.back{--dir:-1}
 
 <!-- what I saw -->
 <style>
-.saw .cols{display:grid;grid-template-columns:1fr 1fr;gap:96px}
-.saw .st b{display:block;font-size:110px;font-weight:500;letter-spacing:-.05em;line-height:1}
-.saw .st h3{font-size:28px;font-weight:500;margin:12px 0 4px}
-.saw .st p{font-size:21px;color:var(--mute)}
-.saw .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-.saw .cards{display:flex;flex-direction:column;gap:18px}
-.saw .card{padding:22px 26px;border-radius:10px;background:var(--g50);font-size:24px;line-height:1.4;color:var(--ink2)}
-.saw .card b{font-weight:500;color:var(--ink)}
-.saw .todo{outline:2px dashed var(--r);outline-offset:4px}
+.saw .cols{display:grid;grid-template-columns:1fr 1fr;gap:88px;align-items:start}
+.saw .quotes{display:flex;flex-direction:column;gap:16px}
+.saw .q{padding:22px 26px;border-radius:10px;background:var(--g50);font-size:27px;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.saw .q small{display:block;margin-top:6px;font-size:18px;color:var(--mute2);letter-spacing:0}
+.saw ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.saw li{padding:18px 0;border-top:1px solid var(--line);font-size:24px;line-height:1.4;color:var(--ink2)}
+.saw li b{font-weight:500;color:var(--ink)}
+.saw .chg{margin-top:28px;padding:22px 26px;border-radius:10px;border:1.5px solid var(--ink);font-size:24px;line-height:1.45;color:var(--ink2)}
+.saw .chg b{font-weight:500;color:var(--ink)}
+.saw .how{margin-top:20px;font-size:18px;color:var(--mute2)}
 </style>
-<section class="slide saw body-sl" data-part="3" data-fx="count">
-<h2 class="title words" style="margin-top:22px">What I saw when people used it.</h2>
+<section class="slide saw body-sl" data-part="3">
+<h2 class="title words" style="margin-top:22px">What I saw when four classmates played it.</h2>
 <div class="cols">
-<div><p class="tag" data-in style="margin-bottom:28px">Version 1 · live, September</p>
-<div class="row3">
-<div class="st" data-in><b data-count="36">36</b><h3>Entries</h3><p>Calm the most</p></div>
-<div class="st" data-in><b data-count="12">12</b><h3>Cities</h3><p>NYC to Jeju</p></div>
-<div class="st" data-in><b data-count="22">22</b><h3>“Me too”</h3><p>to strangers</p></div>
-</div></div>
-<div><p class="tag" data-in style="margin-bottom:28px">Version 2 · dry run cards, December 7</p>
-<div class="cards">
-<div class="card todo" data-in><b>[N] cards.</b> [What people did, in their words]</div>
-<div class="card todo" data-in><b>[Quote]</b> [What surprised me]</div>
-<div class="card todo" data-in><b>My one change:</b> [the change, and why]</div>
-</div></div>
+<div>
+<p class="tag" data-in style="margin-bottom:22px">What they said</p>
+<div class="quotes">
+<p class="q" data-in>“It’s a journal, but also a mini game.”</p>
+<p class="q" data-in>“It’s cute.”<small>Said by several people</small></p>
+<p class="q" data-in>“It feels like Animal Crossing.”<small>Bruno · my reference from the start, unprompted</small></p>
 </div>
-<aside>What I saw. Version 1 was live: 36 entries from 12 cities, and 22 Me too reactions. At the dry run, [N] people tried version 2. [Fill in from the cards: what they did, in their words, and the one change I made.]</aside>
+<p class="how" data-in>Dry run, December 7. I explained it briefly first, then watched. No cards; noted from memory.</p>
+</div>
+<div>
+<p class="tag" data-in style="margin-bottom:10px">What they asked for</p>
+<ul data-in>
+<li><b>A guide for each city.</b> How should a specific city look?</li>
+<li><b>Local plants.</b> Plants that grow in that city. (Fan)</li>
+<li><b>Simpler menus.</b> The panels feel busy. (Bruno)</li>
+</ul>
+<p class="chg" data-in><b>My one change: simpler menus.</b> The garden should be the main thing on screen, and busy panels pull attention away from it. City guides and local plants need research per city, so they come next.</p>
+</div>
+</div>
+<aside>At the dry run, about four classmates played it. I explained it briefly first, so nobody got stuck on what to do. Many people were curious about the garden. They said it’s a journal but also a mini game, and that it’s cute. Bruno said it feels like Animal Crossing, which was my reference from the start, so it was nice that it came through on its own. They asked for three things: a guide for how specific cities look, local plants for each city, which was Fan’s idea, and simpler menus, which was Bruno’s. I chose simpler menus as my one change, because the garden should be the main thing on screen. The city ideas need real research per city, so I’m leaving them for next.</aside>
 </section>
 
 <!-- limit + one thing -->
@@ -325,7 +332,7 @@ body.back{--dir:-1}
 <p class="tag"><i style="background:var(--r)"></i>Limit</p>
 <h3 class="big">I haven’t shown that it helps people notice how they feel.</h3>
 <p class="body">I built reasons to come back. Whether naming a mood as weather changes how people feel is still untested. Next: five classmates, three days, then ask.</p>
-<ul><li>Google sign-in is in testing mode, so only added testers can use it</li><li>Live visits were tested with two people at a time</li></ul>
+<ul><li>At the dry run I explained it first, so first-time use is untested</li><li>Google sign-in is in testing mode, so only added testers can use it</li></ul>
 </div>
 <div data-in>
 <p class="tag"><i style="background:var(--grass)"></i>For your project</p>
@@ -334,7 +341,7 @@ body.back{--dir:-1}
 <div class="try"><span>Version 1</span><div class="bar2"><i style="flex:76;background:#D2D2D7"></i><i style="flex:24;background:var(--r)"></i></div><span>~1/4 to do</span></div>
 </div>
 </div>
-<aside>One honest limit: I haven’t shown that it actually helps people notice how they feel. I built reasons to come back, but whether the weather metaphor changes anything is still untested. My next step is five classmates for three days, and then I ask them. Also, Google sign-in is still in testing mode, and live visits were only tested with two people. And one thing you can use: take a screenshot of your main screen and shade the parts that ask people to do something. In my version 1 it was about a quarter. If yours is a small corner, people will look once and leave.</aside>
+<aside>One honest limit: I haven’t shown that it actually helps people notice how they feel. I built reasons to come back, but whether the weather metaphor changes anything is still untested. My next step is five classmates for three days, and then I ask them. Also, I explained it before people played, so I still don’t know if someone can start without help. And Google sign-in is still in testing mode. And one thing you can use: take a screenshot of your main screen and shade the parts that ask people to do something. In my version 1 it was about a quarter. If yours is a small corner, people will look once and leave.</aside>
 </section>
 
 <!-- 23 thanks -->
