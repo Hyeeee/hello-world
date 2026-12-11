@@ -5,27 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos · Hello World final · Marin Chung</title>
 <meta name="description" content="Atmos, version 1 and version 2: from a weather app with a mood to a mood journal that grows a garden. Hello World final by Marin Chung.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet">
 <style>
 /* VOICE  calm, plain, a little warm: a journal that grows
    IDEA   version 1 then version 2, each shown through its real screens
    PICTURE the screens themselves in browser and phone frames, and the live app
    COLOUR  white #FFFFFF, ink #1D1D1F and Apple grays only; monotone
-   TYPE    Jost only, one family for the whole deck
+   TYPE    Pretendard only, one family for the whole deck
    LAYOUT  1920x1080 design px, stretched to fill the window; 96px content padding all round; progress 28px from the edges */
 :root{--p:96px;--bar:63px;--paper:#FFFFFF;--sub:#F1F1EF;--ink:#1D1D1F;--ink2:#48484A;--mute:#6E6E73;--mute2:#86868B;--line:#D2D2D7;--line2:#E5E5EA;--g:#1D1D1F;--g50:#F5F5F7;--g3:#AEAEB2;--r:#D70015;--r50:#FDECEC;--ease:cubic-bezier(.2,.75,.2,1);--swoop:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 body{transition:background .9s var(--swoop)}
 body.night{background:var(--ink)}
 p,h1,h2,h3{margin:0}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
 .night-sheet{position:absolute;inset:0;background:var(--ink);clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--swoop)}
 body.night .night-sheet{clip-path:inset(0 0 0 0)}
-.mono{font-family:'Jost',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
-.eyebrow{font-family:'Jost',sans-serif;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.mono{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
 .night .eyebrow{color:var(--g3)}
 .title{font-size:72px;line-height:1.04;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
 .lede{font-size:34px;line-height:1.35;color:var(--mute)}
@@ -51,13 +50,13 @@ x-w{display:inline-block;white-space:pre}
 .seg.now span{color:var(--ink)}
 .night .seg i{background:rgba(245,245,247,.16)}.night .seg b{background:#F5F5F7}.night .seg.now span{color:#F5F5F7}
 .on-cover .progress,.on-end .progress{opacity:0;pointer-events:none}
-.foot{position:absolute;z-index:30;left:var(--p);right:var(--p);bottom:44px;display:flex;justify-content:space-between;color:var(--mute2);font-family:'Jost',sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;transition:color .6s}
+.foot{position:absolute;z-index:30;left:var(--p);right:var(--p);bottom:44px;display:flex;justify-content:space-between;color:var(--mute2);font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;transition:color .6s}
 .night .foot{color:#86868B}
-.hint{position:absolute;z-index:30;right:120px;top:40px;font-family:'Jost',sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);opacity:0;transition:opacity .6s}
+.hint{position:absolute;z-index:30;right:120px;top:40px;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);opacity:0;transition:opacity .6s}
 .on-cover .hint{opacity:1}
 .notes{position:absolute;z-index:40;left:var(--p);right:var(--p);bottom:90px;background:rgba(29,29,31,.94);color:#F5F5F7;font-size:24px;line-height:1.5;padding:28px 36px;border-radius:6px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
 .notes.on{opacity:1;transform:none}
-.notes b{display:block;font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#AEAEB2;margin-bottom:8px}
+.notes b{display:block;font-family:'Pretendard Variable',Pretendard,sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#AEAEB2;margin-bottom:8px}
 
 /* slides and motion */
 /* content slides: title on top, then a body that keeps the same padding on all four sides */
@@ -125,7 +124,7 @@ body.back{--dir:-1}
 <!-- 1 cover -->
 <style>
 .cover{padding:var(--p)}
-.cover .logo{font-size:44px;font-weight:500;letter-spacing:-.04em}
+.cover .logo{font-family:'Jost',sans-serif;font-size:44px;font-weight:500;letter-spacing:-.04em}
 .cover h1{position:absolute;left:var(--p);top:250px;width:820px;font-size:118px;line-height:.96;font-weight:500;letter-spacing:-.05em}
 .cover h1 em{font-style:normal;color:var(--mute2)}
 .cover .sub{position:absolute;left:var(--p);top:700px;width:700px}
@@ -161,7 +160,7 @@ body.back{--dir:-1}
 .lv .demo-note{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
 </style>
 <section class="slide lv" data-part="0" data-live data-fx="live" data-steps="5">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · live</span></div><iframe data-src="../#demo" title="Atmos version 2, live" allow="autoplay"></iframe></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · live</span></div><iframe data-src="../" title="Atmos version 2, live" allow="autoplay"></iframe></div>
 <div class="side">
 <h2 class="title words">Atmos, live.</h2>
 <ol data-in>
@@ -170,11 +169,11 @@ body.back{--dir:-1}
 <li data-act="mow"><h3>Look after it</h3><p>Grass grows back every day. Mow it for petals.</p></li>
 <li data-act="days"><h3>Days</h3><p>The month at a glance, then the week.</p></li>
 <li data-act="neighbors"><h3>Neighbors</h3><p>Gardens of people who chose to share.</p></li>
-<li data-act="visit"><h3>Visit</h3><p>Fly to a neighbor’s island and say hi.</p></li>
+<li data-act="visit"><h3>Visit</h3><p>Fly to a friend’s island and say hi.</p></li>
 </ol>
-<p class="demo-note" data-in>Live app · sample month of my entries · nothing is saved</p>
+<p class="demo-note" data-in>Live app · my real garden</p>
 </div>
-<aside>This is the real app, running with a sample month of entries so nothing I do is saved. This is my garden: every plant is one day’s mood. Drag to turn it, tap a plant to read that day. To check in, I pick the weather inside, answer one question, and a plant grows. The grass grows back every day, so there’s always something small to do. Days shows the month. Neighbors are people who chose to share, and I can fly over and visit them, walk around, chat and leave a letter.</aside>
+<aside>This is the real app, signed in as me, so this is my actual garden. Every plant is one day’s mood. Drag to turn it, tap a plant to read that day. To check in, I pick the weather inside, answer one question, and a plant grows. The grass grows back every day, so there’s always something small to do. Days shows the month. Neighbors are people who chose to share, and I can fly over and visit them, walk around, chat and leave a letter.</aside>
 </section>
 
 <!-- too static -->
@@ -350,7 +349,7 @@ body.back{--dir:-1}
 .end .links a{display:flex;gap:32px;align-items:baseline;color:var(--ink);text-decoration:none;font-size:34px;letter-spacing:-.02em}
 .end .links a span{width:170px;font-size:22px;color:var(--mute2);flex:none}
 .end .links a:hover{text-decoration:underline;text-underline-offset:6px}
-.end .logo{position:absolute;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
+.end .logo{font-family:'Jost',sans-serif;position:absolute;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
 .end .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:700px;border-radius:6px;overflow:hidden;background:var(--sky);margin:0}
 .end .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.08);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .end.open .ph img{transform:none}
@@ -436,8 +435,6 @@ function loadLive(sl) {
         if (e.key === 'PageDown' || (!field && e.key === 'ArrowRight')) { e.preventDefault(); nextK(); }
         else if (e.key === 'PageUp' || (!field && e.key === 'ArrowLeft')) { e.preventDefault(); prevK(); }
       });
-      // neighbours from the real public feed, read only
-      setTimeout(() => { try { w.eval(`rpc('feed_v2',{p_device:'00000000-0000-4000-8000-000000000000',p_limit:150}).then(r=>{ S.posts=(r||[]).map(mapRow); S.feedLoaded=true; if(!S.flow&&!S.visit) render(); }).catch(()=>{})`); } catch (_) {} }, 1200);
       if (sl.dataset.at) setTimeout(() => FX.live.step(+sl.dataset.at, sl), 2500);
     } catch (_) {}
   }, { once: true });
@@ -448,7 +445,7 @@ const LIVE = {
   days: `if(S.mowing) exitMow(); if(S.flow) closeFlow(); if(S.visit) goHome(); setTimeout(()=>{ const b=document.querySelector('[data-tab=days]'); b&&b.click(); },S.visit?2600:100);`,
   neighbors: `if(S.mowing) exitMow(); if(S.flow) closeFlow(); if(S.visit) goHome(); setTimeout(()=>{ const b=document.querySelector('[data-tab=globe]'); b&&b.click(); },S.visit?2600:100);`,
   mow: `if(S.flow) closeFlow(); closeLayer(); if(S.visit) goHome(); S.tab='today'; render(); setTimeout(()=>{ if(!S.mowing) enterMow(); },S.visit?2600:300);`,
-  visit: `if(S.mowing) exitMow(); if(S.flow) closeFlow(); closeLayer(); S.tab='today'; render(); setTimeout(()=>{ const n=neighbors(); if(n.length) goVisit(n[0].key); },500);`
+  visit: `if(S.mowing) exitMow(); if(S.flow) closeFlow(); closeLayer(); S.tab='today'; render(); setTimeout(()=>{ const f=(FR.list||[]).find(x=>x.status==='friend'); const n=neighbors(); const k=f?(f.last_post?friendKey(f.last_post):'fr:'+f.user_id):(n[0]&&n[0].key); if(k) goVisit(k); },500);`
 };
 FX.live = {
   step(k, sl) {
