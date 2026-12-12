@@ -353,7 +353,7 @@ function labelSprite(text) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false })); sp.scale.set(w / 84 * .62, .62, 1); sp.renderOrder = 10; return sp;
 }
-function setNeighbors(list) {
+function setNeighbors(list) { if (S && S.bare) return;
   if (!S) return; S.nbList = list || [];
   for (const n of S.isles) S.scene.remove(n.obj); S.isles = [];
   const K = Math.max(1, S.R / 7.2);

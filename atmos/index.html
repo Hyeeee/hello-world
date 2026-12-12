@@ -1375,7 +1375,7 @@ function labelSprite(text) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false })); sp.scale.set(w / 84 * .62, .62, 1); sp.renderOrder = 10; return sp;
 }
-function setNeighbors(list) {
+function setNeighbors(list) { if (S && S.bare) return;
   if (!S) return; S.nbList = list || [];
   for (const n of S.isles) S.scene.remove(n.obj); S.isles = [];
   const K = Math.max(1, S.R / 7.2);
@@ -2598,7 +2598,7 @@ const RT={chs:[],me:null,last:'',lastT:0,timer:0,peers:new Map(),keys:''};
 function rtId(){ return RT.me||(RT.me=Math.random().toString(36).slice(2,10)); }
 function chName(key){ let h=7; for(const c of key) h=(h*31+c.charCodeAt(0))|0; return 'atmos-g-'+(h>>>0).toString(36); }
 function myGardenKeys(){ const ks=new Set(); for(const p of S.posts||[]) if(isMe(p)) ks.add(personKey(p)); for(const p of S.local||[]) if(!p.private) ks.add(personKey({...p,nick:p.nick||SET.nick})); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
-async function rtJoin(keys,host){ const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
+async function rtJoin(keys,host){ if(S.showcase) return; const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
   let c; try{ c=await authClient(); }catch(e){ return; }
   const meta={id:rtId(),acct:myAcct(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
   for(const k of keys){ const ch=c.channel(chName(k),{config:{broadcast:{self:false},presence:{key:meta.id}}});
