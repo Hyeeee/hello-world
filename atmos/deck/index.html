@@ -178,65 +178,53 @@ body.back{--dir:-1}
 <aside>This is the real app, signed in as me, so this is my actual garden. Every plant is one day’s mood. Drag to turn it, tap a plant to read that day. To check in, I pick the weather inside, answer one question, and a plant grows. The grass grows back every day, so there’s always something small to do. Days shows the month. Neighbors are people who chose to share, and I can fly over and visit them, walk around, chat and leave a letter.</aside>
 </section>
 
-<!-- too static -->
+<!-- version choices -->
 <style>
-.prob .browser{position:relative;max-width:960px}
-.prob .hl{position:absolute;top:44px;bottom:0;right:0;width:23.6%;box-shadow:inset 0 0 0 4px var(--r);border-radius:0 0 12px 0;opacity:0;transition:opacity .6s var(--ease)}
-.prob .dim{position:absolute;top:44px;bottom:0;left:0;right:23.6%;background:rgba(255,255,255,.6);opacity:0;transition:opacity .6s var(--ease)}
-.prob[data-at="1"] .hl,.prob[data-at="1"] .dim{opacity:1}
-.ratio{margin-top:8px}
-.ratio .bar2{display:flex;height:16px;border-radius:8px;overflow:hidden}
-.ratio .bar2 i{display:block}
-.ratio .lg{display:flex;justify-content:space-between;margin-top:12px;font-size:20px;color:var(--mute)}
-.ratio .lg b{color:var(--ink);font-weight:500}
+.vc .two{grid-template-columns:minmax(0,1fr) 640px;gap:88px}
+.vc .browser{max-width:1000px}
+.vc ol{margin:0;padding:0;list-style:none;counter-reset:m}
+.vc li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:26px 0}
+.vc li+li{border-top:1px solid var(--line)}
+.vc li::before{content:counter(m,decimal-leading-zero);color:var(--mute2);font-size:22px;padding-top:6px}
+.vc li b{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em;color:var(--ink);line-height:1.25}
+.vc li small{display:block;font-size:22px;line-height:1.4;color:var(--mute);margin-top:6px}
 </style>
-<section class="slide prob body-sl" data-part="1" data-steps="1">
-<h2 class="title words" style="margin-top:22px;font-size:64px">The choice that mattered: from looking to doing.</h2>
+<section class="slide vc body-sl" data-part="1">
+<h2 class="title words" style="margin-top:22px">Version 1 · September: a weather app with a mood.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt=""></div><i class="dim"></i><i class="hl"></i></div>
-<div class="side">
-<div class="ratio" data-in><div class="bar2"><i style="flex:76;background:var(--line)"></i><i style="flex:24;background:var(--r)"></i></div><div class="lg"><span><b>~3/4</b> to look at</span><span><b>~1/4</b> to do</span></div></div>
-<div class="pt" data-in><h3>Version 1, September</h3><p>A weather app with a mood panel. 36 entries from 12 cities, but mostly things to look at.</p></div>
-<div class="pt" data-in><h3>One action, then done</h3><p>Post a mood and it becomes one dot among strangers.</p></div>
-<div class="pt" data-in><h3>No reason to come back</h3><p>Nothing changed while you were away, and nothing was waiting for you.</p></div>
-</div>
-</div>
-<aside>The choice that mattered most came from version 1. In September I built Atmos as a weather app with a small mood panel. People tried it, 36 entries from 12 cities. But about three quarters of the screen was for looking at, and only this small panel asked you to do anything. You post once and you’re done. Nothing changes while you’re away, so there’s no reason to come back, and for a journal, coming back is the whole point.</aside>
-</section>
-
-<!-- flip -->
-<style>
-.flip .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:96px;align-items:start}
-.flip .big{font-size:60px;line-height:1.1;font-weight:500;letter-spacing:-.035em}
-.flip .big span{color:var(--mute2)}
-.flip ol{margin:0;padding:0;list-style:none;counter-reset:m}
-.flip li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:22px 0;border-top:1px solid var(--line);font-size:28px}
-.flip li:last-child{border-bottom:1px solid var(--line)}
-.flip li::before{content:counter(m,decimal-leading-zero);color:var(--mute2);font-size:22px;padding-top:4px}
-.flip li small{display:block;font-size:21px;color:var(--mute);margin-top:4px}
-</style>
-<section class="slide flip body-sl" data-part="1">
-<h2 class="title words" style="margin-top:22px">So version 2 is built around doing.</h2>
-<div class="wrap">
-<div><p class="big" data-in><span>Version 1:</span> look at the weather, post once. <span>Version 2:</span> your mood grows something, and it keeps changing.</p><p class="care" data-in style="margin-top:48px;padding:24px 28px;border-radius:8px;background:var(--g50);font-size:22px;line-height:1.45;color:var(--ink2)"><b style="font-weight:500;color:var(--ink)">Alternative I dropped.</b> Keep the globe and add a streak counter. Streaks reward the habit, not the feeling, and missing a day feels like failing.</p></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"></div></div>
 <ol data-in>
-<li><div>The garden is the whole screen<small>Your days are the main thing you see.</small></div></li>
-<li><div>Every check-in changes it<small>A new plant appears right away.</small></div></li>
-<li><div>Something to do every day<small>Grass grows back, plants need water, fruit ripens.</small></div></li>
-<li><div>A reason to visit friends<small>Walk around their garden, chat, leave a letter.</small></div></li>
+<li><div><b>Weather first</b><small>Live weather and a globe filled most of the screen.</small></div></li>
+<li><div><b>Mood as a side panel</b><small>Pick a mood, write a line, it becomes a dot on a shared globe.</small></div></li>
+<li><div><b>People tried it</b><small>36 entries from 12 cities, 22 “Me too” reactions.</small></div></li>
+<li><div><b>But nothing to come back to</b><small>Mostly things to look at. Post once, and you’re done.</small></div></li>
 </ol>
 </div>
-<aside>So for version 2 I chose doing over looking. The garden is the whole screen. Every check-in changes it right away. There’s something small to do each day. And there’s a reason to visit friends. I considered keeping the globe and adding streaks, but streaks reward the habit, not the feeling, so I chose a garden that grows instead.</aside>
+<aside>The choice that mattered came from version 1. In September I built Atmos weather first: live weather and a globe filled most of the screen, and the mood was a side panel where you picked a mood and wrote a line. People tried it, 36 entries from 12 cities. But it was mostly things to look at. You post once and you’re done, and nothing changes while you’re away, so there’s no reason to come back. For a journal, coming back is the whole point.</aside>
+</section>
+
+<section class="slide vc body-sl" data-part="1">
+<h2 class="title words" style="margin-top:22px">Version 2 · December: a journal that grows a garden.</h2>
+<div class="two">
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"></div></div>
+<ol data-in>
+<li><div><b>The garden is the whole screen</b><small>Your days are the main thing you see.</small></div></li>
+<li><div><b>Every check-in changes it</b><small>A new plant appears right away.</small></div></li>
+<li><div><b>Something to do every day</b><small>Grass grows back, plants need water, fruit ripens.</small></div></li>
+<li><div><b>A reason to visit friends</b><small>Walk around their garden, chat, leave a letter.</small></div></li>
+</ol>
+</div>
+<aside>So version 2 is built around doing instead of looking. The garden is the whole screen, so your own days are the main thing you see. Every check-in changes it right away. There is something small to do every day: grass grows back, plants need water, fruit ripens. And there is a reason to visit friends. I also considered keeping the globe and adding a streak counter, but streaks reward the habit, not the feeling, so I chose a garden that grows.</aside>
 </section>
 
 <!-- system map -->
 <style>
 .sys .map{display:grid;grid-template-columns:1.15fr 150px 1.25fr 150px .9fr;align-items:stretch;margin-top:8px}
-.sys .bx{border:1.5px solid var(--ink);border-radius:14px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.sys .bx{background:rgba(255,255,255,.78);border-radius:18px;padding:26px 28px;box-shadow:0 18px 50px -30px rgba(23,40,77,.35);display:flex;flex-direction:column;gap:14px}
 .sys .bx h3{font-size:30px;font-weight:500;letter-spacing:-.02em}
 .sys .bx .where{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
 .sys .bx ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.sys .bx li{font-size:21px;line-height:1.35;color:var(--ink2);padding:12px 14px;border-radius:8px;background:var(--g50)}
+.sys .bx li{font-size:21px;line-height:1.35;color:var(--ink2);padding:12px 14px;border-radius:10px;background:#EEF3FA}
 .sys .bx li b{font-weight:500;color:var(--ink)}
 .sys .ar{display:flex;flex-direction:column;justify-content:center;gap:28px;padding:0 10px}
 .sys .ar p{font-size:17px;line-height:1.3;color:var(--mute);text-align:center;position:relative;padding-bottom:14px}
@@ -270,75 +258,67 @@ body.back{--dir:-1}
 <div class="bx"><span class="where">GitHub → Netlify</span><h3>Hosting</h3></div>
 </div>
 </div>
-<p class="note" data-in><b>No AI runs while people use it.</b> Claude helped me write the code while I built it.</p>
 </div>
-<aside>Here’s how it works. Everything you see runs in your browser: one HTML file, a three.js garden built from your entries, and sound made in code. Supabase is the server: it stores entries, friends and letters, handles Google sign-in, and its realtime channels let people in the same garden see each other move and chat. Private entries stay in your account. Weather comes from Open-Meteo, and the page is hosted on Netlify from GitHub. No AI model runs while someone uses it. I used Claude to help write the code.</aside>
+<aside>Here’s how it works. Everything you see runs in your browser: one HTML file, a three.js garden built from your entries, and sound made in code. Supabase is the server: it stores entries, friends and letters, handles Google sign-in, and its realtime channels let people in the same garden see each other move and chat. Private entries stay in your account. Weather comes from Open-Meteo, and the page is hosted on Netlify from GitHub. </aside>
 </section>
 
 <!-- what I saw -->
 <style>
-.saw .cols{display:grid;grid-template-columns:1fr 1fr;gap:88px;align-items:start}
-.saw .quotes{display:flex;flex-direction:column;gap:16px}
-.saw .q{padding:22px 26px;border-radius:10px;background:var(--g50);font-size:27px;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
-.saw .q small{display:block;margin-top:6px;font-size:18px;color:var(--mute2);letter-spacing:0}
-.saw ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
-.saw li{padding:18px 0;border-top:1px solid var(--line);font-size:24px;line-height:1.4;color:var(--ink2)}
-.saw li b{font-weight:500;color:var(--ink)}
-.saw .chg{margin-top:28px;padding:22px 26px;border-radius:10px;border:1.5px solid var(--ink);font-size:24px;line-height:1.45;color:var(--ink2)}
-.saw .chg b{font-weight:500;color:var(--ink)}
-.saw .how{margin-top:20px;font-size:18px;color:var(--mute2)}
+.saw .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:stretch}
+.saw .box{background:rgba(255,255,255,.78);border-radius:18px;padding:30px 32px 32px;box-shadow:0 18px 50px -30px rgba(23,40,77,.35);display:flex;flex-direction:column;gap:12px}
+.saw .box .hd{display:flex;gap:16px;align-items:baseline;margin-bottom:8px}
+.saw .box .hd span{font-size:20px;color:var(--mute2);font-variant-numeric:tabular-nums}
+.saw .box .hd h3{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.saw .it{padding:18px 22px;border-radius:12px;background:#EEF3FA;font-size:25px;line-height:1.35;color:var(--ink)}
+.saw .it small{display:block;margin-top:4px;font-size:18px;color:var(--mute2)}
+.saw .it b{font-weight:600}
+.saw .it.chg{background:var(--ink);color:#fff;margin-top:auto}
+.saw .it.chg small{color:#BFD0EA;font-size:19px;line-height:1.45}
+.saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
 <section class="slide saw body-sl" data-part="3">
 <h2 class="title words" style="margin-top:22px">What I saw when four classmates played it.</h2>
-<div class="cols">
 <div>
-<p class="tag" data-in style="margin-bottom:22px">What they said</p>
-<div class="quotes">
-<p class="q" data-in>“It’s a journal, but also a mini game.”</p>
-<p class="q" data-in>“It’s cute.”<small>Said by several people</small></p>
-<p class="q" data-in>“It feels like Animal Crossing.”<small>Bruno · my reference from the start, unprompted</small></p>
+<div class="cols">
+<div class="box" data-in>
+<div class="hd"><span>01</span><h3>What they said</h3></div>
+<p class="it">“It’s a journal, but also a mini game.”</p>
+<p class="it">“It’s cute.”<small>Said by several people</small></p>
+<p class="it">“It feels like Animal Crossing.”<small>Bruno · my reference from the start, unprompted</small></p>
+</div>
+<div class="box" data-in>
+<div class="hd"><span>02</span><h3>What they asked for</h3></div>
+<p class="it"><b>A guide for each city</b><small>How should a specific city look?</small></p>
+<p class="it"><b>Local plants</b><small>Plants that grow in that city (Fan)</small></p>
+<p class="it"><b>Simpler menus</b><small>The panels feel busy (Bruno)</small></p>
+<p class="it chg"><b>My one change: simpler menus</b><small>The garden should be the main thing on screen. City guides and local plants need research per city, so they come next.</small></p>
+</div>
 </div>
 <p class="how" data-in>Dry run, December 7. I explained it briefly first, then watched. No cards; noted from memory.</p>
-</div>
-<div>
-<p class="tag" data-in style="margin-bottom:10px">What they asked for</p>
-<ul data-in>
-<li><b>A guide for each city.</b> How should a specific city look?</li>
-<li><b>Local plants.</b> Plants that grow in that city. (Fan)</li>
-<li><b>Simpler menus.</b> The panels feel busy. (Bruno)</li>
-</ul>
-<p class="chg" data-in><b>My one change: simpler menus.</b> The garden should be the main thing on screen, and busy panels pull attention away from it. City guides and local plants need research per city, so they come next.</p>
-</div>
 </div>
 <aside>At the dry run, about four classmates played it. I explained it briefly first, so nobody got stuck on what to do. Many people were curious about the garden. They said it’s a journal but also a mini game, and that it’s cute. Bruno said it feels like Animal Crossing, which was my reference from the start, so it was nice that it came through on its own. They asked for three things: a guide for how specific cities look, local plants for each city, which was Fan’s idea, and simpler menus, which was Bruno’s. I chose simpler menus as my one change, because the garden should be the main thing on screen. The city ideas need real research per city, so I’m leaving them for next.</aside>
 </section>
 
 <!-- limit + one thing -->
 <style>
-.lim .cols{display:grid;grid-template-columns:1fr 1fr;gap:96px}
-.lim h3.big{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.15;margin:20px 0 22px}
-.lim p.body{font-size:25px;line-height:1.5;color:var(--ink2)}
-.lim ul{margin:26px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
-.lim li{font-size:21px;color:var(--mute);padding-left:22px;position:relative}
-.lim li::before{content:'';position:absolute;left:0;top:12px;width:8px;height:8px;border-radius:50%;background:var(--line)}
-.lim .try{margin-top:30px;display:flex;gap:16px;align-items:center}
-.lim .try .bar2{flex:1;display:flex;height:16px;border-radius:8px;overflow:hidden}
-.lim .try span{font-size:19px;color:var(--mute)}
+.saw .it.big{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.saw .it.big small{font-weight:400;letter-spacing:0;font-size:20px;line-height:1.45;margin-top:8px}
 </style>
-<section class="slide lim body-sl" data-part="4">
+<section class="slide lim saw body-sl" data-part="4">
 <h2 class="title words" style="margin-top:22px">One honest limit. One thing you can use.</h2>
+<div>
 <div class="cols">
-<div data-in>
-<p class="tag"><i style="background:var(--r)"></i>Limit</p>
-<h3 class="big">I haven’t shown that it helps people notice how they feel.</h3>
-<p class="body">I built reasons to come back. Whether naming a mood as weather changes how people feel is still untested. Next: five classmates, three days, then ask.</p>
-<ul><li>At the dry run I explained it first, so first-time use is untested</li><li>Google sign-in is in testing mode, so only added testers can use it</li></ul>
+<div class="box" data-in>
+<div class="hd"><span>01</span><h3>One honest limit</h3></div>
+<p class="it big">I haven’t shown that it helps people notice how they feel.<small>Next: five classmates use it for three days, then I ask them.</small></p>
+<p class="it"><b>First-time use is untested</b><small>I explained it before people played at the dry run.</small></p>
+<p class="it"><b>Google sign-in is in testing mode</b><small>Only added testers can sign in with Google.</small></p>
 </div>
-<div data-in>
-<p class="tag"><i style="background:var(--grass)"></i>For your project</p>
-<h3 class="big">Shade the parts of your main screen that ask people to do something.</h3>
-<p class="body">If it’s a small corner, people will look once and leave. Give them something that changes when they come back.</p>
-<div class="try"><span>Version 1</span><div class="bar2"><i style="flex:76;background:var(--line)"></i><i style="flex:24;background:var(--r)"></i></div><span>~1/4 to do</span></div>
+<div class="box" data-in>
+<div class="hd"><span>02</span><h3>One thing you can use</h3></div>
+<p class="it big">Shade the parts of your main screen that ask people to do something.<small>If it’s a small corner, people look once and leave.</small></p>
+<p class="it chg"><b>Version 1: about a quarter</b><small>Version 2: the whole garden is something to do.</small></p>
+</div>
 </div>
 </div>
 <aside>One honest limit: I haven’t shown that it actually helps people notice how they feel. I built reasons to come back, but whether the weather metaphor changes anything is still untested. My next step is five classmates for three days, and then I ask them. Also, I explained it before people played, so I still don’t know if someone can start without help. And Google sign-in is still in testing mode. And one thing you can use: take a screenshot of your main screen and shade the parts that ask people to do something. In my version 1 it was about a quarter. If yours is a small corner, people will look once and leave.</aside>
@@ -361,10 +341,9 @@ body.back{--dir:-1}
 <p class="logo" data-in>Atmos</p>
 <h2 class="words">Thank you.</h2>
 <div class="links" data-in>
-<a href="https://serene-pegasus-cd10d3.netlify.app/" target="_blank" rel="noopener"><span>Version 2</span>serene-pegasus-cd10d3.netlify.app</a>
 <a href="https://atmos-cd-347fa3dcbb.netlify.app/" target="_blank" rel="noopener"><span>Version 1</span>atmos-cd-347fa3dcbb.netlify.app</a>
+<a href="https://serene-pegasus-cd10d3.netlify.app/" target="_blank" rel="noopener"><span>Version 2</span>serene-pegasus-cd10d3.netlify.app</a>
 <a href="https://github.com/Hyeeee/hello-world/tree/main/atmos" target="_blank" rel="noopener"><span>Code</span>github.com/Hyeeee/hello-world</a>
-<p class="cred" style="margin-top:22px;font-size:18px;line-height:1.5;color:var(--mute2)">Code written with Claude, every choice mine. Built on three.js, Supabase, Open-Meteo, Netlify, and the Jost and Pretendard typefaces.</p>
 </div>
 <figure class="ph" data-in><iframe class="spin" data-src="../#showcase" title="The garden, turning" tabindex="-1" aria-hidden="true"></iframe></figure>
 <aside>Thank you. Both versions are live, so you can try them on your phone right now. I’m happy to take questions.</aside>
