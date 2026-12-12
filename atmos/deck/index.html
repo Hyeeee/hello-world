@@ -545,9 +545,9 @@ go(fromHash());
 // version slides: the real apps, scaled from a 1440×900 window, loaded when their slide opens
 document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('iframe'), sl=vp.closest('.slide');
   const fit=()=>{ f.style.transform=`scale(${vp.clientWidth/1440})`; }; fit(); addEventListener('resize',fit);
-  const load=()=>{ if(f.src) return; f.src=f.dataset.src; f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
+  const load=()=>{ if(f.getAttribute('src')) return; f.src=f.dataset.src; setTimeout(()=>f.classList.add('ready'),2600); f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
     try{ const w=f.contentWindow; w.addEventListener('keydown',e=>{ const field=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'); if(e.key==='PageDown'||(!field&&e.key==='ArrowRight')){e.preventDefault();nextK();} else if(e.key==='PageUp'||(!field&&e.key==='ArrowLeft')){e.preventDefault();prevK();} }); }catch(_){} },{once:true}); };
-  new MutationObserver(()=>{ if(sl.classList.contains('open')) load(); }).observe(sl,{attributes:true,attributeFilter:['class']}); });
+  new MutationObserver(()=>{ if(sl.classList.contains('open')) load(); }).observe(sl,{attributes:true,attributeFilter:['class']}); if(sl.classList.contains('open')) load(); });
 // sound only on the live demo slide
 { const lv=document.querySelector('.slide.lv'), lf=lv&&lv.querySelector('iframe');
   const tell=()=>{ try{ lf&&lf.contentWindow&&lf.contentWindow.postMessage({atmosSound:lv.classList.contains('open')},location.origin); }catch(_){} };
