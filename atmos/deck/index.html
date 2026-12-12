@@ -21,6 +21,7 @@ body{transition:background .9s var(--swoop)}
 body.night{background:var(--ink)}
 p,h1,h2,h3{margin:0}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:radial-gradient(120% 100% at 72% 28%,#F5F9FE 0%,#E4EDF9 55%,#D2E1F4 100%)}
+.stage::before{content:'';position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:radial-gradient(120% 100% at 72% 70%,#FFF0E2 0%,#FCDFD0 40%,#EFD2DD 72%,#D9D3EC 100%);animation:dusk 16s ease-in-out 1.2s forwards}
 .night-sheet{position:absolute;inset:0;background:var(--ink);clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--swoop)}
 body.night .night-sheet{clip-path:inset(0 0 0 0)}
 .mono{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
@@ -124,6 +125,10 @@ body.back{--dir:-1}
 <!-- 1 cover -->
 <style>
 .cover{padding:var(--p);background:radial-gradient(120% 90% at 78% 45%,#EAF2FC 0%,#CFE0F5 45%,#B7CFEE 100%);color:#17284D}
+.cover::before{content:'';position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:radial-gradient(120% 95% at 74% 62%,#FFE6C8 0%,#FBCDB6 32%,#E8BCC9 58%,#B9B9DD 100%)}
+.cover::before{animation:dusk 16s ease-in-out 1.2s forwards}
+@keyframes dusk{to{opacity:1}}
+.cover>*{z-index:1}.cover .logo{position:relative}
 .cover .logo{color:#17284D;font-family:'Jost',sans-serif;font-size:44px;font-weight:500;letter-spacing:-.04em}
 .cover h1{color:#17284D;position:absolute;left:var(--p);top:360px;width:820px;font-size:118px;line-height:.96;font-weight:700;letter-spacing:-.05em}
 .cover h1 em{font-style:normal;color:var(--mute2)}
@@ -180,8 +185,8 @@ body.back{--dir:-1}
 
 <!-- version choices -->
 <style>
-.vc .two{grid-template-columns:minmax(0,1fr) 640px;gap:88px}
-.vc .browser{max-width:1000px}
+.vc .two{grid-template-columns:1030px minmax(0,1fr);gap:60px;align-items:center;margin-top:16px}
+.vc .browser{width:100%}
 .vc ol{margin:0;padding:0;list-style:none;counter-reset:m}
 .vc li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:26px 0}
 .vc li+li{border-top:1px solid var(--line)}
