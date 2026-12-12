@@ -975,6 +975,13 @@ html.showcase body *{visibility:hidden!important}
 html.showcase #gcv{visibility:visible!important;pointer-events:none}
 html.showcase #gwrap{background:transparent!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border-radius:0!important;transform:none!important;z-index:1}
 html.showcase #gcv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+
+/* desktop: keep the check-in clear of the top menu, even in short windows */
+@media (min-width:1000px){
+  .flow.ck{align-items:flex-start;padding:96px 24px 24px}
+  .flow.ck .flow-in{height:min(720px,calc(100dvh - 120px))!important;margin:0 auto}
+  .flow.ck .flow-in{margin-top:max(0px,calc((100dvh - 120px - min(720px,calc(100dvh - 120px)))/2))}
+}
 </style>
 </head>
 <body>

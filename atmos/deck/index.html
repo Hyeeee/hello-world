@@ -154,6 +154,7 @@ body.back{--dir:-1}
 .lv .side .title{font-size:60px}
 .lv ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .lv li{padding:20px 0 22px;border-top:1px solid var(--line);cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
+.lv ol{counter-reset:lv}.lv li{counter-increment:lv;display:grid;grid-template-columns:56px 1fr;column-gap:0}.lv li::before{content:counter(lv,decimal-leading-zero);grid-row:1 / span 2;font-size:22px;color:var(--mute2);padding-top:7px;font-variant-numeric:tabular-nums}.lv li h3,.lv li p{grid-column:2}
 .lv li:last-child{border-bottom:1px solid var(--line)}
 .lv li h3{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
 .lv li p{font-size:23px;line-height:1.4;color:var(--mute);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s var(--ease),margin .6s var(--ease)}
@@ -173,7 +174,6 @@ body.back{--dir:-1}
 <li data-act="neighbors"><h3>Neighbors</h3><p>Gardens of people who chose to share.</p></li>
 <li data-act="visit"><h3>Visit</h3><p>Fly to a friend’s island and say hi.</p></li>
 </ol>
-<p class="demo-note" data-in>Live app · my real garden</p>
 </div>
 <aside>This is the real app, signed in as me, so this is my actual garden. Every plant is one day’s mood. Drag to turn it, tap a plant to read that day. To check in, I pick the weather inside, answer one question, and a plant grows. The grass grows back every day, so there’s always something small to do. Days shows the month. Neighbors are people who chose to share, and I can fly over and visit them, walk around, chat and leave a letter.</aside>
 </section>
