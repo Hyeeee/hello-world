@@ -1927,10 +1927,10 @@ function globeHTML(){
   const nb=neighbors(), cw=curWx(), sky=cw?SKY_WORD[cw.cond]:'the same sky';
   const v=S.nbView==='friends'?'friends':'gardens';
   const head=`<header class="ph"><h1>Neighbors</h1><span class="lbl">${nb.length} gardens · ${nb.filter(n=>n.same).length} under ${esc(sky)} right now</span></header>${subTabs('nbView',[['gardens','Gardens'],['friends','Friends']],v)}`;
-  if(v==='friends') return `<div class="cols one"><div class="col-a">${head}${friendsHTML()}</div></div>`;
+  if(v==='friends') return `<div class="cols one wide"><div class="col-a">${head}${friendsHTML()}</div></div>`;
   const op=S.nbOpen&&nb.find(n=>n.key===S.nbOpen);
-  if(op) return `<div class="cols one"><div class="col-a"><header class="ph"><button class="back-link" data-back="nb">${ICO.back}<span>Neighbors</span></button><div class="nb-head"><div><h1>${esc(op.nick||'someone')}</h1><span class="lbl">${esc(op.place||'')} · ${op.posts.length} plant${op.posts.length===1?'':'s'}</span></div><button class="btn nb-visit" data-visit="${esc(op.key)}">Visit ${ICO.arrow}</button></div></header><div class="list">${op.posts.map(feedCardHTML).join('')}</div></div></div>`;
-  return `<div class="cols one"><div class="col-a">${head}
+  if(op) return `<div class="cols one wide"><div class="col-a"><header class="ph"><button class="back-link" data-back="nb">${ICO.back}<span>Neighbors</span></button><div class="nb-head"><div><h1>${esc(op.nick||'someone')}</h1><span class="lbl">${esc(op.place||'')} · ${op.posts.length} plant${op.posts.length===1?'':'s'}</span></div><button class="btn nb-visit" data-visit="${esc(op.key)}">Visit ${ICO.arrow}</button></div></header><div class="list">${op.posts.map(feedCardHTML).join('')}</div></div></div>`;
+  return `<div class="cols one wide"><div class="col-a">${head}
     <div class="nb-list">${nb.map(n=>`<div class="card nb nb-row" data-nbopen="${esc(n.key)}" role="button" tabindex="0"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div><button class="btn nb-visit" data-visit="${esc(n.key)}">Visit ${ICO.arrow}</button></div>`).join('')||'<p class="mut" style="padding:8px">No gardens yet.</p>'}</div>
   </div></div>`;
 }
