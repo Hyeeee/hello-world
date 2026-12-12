@@ -970,7 +970,7 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
 .card.nb.on{box-shadow:inset 0 0 0 2px #141414}
 .nb-row{display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px}.nb-row .nb-moods{flex:none;min-width:96px}.nb-row .nb-t{flex:1;min-width:0}.nb-row .nb-t b{display:block}.nb-row .nb-visit{height:40px;padding:0 16px}
 
-/* #showcase: only the garden, turning, on a transparent page (used on the deck cover) */
+/* #showcase: only your own garden (real data), turning, on a transparent page (used on the deck cover) */
 html.showcase,html.showcase body{background:transparent!important}
 html.showcase body *{visibility:hidden!important}
 html.showcase #gcv{visibility:visible!important;pointer-events:none}
@@ -3143,7 +3143,7 @@ async function startSupabase(){
 
 /* =============================== boot =============================== */
 if(location.hash==='#showcase'){ S.showcase=true; document.documentElement.classList.add('showcase'); }
-if(location.hash==='#demo'||location.hash==='#showcase'){                       // sample month for presenting the reports; nothing is saved
+if(location.hash==='#demo'){                       // sample month for presenting the reports; nothing is saved
   S.demo=true; const out=[]; const now=new Date(); const start=new Date(now.getFullYear(),now.getMonth()-1,1);
   const T=['Coffee on the fire escape before anyone else was up.','Crit went better than I expected. Small win.','Rain all afternoon. Stayed in and sketched.','Couldn’t focus. Everything felt a bit far away.','Missed home today. Called mom on the walk back.','Studio was empty after class. Made tea and fixed the type on my poster.','Long day, too many tabs open in my head.','Walked the High Line at sunset with Jun.','Deadline panic. Then it was fine.','Quiet morning at the library on 23rd.'];
   const M=['calm','radiant','cozy','foggy','blue','cozy','stormy','radiant','stormy','calm'], C=['partly','clear','rain','fog','rain','cloudy','cloudy','clear','storm','partly'];
