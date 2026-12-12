@@ -200,7 +200,7 @@ body.back{--dir:-1}
 <section class="slide vc body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Version 1: an app to look at.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp vlive"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"><iframe data-src="https://atmos-cd-347fa3dcbb.netlify.app/" title="Atmos version 1, live" loading="eager"></iframe></div></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp vlive"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"><iframe data-live="https://atmos-cd-347fa3dcbb.netlify.app/" title="Atmos version 1, live" loading="eager"></iframe></div></div>
 <ol data-in>
 <li><div><b>Weather first</b><small>Live weather and a globe filled most of the screen.</small></div></li>
 <li><div><b>Mood as a side panel</b><small>Pick a mood, write a line, it becomes a dot on a shared globe.</small></div></li>
@@ -214,7 +214,7 @@ body.back{--dir:-1}
 <section class="slide vc body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Version 2: a garden to look after.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp vlive"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"><iframe data-src="../#embed" title="Atmos version 2, live" loading="eager"></iframe></div></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp vlive"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"><iframe data-live="../#embed" title="Atmos version 2, live" loading="eager"></iframe></div></div>
 <ol data-in>
 <li><div><b>The garden is the whole screen</b><small>Your days are the main thing you see.</small></div></li>
 <li><div><b>Every check-in changes it</b><small>A new plant appears right away.</small></div></li>
@@ -545,7 +545,7 @@ go(fromHash());
 // version slides: the real apps, scaled from a 1440×900 window, loaded when their slide opens
 document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('iframe'), sl=vp.closest('.slide');
   const fit=()=>{ f.style.transform=`scale(${vp.clientWidth/1440})`; }; fit(); addEventListener('resize',fit);
-  const load=()=>{ if(f.getAttribute('src')) return; f.src=f.dataset.src; setTimeout(()=>f.classList.add('ready'),2600); f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
+  const load=()=>{ if(f.getAttribute('src')) return; f.src=f.dataset.live; setTimeout(()=>f.classList.add('ready'),2600); f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
     try{ const w=f.contentWindow; w.addEventListener('keydown',e=>{ const field=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'); if(e.key==='PageDown'||(!field&&e.key==='ArrowRight')){e.preventDefault();nextK();} else if(e.key==='PageUp'||(!field&&e.key==='ArrowLeft')){e.preventDefault();prevK();} }); }catch(_){} },{once:true}); };
   new MutationObserver(()=>{ if(sl.classList.contains('open')) load(); }).observe(sl,{attributes:true,attributeFilter:['class']}); if(sl.classList.contains('open')) load(); });
 // sound only on the live demo slide
