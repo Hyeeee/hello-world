@@ -116,7 +116,7 @@ body.back{--dir:-1}
 .opener .facts p{white-space:nowrap}
 .tbl{width:100%;border-collapse:collapse;font-size:24px}
 .tbl th{text-align:left;font-weight:500;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);padding:0 18px 16px 0;border-bottom:2px solid var(--ink)}
-.tbl td{padding:20px 18px 20px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.tbl td{padding:20px 18px 20px 0;color:var(--ink2);vertical-align:top}
 .tbl td:first-child{font-weight:500;color:var(--ink)}
 .tbl tr.me td{color:var(--ink);font-weight:500;background:linear-gradient(90deg,#F5F5F7,#F5F5F7)}
 .tbl tr.me td:first-child{padding-left:14px}
@@ -158,9 +158,9 @@ body.back{--dir:-1}
 .lv .browser iframe{flex:1;width:100%;border:0;display:block;background:#DCE6F2}
 .lv .side .title{font-size:60px}
 .lv ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
-.lv li{padding:20px 0 22px;border-top:1px solid var(--line);cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
+.lv li{padding:18px 0 20px;cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
 .lv ol{counter-reset:lv}.lv li{counter-increment:lv;display:grid;grid-template-columns:56px 1fr;column-gap:0}.lv li::before{content:counter(lv,decimal-leading-zero);grid-row:1 / span 2;font-size:22px;color:var(--mute2);padding-top:7px;font-variant-numeric:tabular-nums}.lv li h3,.lv li p{grid-column:2}
-.lv li:last-child{border-bottom:1px solid var(--line)}
+
 .lv li h3{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
 .lv li p{font-size:23px;line-height:1.4;color:var(--mute);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s var(--ease),margin .6s var(--ease)}
 .lv li.on{opacity:1}
@@ -189,7 +189,7 @@ body.back{--dir:-1}
 .vc .browser{width:100%}
 .vc ol{margin:0;padding:0;list-style:none;counter-reset:m}
 .vc li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:26px 0}
-.vc li+li{border-top:1px solid var(--line)}
+
 .vc li::before{content:counter(m,decimal-leading-zero);color:var(--mute2);font-size:22px;padding-top:6px}
 .vc li b{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em;color:var(--ink);line-height:1.25}
 .vc li small{display:block;font-size:22px;line-height:1.4;color:var(--mute);margin-top:6px}
