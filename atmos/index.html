@@ -2598,7 +2598,7 @@ const RT={chs:[],me:null,last:'',lastT:0,timer:0,peers:new Map(),keys:''};
 function rtId(){ return RT.me||(RT.me=Math.random().toString(36).slice(2,10)); }
 function chName(key){ let h=7; for(const c of key) h=(h*31+c.charCodeAt(0))|0; return 'atmos-g-'+(h>>>0).toString(36); }
 function myGardenKeys(){ const ks=new Set(); for(const p of S.posts||[]) if(isMe(p)) ks.add(personKey(p)); for(const p of S.local||[]) if(!p.private) ks.add(personKey({...p,nick:p.nick||SET.nick})); if(AUTH.user) ks.add('fr:'+AUTH.user.id); return [...ks]; }
-async function rtJoin(keys,host){ if(S.showcase) return; const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
+async function rtJoin(keys,host){ if(S.showcase||location.hash==='#embed') return; const sig=keys.join(',')+'|'+host; if(sig===RT.keys&&RT.chs.length) return; rtLeave(); RT.keys=sig; if(!keys.length) return;
   let c; try{ c=await authClient(); }catch(e){ return; }
   const meta={id:rtId(),acct:myAcct(),name:SET.nick||'Someone',look:SET.look||null,seed:SET.nick||'me',host:!!host};
   for(const k of keys){ const ch=c.channel(chName(k),{config:{broadcast:{self:false},presence:{key:meta.id}}});
@@ -2662,7 +2662,10 @@ function feedPing(kind){ if(FEEDCH) FEEDCH.send({type:'broadcast',event:'changed
 /* ---- sound: calm kalimba + soft nature, cute little effects (all synthesized) ---- */
 const SND=(()=>{
   let ctx=null, master, music, fx, amb, verb, started=false, nextNote=0, chordI=0, chordT=0, padNodes=[], ambNodes={}, loopT=0, lastFx={};
-  const on=()=>SET.sound!==false&&!location.hash.startsWith('#showcase');
+  let extMute = window.parent!==window;   // inside the deck: silent until the deck says otherwise
+  const on=()=>SET.sound!==false&&!extMute&&!location.hash.startsWith('#showcase')&&!location.hash.startsWith('#embed');
+  addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.atmosSound===undefined) return; extMute=!e.data.atmosSound;
+    if(on()){ start(); if(ctx){ ctx.resume&&ctx.resume(); master.gain.setTargetAtTime(1,ctx.currentTime,.3); } } else if(ctx){ master.gain.setTargetAtTime(0,ctx.currentTime,.15); } });
   const PENTA=[0,2,4,7,9], CHORDS=[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]];
   const hz=m=>440*Math.pow(2,(m-69)/12);
   function noiseBuf(sec,brown){ const n=ctx.sampleRate*sec, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(brown){ l=(l+.02*w)/1.02; d[i]=l*3.5; } else d[i]=w; } return b; }

@@ -214,7 +214,7 @@ body.back{--dir:-1}
 <section class="slide vc body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Version 2: a garden to look after.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp vlive"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"><iframe data-src="../" title="Atmos version 2, live" loading="eager"></iframe></div></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp vlive"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"><iframe data-src="../#embed" title="Atmos version 2, live" loading="eager"></iframe></div></div>
 <ol data-in>
 <li><div><b>The garden is the whole screen</b><small>Your days are the main thing you see.</small></div></li>
 <li><div><b>Every check-in changes it</b><small>A new plant appears right away.</small></div></li>
@@ -548,6 +548,10 @@ document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('ifra
   const load=()=>{ if(f.src) return; f.src=f.dataset.src; f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
     try{ const w=f.contentWindow; w.addEventListener('keydown',e=>{ const field=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'); if(e.key==='PageDown'||(!field&&e.key==='ArrowRight')){e.preventDefault();nextK();} else if(e.key==='PageUp'||(!field&&e.key==='ArrowLeft')){e.preventDefault();prevK();} }); }catch(_){} },{once:true}); };
   new MutationObserver(()=>{ if(sl.classList.contains('open')) load(); }).observe(sl,{attributes:true,attributeFilter:['class']}); });
+// sound only on the live demo slide
+{ const lv=document.querySelector('.slide.lv'), lf=lv&&lv.querySelector('iframe');
+  const tell=()=>{ try{ lf&&lf.contentWindow&&lf.contentWindow.postMessage({atmosSound:lv.classList.contains('open')},location.origin); }catch(_){} };
+  if(lv){ new MutationObserver(tell).observe(lv,{attributes:true,attributeFilter:['class']}); lf&&lf.addEventListener('load',()=>setTimeout(tell,500)); } }
 // the closing garden loads only when that slide opens
 { const end=document.querySelector('.slide.end'), f=end&&end.querySelector('iframe[data-src]');
   if(f) new MutationObserver(()=>{ if(end.classList.contains('open')&&!f.src) f.src=f.dataset.src; }).observe(end,{attributes:true,attributeFilter:['class']}); }
