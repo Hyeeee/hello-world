@@ -968,6 +968,7 @@ body.chatting #chatLog{bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:8
 .nb-sel>div{flex:1;min-width:0}.nb-sel b{display:block;font-weight:500;font-size:20px}.nb-sel small{color:var(--mute,#8a8a8a);font-size:14px}
 .nb-visit{width:auto;padding:0 18px;height:44px;display:inline-flex;align-items:center;gap:8px;flex:none}
 .card.nb.on{box-shadow:inset 0 0 0 2px #141414}
+.nb-row{display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px}.nb-row .nb-moods{flex:none;min-width:96px}.nb-row .nb-t{flex:1;min-width:0}.nb-row .nb-t b{display:block}.nb-row .nb-visit{height:40px;padding:0 16px}
 
 /* #showcase: only the garden, turning, on a transparent page (used on the deck cover) */
 html.showcase,html.showcase body{background:transparent!important}
@@ -982,6 +983,14 @@ html.showcase #gcv{position:absolute!important;inset:0!important;width:100%!impo
   .flow.ck .flow-in{height:min(720px,calc(100dvh - 120px))!important;margin:0 auto}
   .flow.ck .flow-in{margin-top:max(0px,calc((100dvh - 120px - min(720px,calc(100dvh - 120px)))/2))}
 }
+
+.cols.one.wide .col-a{max-width:none}
+.cols.one.wide .card.cal{max-width:none}
+.back-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;margin:0 0 6px;font:inherit;font-size:15px;color:var(--mute,#8a8a8a);cursor:pointer}
+.back-link svg{width:18px;height:18px}
+.back-link:hover{color:#141414}
+.nb-row{cursor:pointer}.nb-row:hover{box-shadow:inset 0 0 0 1.5px #CFC9BF}
+.nb-head{display:flex;align-items:flex-end;gap:16px}.nb-head>div{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -2117,7 +2126,7 @@ function renderTabs(){
   const desk=isDesk(); document.body.dataset.tab=desk?'today':S.tab; document.body.dataset.pop=desk&&S.tab!=='today'?S.tab:'';
   $('#tabs').innerHTML=ids.map((id,i)=>`<button data-tab="${id}" ${S.tab===id?'aria-current="page"':''}>${ICO[id==='today'?'garden':id==='globe'?'people':id]}<span>${L.tabs[i]}</span></button>`).join('');
 }
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;if(!isDesk())S.gardenShown=false;if(S.tab==='days'&&!S.daysSel){S.daysSel=todayKey()}render();scrollTo({top:0})});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.dayOpen=false;S.nbOpen=null;S.tab=b.dataset.tab;if(!isDesk())S.gardenShown=false;if(S.tab==='days'&&!S.daysSel){S.daysSel=todayKey()}render();scrollTo({top:0})});
 function isDesk(){ return matchMedia('(min-width:1000px)').matches; }
 function pageHTML(t){ return t==='days'?daysHTML():t==='globe'?globeHTML():meHTML(); }
 function render(){
@@ -2383,19 +2392,14 @@ function daysHTML(){
   for(let d=1;d<=nd;d++){ const k=`${m.y}-${pad(m.m+1)}-${pad(d)}`; const e=g[k]; const fut=k>tk;
     cells+=`<button class="day${e?' has':''}${fut?' future':''}${S.daysSel===k?' sel':''}" data-day="${k}" ${fut?'disabled':''} aria-label="${k}"><span class="n">${d}</span>${e?mark(e[0].mood,38):'<span class="dt"></span>'}${k===tk?HANDRING:''}</button>`; }
   const tot=inMonth.length;
-  let h=`<div class="cols"><div class="col-a">`+(S.demo?`<div style="padding-top:max(14px,env(safe-area-inset-top))"><span class="demo">${L.demo}</span></div>`:'')+`<header class="ph"${S.demo?' style="padding-top:8px"':''}><div class="ph-row"><h1>${esc(mname)}</h1><span class="sp"></span>${viewToggle()}<button class="icon-btn" id="mPrev" aria-label="prev">${ICO.back}</button><button class="icon-btn" id="mNext" aria-label="next" ${m.y===now.getFullYear()&&m.m===now.getMonth()?'disabled style="opacity:.25"':''}>${ICO.fwd}</button></div>
+  if(S.dayOpen&&S.daysSel){ const sel=S.daysSel, list=g[sel]||[], sd=new Date(sel+'T12:00');
+    return `<div class="cols one wide"><div class="col-a"><header class="ph"><button class="back-link" data-back="day">${ICO.back}<span>${esc(mname)}</span></button><h1>${esc(new Intl.DateTimeFormat(LOCALE(),{weekday:'long',month:'long',day:'numeric'}).format(sd))}</h1></header><div class="list">${list.length?list.map(entryHTML).join(''):`<div class="card empty"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#C9C3B8" stroke-width="2" stroke-dasharray="4 5" filter="url(#rough)"/></svg><span class="lbl">${L.noDay}</span></div>`}</div></div></div>`; }
+  let h=`<div class="cols one wide"><div class="col-a">`+(S.demo?`<div style="padding-top:max(14px,env(safe-area-inset-top))"><span class="demo">${L.demo}</span></div>`:'')+`<header class="ph"${S.demo?' style="padding-top:8px"':''}><div class="ph-row"><h1>${esc(mname)}</h1><span class="sp"></span>${viewToggle()}<button class="icon-btn" id="mPrev" aria-label="prev">${ICO.back}</button><button class="icon-btn" id="mNext" aria-label="next" ${m.y===now.getFullYear()&&m.m===now.getMonth()?'disabled style="opacity:.25"':''}>${ICO.fwd}</button></div>
     <span class="lbl">${L.entries(tot)}${top?' · '+L.mostly(L.moods[top[0]].toLowerCase()):''}</span></header>
   <div class="card cal"><div class="cal-g">${cells}</div>`;
   if(tot){ h+=`<div class="mbar">${MOODS.filter(x=>cnt[x]).map(x=>`<i style="width:${cnt[x]/tot*100}%;background:${MC[x]}"></i>`).join('')}</div><div class="legend">${MOODS.filter(x=>cnt[x]).map(x=>`<span><i style="background:${MC[x]}"></i>${L.moods[x]} ${cnt[x]}</span>`).join('')}</div>`; }
   h+=`</div>`;
   if(S.daysView==='week'){ const i0=h.indexOf('<header class="ph"'); h=h.slice(0,i0)+weekViewHTML(ents,g,tk); }
-  h+=`</div><div class="col-b">`;
-  const sel=S.daysSel; const list=sel?(g[sel]||[]):[];
-  if(sel){ const sd=new Date(sel+'T12:00'); h+=`<div class="ph" style="padding-top:22px;padding-bottom:0"><span class="lbl" style="margin:0">${esc(new Intl.DateTimeFormat(LOCALE(),{weekday:'long',month:'long',day:'numeric'}).format(sd))}</span></div>`; }
-  h+=`<div class="list">`;
-  if(sel && !list.length) h+=`<div class="card empty"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#C9C3B8" stroke-width="2" stroke-dasharray="4 5" filter="url(#rough)"/></svg><span class="lbl">${tot?L.noDay:L.emptyMonth}</span></div>`;
-  h+=list.map(entryHTML).join('');
-  h+=`</div>`;
   h+=`</div></div>`;
   return h;
 }
@@ -2761,14 +2765,11 @@ function globeHTML(){
   const v=S.nbView==='friends'?'friends':'gardens';
   const head=`<header class="ph"><h1>Neighbors</h1><span class="lbl">${nb.length} gardens · ${nb.filter(n=>n.same).length} under ${esc(sky)} right now</span></header>${subTabs('nbView',[['gardens','Gardens'],['friends','Friends']],v)}`;
   if(v==='friends') return `<div class="cols one"><div class="col-a">${head}${friendsHTML()}</div></div>`;
-  const selKey=(S.globePlace&&nb.some(n=>n.key===S.globePlace))?S.globePlace:(nb[0]&&nb[0].key);
-  const sel=nb.find(n=>n.key===selKey);
-  let h=`<div class="cols"><div class="col-a">${head}
-    <div class="nb-list">${nb.map(n=>`<div class="card nb${selKey===n.key?' on':''}"><button class="nb-main" data-nb="${esc(n.key)}"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div></button></div>`).join('')||'<p class="mut" style="padding:8px">No gardens yet.</p>'}</div>
-  </div><div class="col-b">`;
-  if(sel) h+=`<div class="nb-sel"><div><b>${esc(sel.nick||'someone')}’s garden</b><small>${esc(sel.place||'')} · ${sel.posts.length} plant${sel.posts.length===1?'':'s'}</small></div><button class="btn nb-visit" data-visit="${esc(sel.key)}">Visit ${ICO.arrow}</button></div><div class="list">${sel.posts.slice(0,8).map(feedCardHTML).join('')}</div>`;
-  h+=`</div></div>`;
-  return h;
+  const op=S.nbOpen&&nb.find(n=>n.key===S.nbOpen);
+  if(op) return `<div class="cols one"><div class="col-a"><header class="ph"><button class="back-link" data-back="nb">${ICO.back}<span>Neighbors</span></button><div class="nb-head"><div><h1>${esc(op.nick||'someone')}</h1><span class="lbl">${esc(op.place||'')} · ${op.posts.length} plant${op.posts.length===1?'':'s'}</span></div><button class="btn nb-visit" data-visit="${esc(op.key)}">Visit ${ICO.arrow}</button></div></header><div class="list">${op.posts.map(feedCardHTML).join('')}</div></div></div>`;
+  return `<div class="cols one"><div class="col-a">${head}
+    <div class="nb-list">${nb.map(n=>`<div class="card nb nb-row" data-nbopen="${esc(n.key)}" role="button" tabindex="0"><div class="nb-moods">${n.moods.slice(0,3).map(m=>mark(m,30)).join('')}</div><div class="nb-t"><b>${esc(n.nick||'someone')}</b><small>${esc(n.place||'')} · ${n.posts.length} plant${n.posts.length===1?'':'s'}${n.same?' · same sky':''}</small></div><button class="btn nb-visit" data-visit="${esc(n.key)}">Visit ${ICO.arrow}</button></div>`).join('')||'<p class="mut" style="padding:8px">No gardens yet.</p>'}</div>
+  </div></div>`;
 }
 function openNeighborSheet(key){
   const posts=othersPosts().filter(p=>personKey(p)===key); if(!posts.length) return;
@@ -2938,7 +2939,9 @@ $('#view').addEventListener('click',async e=>{
   const nbb=t.closest('[data-nb]'); if(nbb){ S.globePlace = nbb.dataset.nb; render(); return; }
   const ub=t.closest('[data-unit]'); if(ub){ SET.unit=ub.dataset.unit; saveSet(); render(); return; }
   const rb=t.closest('[data-report]'); if(rb){ openReport(rb.dataset.report, rb.dataset.start); return; }
-  const day=t.closest('[data-day]'); if(day){ S.daysSel=day.dataset.day; render(); return; }
+  const day=t.closest('[data-day]'); if(day){ S.daysSel=day.dataset.day; S.dayOpen=true; render(); return; }
+  const bk=t.closest('[data-back]'); if(bk){ if(bk.dataset.back==='day') S.dayOpen=false; else S.nbOpen=null; render(); return; }
+  const nbo=t.closest('[data-nbopen]'); if(nbo){ S.nbOpen=nbo.dataset.nbopen; render(); return; }
   const dv=t.closest('[data-dview]'); if(dv){ S.daysView=dv.dataset.dview; if(S.daysView==='week'){ const base=S.daysSel?new Date(S.daysSel+'T12:00'):new Date(); const w=wkStartD(base); S.daysWeek=`${w.getFullYear()}-${pad(w.getMonth()+1)}-${pad(w.getDate())}`; } render(); return; }
   if(S.daysView==='week'&&(t.closest('#mPrev')||t.closest('#mNext'))){ const w=S.daysWeek?new Date(S.daysWeek+'T12:00'):wkStartD(new Date()); w.setDate(w.getDate()+(t.closest('#mPrev')?-7:7)); S.daysWeek=`${w.getFullYear()}-${pad(w.getMonth()+1)}-${pad(w.getDate())}`; S.daysMonth={y:w.getFullYear(),m:w.getMonth()}; render(); return; }
   if(t.closest('#mPrev')||t.closest('#mNext')){ const m=S.daysMonth; const d=new Date(m.y,m.m+(t.closest('#mPrev')?-1:1),1); S.daysMonth={y:d.getFullYear(),m:d.getMonth()}; S.daysSel=null; render(); return; }
