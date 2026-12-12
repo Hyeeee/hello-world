@@ -225,7 +225,7 @@ body.back{--dir:-1}
 
 <!-- system map -->
 <style>
-.sys .map{display:grid;grid-template-columns:1fr 88px 1.15fr 88px 1.2fr;align-items:stretch;margin-top:8px}
+.sys .map{display:grid;grid-template-columns:1fr 88px 1fr 88px 1fr;align-items:stretch;margin-top:8px}
 .sys .bx{background:rgba(255,255,255,.78);border-radius:18px;padding:26px 28px;box-shadow:0 18px 50px -30px rgba(23,40,77,.35);display:flex;flex-direction:column;gap:14px}
 .sys .bx h3{font-size:30px;font-weight:500;letter-spacing:-.02em}
 .sys .bx .where{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
@@ -250,6 +250,7 @@ body.back{--dir:-1}
 <li><b>Weather</b> · Open-Meteo, for your city</li>
 <li><b>Hosting</b> · GitHub → Netlify</li>
 <li><b>Fonts and 3D</b> · loaded from CDNs</li>
+<li><b>Google</b> · the sign-in account</li>
 </ul></div>
 <div class="ar"><span class="lk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg></span></div>
 <div class="bx"><span class="where">Your browser</span><h3>One page</h3><ul>
@@ -274,6 +275,7 @@ body.back{--dir:-1}
 <!-- what I saw -->
 <style>
 .saw .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:stretch}
+.saw.body-sl>.title+div{margin-top:28px}
 .saw .box{background:rgba(255,255,255,.78);border-radius:18px;padding:30px 32px 32px;box-shadow:0 18px 50px -30px rgba(23,40,77,.35);display:flex;flex-direction:column;gap:12px}
 .saw .box .hd{display:flex;gap:16px;align-items:baseline;margin-bottom:8px}
 .saw .box .hd span{font-size:20px;color:var(--mute2);font-variant-numeric:tabular-nums}
@@ -283,6 +285,7 @@ body.back{--dir:-1}
 .saw .it b{font-weight:600}
 .saw .it.chg{background:var(--ink);color:#fff;margin-top:auto}
 .saw .it.chg small{color:#BFD0EA;font-size:19px;line-height:1.45}
+.saw .box.row{margin-top:24px;flex-direction:row;align-items:center;gap:28px}.saw .box.row .hd{margin:0;flex:none;width:300px}.saw .box.row .it{flex:1}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
 <section class="slide saw body-sl" data-part="3">
@@ -290,18 +293,21 @@ body.back{--dir:-1}
 <div>
 <div class="cols">
 <div class="box" data-in>
-<div class="hd"><span>01</span><h3>What they said</h3></div>
-<p class="it">“It’s a journal, but also a mini game.”</p>
+<div class="hd"><h3>What they said</h3></div>
+<p class="it">“It’s a journal, but also a mini game.”<small>Classmates at the dry run</small></p>
 <p class="it">“It’s cute.”<small>Said by several people</small></p>
 <p class="it">“It feels like Animal Crossing.”<small>Bruno · my reference from the start, unprompted</small></p>
 </div>
 <div class="box" data-in>
-<div class="hd"><span>02</span><h3>What they asked for</h3></div>
+<div class="hd"><h3>What they asked for</h3></div>
 <p class="it"><b>A guide for each city</b><small>How should a specific city look?</small></p>
 <p class="it"><b>Local plants</b><small>Plants that grow in that city (Fan)</small></p>
 <p class="it"><b>Simpler menus</b><small>The panels feel busy (Bruno)</small></p>
-<p class="it chg"><b>My one change: simpler menus</b><small>The garden should be the main thing on screen. City guides and local plants need research per city, so they come next.</small></p>
 </div>
+</div>
+<div class="box row" data-in>
+<div class="hd"><h3>What I changed</h3></div>
+<p class="it"><b>Simpler menus</b><small>The garden should be the main thing on screen. City guides and local plants need research per city, so they come next.</small></p>
 </div>
 <p class="how" data-in>Dry run, December 7. I explained it briefly first, then watched. No cards; noted from memory.</p>
 </div>
@@ -318,37 +324,66 @@ body.back{--dir:-1}
 <div>
 <div class="cols">
 <div class="box" data-in>
-<div class="hd"><span>01</span><h3>One honest limit</h3></div>
+<div class="hd"><h3>One honest limit</h3></div>
 <p class="it big">I haven’t shown that it helps people notice how they feel.<small>Next: five classmates use it for three days, then I ask them.</small></p>
 <p class="it"><b>First-time use is untested</b><small>I explained it before people played at the dry run.</small></p>
 <p class="it"><b>Google sign-in is in testing mode</b><small>Only added testers can sign in with Google.</small></p>
 </div>
 <div class="box" data-in>
-<div class="hd"><span>02</span><h3>One thing you can use</h3></div>
+<div class="hd"><h3>One thing you can use</h3></div>
 <p class="it big">Shade the parts of your main screen that ask people to do something.<small>If it’s a small corner, people look once and leave.</small></p>
-<p class="it chg"><b>Version 1: about a quarter</b><small>Version 2: the whole garden is something to do.</small></p>
+<p class="it"><b>Version 1: about a quarter</b><small>Only the check-in panel asked you to do something.</small></p>
+<p class="it"><b>Version 2: the whole screen</b><small>The garden itself is something to do.</small></p>
 </div>
 </div>
 </div>
 <aside>One honest limit: I haven’t shown that it actually helps people notice how they feel. I built reasons to come back, but whether the weather metaphor changes anything is still untested. My next step is five classmates for three days, and then I ask them. Also, I explained it before people played, so I still don’t know if someone can start without help. And Google sign-in is still in testing mode. And one thing you can use: take a screenshot of your main screen and shade the parts that ask people to do something. In my version 1 it was about a quarter. If yours is a small corner, people will look once and leave.</aside>
 </section>
 
+<!-- how I used AI -->
+<section class="slide saw body-sl" data-part="5">
+<h2 class="title words" style="margin-top:22px">How I used AI.</h2>
+<div>
+<div class="cols">
+<div class="box" data-in>
+<div class="hd"><h3>What Claude did</h3></div>
+<p class="it"><b>Wrote most of the code</b><small>The 3D garden, the interface, sign-in, live visits and chat, the sound.</small></p>
+<p class="it"><b>Set up the server</b><small>Supabase tables and rules for entries, friends, letters and the stall.</small></p>
+<p class="it"><b>Tested and shipped</b><small>Browser tests and screenshots with sample data, then deploys to Netlify.</small></p>
+<p class="it"><b>Helped with this deck</b><small>Layout and build, from my outline and feedback.</small></p>
+</div>
+<div class="box" data-in>
+<div class="hd"><h3>What I decided</h3></div>
+<p class="it"><b>The direction</b><small>From a weather app to a journal that grows a garden.</small></p>
+<p class="it"><b>The look</b><small>Animal Crossing as the reference. Plants between realistic and round, brighter.</small></p>
+<p class="it"><b>What to cut</b><small>Fishing, the water around the island, a chat box that is always on.</small></p>
+<p class="it"><b>Every review</b><small>What to keep, change or drop after each round.</small></p>
+</div>
+</div>
+<div class="box row" data-in>
+<div class="hd"><h3>While people use it</h3></div>
+<p class="it"><b>No AI runs</b><small>Everything in the app is plain code. AI was only used while building it.</small></p>
+</div>
+</div>
+<aside>A quick note on how I used AI. I built version 2 with Claude. Claude wrote most of the code: the 3D garden, the interface, sign-in, live visits and chat, and the sound. It set up the server tables, ran browser tests and screenshots, deployed, and helped build this deck. What I decided: the direction, from a weather app to a journal; the look, with Animal Crossing as the reference; what to cut, like fishing and the water around the island; and every review of what to keep or drop. And no AI runs while people use the app. It’s all plain code.</aside>
+</section>
+
 <!-- 23 thanks -->
 <style>
-.end h2{position:absolute;left:var(--p);top:330px;font-size:200px;line-height:.92;font-weight:700;letter-spacing:-.05em}
-.end .links{position:absolute;left:var(--p);top:640px;width:900px;display:flex;flex-direction:column;gap:20px}
+.end h2{position:absolute;left:var(--p);top:360px;font-size:160px;line-height:.92;font-weight:700;letter-spacing:-.05em}
+.end .links{position:absolute;left:var(--p);top:580px;width:900px;display:flex;flex-direction:column;gap:20px}
 .end .links a{display:flex;gap:32px;align-items:baseline;color:var(--ink);text-decoration:none;font-size:34px;letter-spacing:-.02em}
 .end .links a span{width:170px;font-size:22px;color:var(--mute2);flex:none}
 .end .links a:hover{text-decoration:underline;text-underline-offset:6px}
 .end .logo{font-family:'Jost',sans-serif;position:absolute;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
-.end .ph{position:absolute;right:40px;top:var(--p);bottom:var(--p);width:760px;overflow:hidden;margin:0}
-.end .ph iframe.spin{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none}
+.end .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:900px;overflow:hidden;margin:0}
+.end .ph iframe.spin{position:absolute;inset:0;transform:translateY(36px);width:100%;height:100%;border:0;background:transparent;pointer-events:none}
 .end .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.08);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .end.open .ph img{transform:none}
 </style>
-<section class="slide end" data-part="4">
+<section class="slide end" data-part="9">
 <p class="logo" data-in>Atmos</p>
-<h2 class="words">Thank you.</h2>
+<h2 class="words">Thank you</h2>
 <div class="links" data-in>
 <a href="https://atmos-cd-347fa3dcbb.netlify.app/" target="_blank" rel="noopener"><span>Version 1</span>atmos-cd-347fa3dcbb.netlify.app</a>
 <a href="https://serene-pegasus-cd10d3.netlify.app/" target="_blank" rel="noopener"><span>Version 2</span>serene-pegasus-cd10d3.netlify.app</a>
@@ -373,7 +408,7 @@ const fit = () => {
 fit(); addEventListener('resize', fit);
 
 const slides = [...document.querySelectorAll('.slide')];
-const PARTS = ['Experience', 'One choice', 'How it works', 'What I saw', 'Limit'];
+const PARTS = ['Experience', 'One choice', 'How it works', 'What I saw', 'Limit', 'AI'];
 const progress = document.getElementById('progress');
 const segs = PARTS.map((name, p) => {
   const idx = slides.map((s, i) => +s.dataset.part === p ? i : -1).filter(i => i >= 0);
