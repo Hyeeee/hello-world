@@ -188,6 +188,8 @@ body.back{--dir:-1}
 <style>
 .vc .two{grid-template-columns:960px minmax(0,1fr);gap:64px;align-items:center;margin-top:56px}
 .vc .browser{width:100%}
+.vlive{position:relative;aspect-ratio:1440/900;overflow:hidden}.vlive img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.vlive iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;opacity:0;transition:opacity .6s;background:#fff}.vlive iframe.ready{opacity:1}
 .vc ol{margin:0;padding:0;list-style:none;counter-reset:m}
 .vc li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:26px 0}
 
@@ -198,7 +200,7 @@ body.back{--dir:-1}
 <section class="slide vc body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Version 1: an app to look at.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"></div></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 1</span></div><div class="vp vlive"><img src="img/v1-mood.jpg" alt="Atmos version 1: weather on the left, a dotted globe in the middle, the mood check-in on the right"><iframe data-src="https://atmos-cd-347fa3dcbb.netlify.app/" title="Atmos version 1, live" loading="eager"></iframe></div></div>
 <ol data-in>
 <li><div><b>Weather first</b><small>Live weather and a globe filled most of the screen.</small></div></li>
 <li><div><b>Mood as a side panel</b><small>Pick a mood, write a line, it becomes a dot on a shared globe.</small></div></li>
@@ -212,7 +214,7 @@ body.back{--dir:-1}
 <section class="slide vc body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Version 2: a garden to look after.</h2>
 <div class="two">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"></div></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>atmos · version 2</span></div><div class="vp vlive"><img src="img/v2-home.jpg" alt="Atmos version 2: a 3D island garden filling the screen, with the weather card, menu and today’s check-in"><iframe data-src="../" title="Atmos version 2, live" loading="eager"></iframe></div></div>
 <ol data-in>
 <li><div><b>The garden is the whole screen</b><small>Your days are the main thing you see.</small></div></li>
 <li><div><b>Every check-in changes it</b><small>A new plant appears right away.</small></div></li>
@@ -540,6 +542,12 @@ const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return 
 addEventListener('hashchange', () => go(fromHash()));
 go(fromHash());
 }
+// version slides: the real apps, scaled from a 1440×900 window, loaded when their slide opens
+document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('iframe'), sl=vp.closest('.slide');
+  const fit=()=>{ f.style.transform=`scale(${vp.clientWidth/1440})`; }; fit(); addEventListener('resize',fit);
+  const load=()=>{ if(f.src) return; f.src=f.dataset.src; f.addEventListener('load',()=>{ setTimeout(()=>f.classList.add('ready'),900);
+    try{ const w=f.contentWindow; w.addEventListener('keydown',e=>{ const field=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'); if(e.key==='PageDown'||(!field&&e.key==='ArrowRight')){e.preventDefault();nextK();} else if(e.key==='PageUp'||(!field&&e.key==='ArrowLeft')){e.preventDefault();prevK();} }); }catch(_){} },{once:true}); };
+  new MutationObserver(()=>{ if(sl.classList.contains('open')) load(); }).observe(sl,{attributes:true,attributeFilter:['class']}); });
 // the closing garden loads only when that slide opens
 { const end=document.querySelector('.slide.end'), f=end&&end.querySelector('iframe[data-src]');
   if(f) new MutationObserver(()=>{ if(end.classList.contains('open')&&!f.src) f.src=f.dataset.src; }).observe(end,{attributes:true,attributeFilter:['class']}); }
