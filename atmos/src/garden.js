@@ -472,7 +472,7 @@ function mount(opts) {
     if (S.landAnim) { const k = Math.min(1, (t - S.landAnim.t0) / 1800), e = 1 - Math.pow(1 - k, 3), sc = S.landAnim.from + (1 - S.landAnim.from) * e; S.landG.scale.set(sc, 1, sc); if (k >= 1) S.landAnim = null; }
     if (S.selRing) { S.selRing.material.opacity = .55 + Math.sin(S.U.time.value * 5) * .3; }
     for (const it of S.items) { const o = it.obj; if (!o.visible) continue; let k = it.target;
-      if (it.appear) { const p = Math.max(0, Math.min(1, (t - it.appear) / 1400)); k *= p < 1 ? 1 - Math.pow(1 - p, 3) * (1 - p * .3) : 1; if (p >= 1) it.appear = 0; }
+      if (it.appear) { const p = Math.max(0, Math.min(1, (t - it.appear) / 1400)), c1 = 1.9, c3 = c1 + 1; k *= p < 1 ? Math.max(0, 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2)) : 1; if (p >= 1) it.appear = 0; }
       o.scale.setScalar(k); o.rotation.z = it.lean + Math.sin(S.U.time.value * 1.3 + it.ph) * .02 * S.U.wind.value; }
     for (const n of S.isles) { n.obj.position.y = n.base + Math.sin(S.U.time.value * .6 + n.ph) * .18; n.obj.rotation.y += dt * .05; }
     if (S.sparkMat) S.sparkMat.opacity = .55 + Math.sin(S.U.time.value * 2.4) * .35;
@@ -529,12 +529,14 @@ function _setEntries(entries) {
       obj.add(new THREE.Points(pg, S.sparkMat)); }
     const it = { obj, L, size: sizeK, lean: L.tree ? 0 : (wx.wind > .6 ? .12 : 0) * (r() < .5 ? 1 : -1), ph: r() * 6, target: 1, appear: Date.now() - L.at < 120000 ? performance.now() + 500 : 0 };
     S.plants.add(obj); S.items.push(it); S.byId.set(id, it);
+    if (it.appear && !L.tree && !S.visiting) sproutFx(L.x, L.z, 500);
   }
   for (const [id, it] of S.byId) if (!keep.has(id)) { S.plants.remove(it.obj); S.byId.delete(id); S.items = S.items.filter(x => x !== it); }
+  if (!S.scrubbed) S.time = Math.max(S.time, Date.now());
   setTime(S.time, true);
 }
 function setTime(ts, quiet) {
-  if (!S) return; const prev = S.time; S.time = ts; const now = performance.now();
+  if (!S) return; if (!quiet) S.scrubbed = ts < Date.now() - 2 * 3600e3; const prev = S.time; S.time = ts; const now = performance.now();
   for (const it of S.items) {
     const at = it.L.at, show = at <= ts; const was = it.obj.visible;
     it.obj.visible = show; if (!show) continue;
@@ -542,6 +544,31 @@ function setTime(ts, quiet) {
     it.target = grow * it.size;
     if (!quiet && !was && ts >= prev) it.appear = now;
   }
+}
+/* ---------------- a new entry: glow, ring and sparkles where the plant grows ---------------- */
+function sproutFx(x, z, delay) {
+  if (!S) return; const scene = S.scene, g = new THREE.Group(); g.position.set(x, 0, z); g.visible = false; scene.add(g);
+  const add = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.34, .46, 48).rotateX(-Math.PI / 2), add('#FFE7A0')); ring.position.y = .06; g.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(.34, .4, 48).rotateX(-Math.PI / 2), add('#FFFFFF')); ring2.position.y = .07; g.add(ring2);
+  S.fxDot ||= dotTex();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.fxDot, color: '#FFF1C2', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.position.y = .7; glow.scale.setScalar(2.6); g.add(glow);
+  const n = 28, pos = new Float32Array(n * 3), vel = [];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r0 = Math.random() * .3; pos.set([Math.cos(a) * r0, .15 + Math.random() * .3, Math.sin(a) * r0], i * 3); vel.push([Math.cos(a) * (.3 + Math.random() * .5), .9 + Math.random() * 1.3, Math.sin(a) * (.3 + Math.random() * .5)]); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pm = new THREE.PointsMaterial({ size: .2, map: S.fxDot, color: '#FFF6D8', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); const pts = new THREE.Points(pg, pm); g.add(pts);
+  const start = performance.now() + (delay || 0), dur = 2400, base = pos.slice();
+  const f = () => { if (!S) return; const k = (performance.now() - start) / dur;
+    if (k < 0) { requestAnimationFrame(f); return; }
+    if (k >= 1) { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); return; }
+    g.visible = true; const out = 1 - Math.pow(1 - k, 3);
+    ring.scale.setScalar(1 + out * 3.2); ring.material.opacity = .95 * (1 - k);
+    const k2 = Math.max(0, k - .15) / .85; ring2.scale.setScalar(1 + (1 - Math.pow(1 - k2, 3)) * 2.2); ring2.material.opacity = k > .15 ? .7 * (1 - k2) : 0;
+    glow.material.opacity = (k < .2 ? k / .2 : 1 - (k - .2) / .8) * .85; glow.scale.setScalar(2.6 + out * 1.2);
+    const p = pg.attributes.position; for (let i = 0; i < n; i++) { const v = vel[i]; p.setXYZ(i, base[i * 3] + v[0] * out, base[i * 3 + 1] + v[1] * out, base[i * 3 + 2] + v[2] * out); } p.needsUpdate = true;
+    pm.opacity = k < .1 ? k / .1 : 1 - (k - .1) / .9;
+    requestAnimationFrame(f); };
+  requestAnimationFrame(f);
 }
 /* ---------------- camera moves: fly to a neighbour, arrive at a garden ---------------- */
 const ease = { inOut: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, in: k => k * k * k, out: k => 1 - Math.pow(1 - k, 3) };
