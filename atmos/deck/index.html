@@ -340,6 +340,21 @@ body.back{--dir:-1}
 .lim .shots2 .sh.stack img.back{position:absolute;left:0;top:0;transform:translate(14px,-12px);opacity:.7;box-shadow:0 0 0 1px rgba(23,40,77,.1)}
 .lim .shots2 .sh.stack{margin:12px 14px 0 0}.lim .shots2 .sh.stack img:not(.back){position:relative;z-index:1}
 .lim .shots2 figcaption{margin-top:14px;font-size:17px;color:var(--mute)}.lim .shots2 figcaption b{color:var(--ink);font-weight:600}
+
+.saw .cols .box{min-height:540px}
+.saw .box .msg{flex:1;align-items:center;gap:18px}
+.saw .box .msg+.msg{margin-top:0}
+.saw .msg .av{width:60px;height:60px;box-shadow:0 0 0 4px rgba(255,255,255,.7)}.saw .msg .av svg{width:30px;height:30px}
+.saw .msg .bub{font-size:28px;padding:20px 26px;border-radius:8px 26px 26px 26px;box-shadow:0 12px 28px -22px rgba(23,40,77,.55)}
+.saw .msg .bub .ti{width:40px;height:40px}
+.slide.open .msg{animation:msgIn .6s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*.45s)}
+.slide.open .box:nth-child(2) .msg{animation-delay:calc(1.9s + var(--i)*.45s)}
+.slide.open .msg .av{animation:bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*.6s)}
+@keyframes msgIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.slide.open .tag{animation:tagIn .5s 3.4s both}
+@keyframes tagIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.open .msg,.slide.open .msg .av,.slide.open .tag{animation:none}}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -349,15 +364,15 @@ body.back{--dir:-1}
 <div class="cols">
 <div class="box" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>What they said</h3></div>
-<div class="msg"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><p class="bub">It’s a journal, but also a mini game.</p><small>A classmate</small></div></div>
-<div class="msg"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3.5 2.8 3.5 6"/></svg></span><div><p class="bub">It’s cute!</p><small>Several people</small></div></div>
-<div class="msg"><span class="av">B</span><div><p class="bub">It feels like Animal Crossing.</p><small>Bruno · my reference from the start</small></div></div>
+<div class="msg" style="--i:0"><span class="av" style="background:#F6CFAE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub">It’s a journal, but also a mini game.</p></div></div>
+<div class="msg" style="--i:1"><span class="av" style="background:#C7DAF4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub">It’s cute!</p></div></div>
+<div class="msg" style="--i:2"><span class="av" style="background:#CFE6C4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub">It feels like Animal Crossing.</p></div></div>
 </div>
 <div class="box" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg></span><h3>What they asked for</h3></div>
-<div class="msg"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3.5 2.8 3.5 6"/></svg></span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></i>How should each city look?</p><small>Classmates · a guide for each city</small></div></div>
-<div class="msg"><span class="av">F</span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6ZM12 10c0-3.5 2.5-6 7-6 0 4-2.5 6-7 6Z"/></svg></i>Plants that grow in that city.</p><small>Fan · local plants</small></div></div>
-<div class="msg"><span class="av">B</span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></i>The menus feel busy. <em class="tag">Changed</em></p><small>Bruno · simpler menus</small></div></div>
+<div class="msg" style="--i:0"><span class="av" style="background:#DCCDF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></i>How should each city look?</p></div></div>
+<div class="msg" style="--i:1"><span class="av" style="background:#F4DB8E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6ZM12 10c0-3.5 2.5-6 7-6 0 4-2.5 6-7 6Z"/></svg></i>Plants that grow in that city.</p></div></div>
+<div class="msg" style="--i:2"><span class="av" style="background:#C7DAF4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><p class="bub"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></i>The menus feel busy. <em class="tag">Changed</em></p></div></div>
 </div>
 </div>
 </div>
