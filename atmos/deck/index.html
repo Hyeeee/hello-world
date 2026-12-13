@@ -388,6 +388,27 @@ body.back{--dir:-1}
 @keyframes seqIn{0%{opacity:0;transform:translateY(10px) scale(.9)}6%{opacity:1;transform:none}82%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-4px)}}
 @keyframes grow{0%{transform:scale(.2);opacity:0}8%{transform:scale(1.06);opacity:1}11%{transform:scale(1)}82%{opacity:1}90%,100%{opacity:0}}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.6}30%{transform:translateY(-3px);opacity:1}}
+
+.lim .daily{gap:16px}
+.lim .dc2{width:112px;height:150px;border-radius:18px;background:rgba(255,255,255,.8);box-shadow:0 10px 24px -18px rgba(23,40,77,.5);display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.lim .dc2 .dl{font-size:15px;font-weight:600;color:var(--ink)}.lim .dc2 svg{width:92px;height:104px;margin-top:6px;overflow:visible}
+.lim.open .dc2{animation:seqIn 9s infinite both}.lim.open .dc2:nth-child(1){animation-delay:.4s}.lim.open .dc2:nth-child(2){animation-delay:1.1s}.lim.open .dc2:nth-child(3){animation-delay:1.8s}
+.lim .gr path{transform-box:fill-box;transform-origin:50% 100%}
+.lim.open .gr path{animation:mow 3s ease-in-out infinite}
+.lim.open .pt{animation:pet 3s ease-in-out infinite}
+@keyframes mow{0%,15%{transform:scaleY(1)}30%,45%{transform:scaleY(.35)}90%,100%{transform:scaleY(1)}}
+@keyframes pet{0%,25%{opacity:0;transform:translateY(8px)}40%{opacity:1;transform:translateY(-4px)}60%,100%{opacity:0;transform:translateY(-14px)}}
+.lim .can{transform-box:fill-box;transform-origin:30% 80%}
+.lim.open .can{animation:tilt 3s ease-in-out infinite}
+.lim.open .drops circle{animation:drop 3s linear infinite}.lim.open .drops circle:nth-child(2){animation-delay:.15s}.lim.open .drops circle:nth-child(3){animation-delay:.3s}
+.lim .sp{transform-box:fill-box;transform-origin:50% 100%}.lim.open .sp{animation:spr 3s ease-in-out infinite}
+@keyframes tilt{0%,10%{transform:rotate(0)}30%,60%{transform:rotate(18deg)}80%,100%{transform:rotate(0)}}
+@keyframes drop{0%,30%{opacity:0;transform:translateY(-4px)}40%{opacity:1}65%{opacity:1;transform:translateY(14px)}70%,100%{opacity:0;transform:translateY(16px)}}
+@keyframes spr{0%,55%{transform:scale(.8)}70%{transform:scale(1.12)}85%,100%{transform:scale(1)}}
+.lim .ht{transform-box:fill-box;transform-origin:50% 100%}
+.lim.open .ht{animation:hrt 3s ease-in-out infinite}
+@keyframes hrt{0%,20%{opacity:0;transform:translateY(12px) scale(.6)}40%{opacity:1;transform:translateY(-2px) scale(1.08)}55%,75%{opacity:1;transform:translateY(-4px) scale(1)}95%,100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.lim.open .gr path,.lim.open .pt,.lim.open .can,.lim.open .drops circle,.lim.open .sp,.lim.open .ht{animation:none}}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -432,8 +453,10 @@ body.back{--dir:-1}
 </div>
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></span><h3>One thing you can use</h3></div>
-<div class="vis morph">
-<div class="mf"><img src="img/v1-mood.jpg" alt="Version 1"><img src="img/v2-home.jpg" alt="Version 2"><img src="img/v2-ck1.jpg" alt="Version 2 check-in step 1"><img src="img/v2-ck2.jpg" alt="Version 2 check-in step 2"></div>
+<div class="vis daily">
+<div class="dc2"><span class="dl">Mow</span><svg viewBox="0 0 80 90"><rect x="8" y="70" width="64" height="10" rx="5" fill="#C7A17A"/><g class="gr"><path d="M16 72 Q14 54 17 46" stroke="#7DBB63" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 72 Q22 48 25 40" stroke="#5E9B4F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M32 72 Q30 56 33 48" stroke="#8FCB72" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 72 Q38 46 41 38" stroke="#7DBB63" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 72 Q46 54 49 46" stroke="#5E9B4F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 72 Q54 48 57 40" stroke="#8FCB72" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M64 72 Q62 56 65 48" stroke="#7DBB63" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="pt"><circle cx="58" cy="30" r="6" fill="#F4B6C2"/><circle cx="58" cy="30" r="2.4" fill="#fff"/></g></svg></div>
+<div class="dc2"><span class="dl">Water</span><svg viewBox="0 0 80 90"><g class="can"><path d="M14 30h26v18a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6Z" fill="#7FA7D9"/><path d="M40 36l16-10 3 4-17 12Z" fill="#7FA7D9"/><path d="M18 30a9 9 0 0 1 18 0" stroke="#5B82C2" stroke-width="3" fill="none"/></g><g class="drops"><circle cx="58" cy="40" r="2.4" fill="#7FA7D9"/><circle cx="62" cy="46" r="2.4" fill="#7FA7D9"/><circle cx="56" cy="50" r="2.4" fill="#7FA7D9"/></g><path d="M50 84h20l-3-12H53z" fill="#D9A27A"/><g class="sp"><path d="M60 72V60" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M60 64c-6 0-9-4-9-8 5 0 9 3 9 8Z" fill="#7DBB63"/><path d="M60 62c5 0 8-3 8-7-5 0-8 3-8 7Z" fill="#8FCB72"/></g></svg></div>
+<div class="dc2"><span class="dl">Read</span><svg viewBox="0 0 80 90"><g class="ht"><path d="M40 34c-4-6-13-3-11 4 1 4 11 10 11 10s10-6 11-10c2-7-7-10-11-4Z" fill="#F08A8A"/></g><rect x="14" y="44" width="52" height="34" rx="5" fill="#F4E7D3"/><path d="M14 48l26 16 26-16" stroke="#D9A27A" stroke-width="3" fill="none" stroke-linejoin="round"/></svg></div>
 </div>
 <div class="txt"><p class="h">Give people a small reason to come back every day.</p><p class="s">It doesn’t have to be big, like grass to mow, a plant to water or a letter from a friend.</p></div>
 </div>
