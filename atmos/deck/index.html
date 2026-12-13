@@ -186,10 +186,11 @@ body.back{--dir:-1}
 
 <!-- version choices -->
 <style>
-.vc .two{grid-template-columns:960px minmax(0,1fr);gap:64px;align-items:center;margin-top:56px}
+.vc .two{grid-template-columns:1040px minmax(0,1fr);gap:72px;align-items:center}
+.vc .browser .bar{display:none}.vc .browser{border-radius:16px}
 .vc .browser{width:100%}
 .vlive{position:relative;aspect-ratio:1440/900;overflow:hidden}.vlive img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.vlive iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;opacity:0;transition:opacity .6s;background:#fff}.vlive iframe.ready{opacity:1}
+.vlive iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;opacity:0;transition:opacity .6s;background:transparent}.vlive iframe.ready{opacity:1}
 .vc ol{margin:0;padding:0;list-style:none;counter-reset:m}
 .vc li{counter-increment:m;display:grid;grid-template-columns:64px 1fr;padding:26px 0}
 
