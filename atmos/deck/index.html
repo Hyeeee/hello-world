@@ -390,8 +390,8 @@ body.back{--dir:-1}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.6}30%{transform:translateY(-3px);opacity:1}}
 
 .lim .daily{gap:16px}
-.lim .dc2{width:112px;height:150px;border-radius:18px;background:rgba(255,255,255,.8);box-shadow:0 10px 24px -18px rgba(23,40,77,.5);display:flex;flex-direction:column;align-items:center;padding-top:14px}
-.lim .dc2 .dl{font-size:15px;font-weight:600;color:var(--ink)}.lim .dc2 svg{width:92px;height:104px;margin-top:6px;overflow:visible}
+.lim .dc2{width:150px;height:196px;border-radius:18px;background:rgba(255,255,255,.8);box-shadow:0 10px 24px -18px rgba(23,40,77,.5);display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.lim .dc2 .dl{font-size:18px;font-weight:600;color:var(--ink)}.lim .dc2 svg{width:124px;height:140px;margin-top:6px;overflow:visible}
 .lim.open .dc2{animation:seqIn 9s infinite both}.lim.open .dc2:nth-child(1){animation-delay:.4s}.lim.open .dc2:nth-child(2){animation-delay:1.1s}.lim.open .dc2:nth-child(3){animation-delay:1.8s}
 .lim .gr path{transform-box:fill-box;transform-origin:50% 100%}
 .lim.open .gr path{animation:mow 3s ease-in-out infinite}
@@ -426,6 +426,15 @@ body.back{--dir:-1}
 .lim.open .th .q{animation:qb 2.4s ease-in-out infinite}
 @keyframes qb{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(8deg)}}
 .lim.open .mood .pp.big{animation:bob 3.2s ease-in-out infinite}
+
+.lim .mood2{gap:22px}
+.lim .mood2 .dc2 svg{width:120px;height:120px;margin-top:14px}
+.lim .qm{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.lim.open .qm{animation:qb 2.4s ease-in-out infinite}
+.lim .hp{transform-box:fill-box;transform-origin:50% 60%}
+.lim.open .hp{animation:beat 2.5s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.96)}45%{transform:scale(1.06)}60%{transform:scale(1)}}
+.lim.open .mood2 .dc2{animation:none}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -461,9 +470,10 @@ body.back{--dir:-1}
 <div class="cols">
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><h3>Limit</h3></div>
-<div class="vis mood">
-<div class="who"><span class="pp big" style="background:#F6CFAE"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#D2834F"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#D2834F"/></svg></span></div>
-<div class="th"><i class="d1"></i><i class="d2"></i><div class="bubble"><svg viewBox="0 0 80 80"><g class="wx"><circle cx="40" cy="40" r="13" fill="#F4C25B"/><path d="M60.0 40.0L67.0 40.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M54.1 54.1L59.1 59.1" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 60.0L40.0 67.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M25.9 54.1L20.9 59.1" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M20.0 40.0L13.0 40.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M25.9 25.9L20.9 20.9" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 20.0L40.0 13.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M54.1 25.9L59.1 20.9" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/></g><g class="wx"><path d="M26 52h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-3 23Z" fill="#C9D3E3"/></g><g class="wx"><path d="M26 46h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-3 23Z" fill="#9FB0CC"/><path d="M32 54l-3 7M42 54l-3 7M52 54l-3 7" stroke="#7FA7D9" stroke-width="3.5" stroke-linecap="round"/></g></svg></div><span class="q">?</span></div>
+<div class="vis mood2">
+<div class="dc2"><span class="dl">Weather</span><svg viewBox="0 0 80 80"><g class="wx"><circle cx="40" cy="38" r="12" fill="#F4C25B"/><path d="M59.0 38.0L65.0 38.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M53.4 51.4L57.7 55.7" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 57.0L40.0 63.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M26.6 51.4L22.3 55.7" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M21.0 38.0L15.0 38.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M26.6 24.6L22.3 20.3" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 19.0L40.0 13.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M53.4 24.6L57.7 20.3" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/></g><g class="wx"><circle cx="50" cy="30" r="10" fill="#F4C25B"/><path d="M22 56h32a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-5 23Z" fill="#C9D3E3"/></g><g class="wx"><path d="M22 48h32a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-5 23Z" fill="#9FB0CC"/><path d="M30 56l-3 7M40 56l-3 7M50 56l-3 7" stroke="#7FA7D9" stroke-width="3.5" stroke-linecap="round"/></g></svg></div>
+<span class="qm">?</span>
+<div class="dc2"><span class="dl">Feeling</span><svg viewBox="0 0 80 80"><path class="hp" d="M40 64S16 49 16 32a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 32-24 32Z" fill="#F08A8A"/></svg></div>
 </div>
 <div class="txt"><p class="h">I don’t know yet if it helps people understand how they feel.</p><p class="s">I added reasons to come back, but I haven’t tested this part.</p></div>
 </div>
