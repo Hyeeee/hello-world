@@ -409,6 +409,23 @@ body.back{--dir:-1}
 .lim.open .ht{animation:hrt 3s ease-in-out infinite}
 @keyframes hrt{0%,20%{opacity:0;transform:translateY(12px) scale(.6)}40%{opacity:1;transform:translateY(-2px) scale(1.08)}55%,75%{opacity:1;transform:translateY(-4px) scale(1)}95%,100%{opacity:0;transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.lim.open .gr path,.lim.open .pt,.lim.open .can,.lim.open .drops circle,.lim.open .sp,.lim.open .ht{animation:none}}
+
+.lim .mood{gap:0;align-items:center}.lim .mood .who{align-self:center;margin-top:110px}
+.lim .mood .pp.big{width:92px;height:92px}.lim .mood .pp.big svg{width:52px;height:52px}
+.lim .th{position:relative;width:220px;height:200px;margin-left:6px}
+.lim .th .bubble{position:absolute;right:0;top:0;width:170px;height:150px;border-radius:50% 50% 46% 54%;background:rgba(255,255,255,.9);box-shadow:0 14px 30px -20px rgba(23,40,77,.5);display:grid;place-items:center}
+.lim .th .bubble svg{width:110px;height:110px}
+.lim .th .d1,.lim .th .d2{position:absolute;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 8px 18px -12px rgba(23,40,77,.5)}
+.lim .th .d1{width:16px;height:16px;left:4px;bottom:22px}.lim .th .d2{width:26px;height:26px;left:24px;bottom:48px}
+.lim .th .q{position:absolute;right:-8px;top:-8px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.lim .wx{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.lim .wx:first-child{opacity:1}
+.lim.open .wx{animation:wxc 7.5s infinite}
+.lim.open .wx:nth-child(1){animation-delay:0s}.lim.open .wx:nth-child(2){animation-delay:2.5s}.lim.open .wx:nth-child(3){animation-delay:5s}
+@keyframes wxc{0%{opacity:0;transform:scale(.8)}6%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1)}36%,100%{opacity:0;transform:scale(.9)}}
+.lim.open .th .q{animation:qb 2.4s ease-in-out infinite}
+@keyframes qb{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(8deg)}}
+.lim.open .mood .pp.big{animation:bob 3.2s ease-in-out infinite}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -444,10 +461,9 @@ body.back{--dir:-1}
 <div class="cols">
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><h3>Limit</h3></div>
-<div class="vis plan2">
-<div class="stp"><div class="ppl2"><span class="pp" style="background:#F6CFAE"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#D2834F"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#D2834F"/></svg></span><span class="pp" style="background:#C7DAF4"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#5B82C2"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#5B82C2"/></svg></span><span class="pp" style="background:#CFE6C4"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#6A9F55"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#6A9F55"/></svg></span><span class="pp" style="background:#F4DB8E"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#C49A2E"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#C49A2E"/></svg></span><span class="pp" style="background:#DCCDF2"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#8C6CC6"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#8C6CC6"/></svg></span></div></div><svg class="cv sq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-<div class="stp"><div class="days2"><div class="dc"><span class="dl">Day 1</span><svg viewBox="0 0 80 90"><path d="M40 66V56" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 58c-6 0-9-4-9-8 5 0 9 3 9 8Z" fill="#7DBB63"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div><div class="dc"><span class="dl">Day 2</span><svg viewBox="0 0 80 90"><path d="M40 66V44" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 56c-8 0-12-5-12-10 7 0 12 4 12 10Z" fill="#7DBB63"/><path d="M40 50c7 0 11-4 11-9-6 0-11 3-11 9Z" fill="#8FCB72"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div><div class="dc"><span class="dl">Day 3</span><svg viewBox="0 0 80 90"><path d="M40 66V38" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 58c-8 0-12-5-12-10 7 0 12 4 12 10Z" fill="#7DBB63"/><path d="M40 52c7 0 11-4 11-9-6 0-11 3-11 9Z" fill="#8FCB72"/><circle cx="47.0" cy="32.0" r="5" fill="#F4B860"/><circle cx="42.16336569177993" cy="38.657315441199216" r="5" fill="#F4B860"/><circle cx="34.3371860332487" cy="36.1149165213849" r="5" fill="#F4B860"/><circle cx="34.33642360690523" cy="27.886132909344347" r="5" fill="#F4B860"/><circle cx="42.16213200629532" cy="25.342283785910265" r="5" fill="#F4B860"/><circle cx="40" cy="32" r="4" fill="#E0793F"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div></div></div><svg class="cv sq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-<div class="stp"><div class="tk"><div class="tb"><i></i><i></i><i></i></div><div class="tb me"><i></i><i></i><i></i></div></div></div>
+<div class="vis mood">
+<div class="who"><span class="pp big" style="background:#F6CFAE"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4" fill="#D2834F"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0Z" fill="#D2834F"/></svg></span></div>
+<div class="th"><i class="d1"></i><i class="d2"></i><div class="bubble"><svg viewBox="0 0 80 80"><g class="wx"><circle cx="40" cy="40" r="13" fill="#F4C25B"/><path d="M60.0 40.0L67.0 40.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M54.1 54.1L59.1 59.1" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 60.0L40.0 67.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M25.9 54.1L20.9 59.1" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M20.0 40.0L13.0 40.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M25.9 25.9L20.9 20.9" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 20.0L40.0 13.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M54.1 25.9L59.1 20.9" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/></g><g class="wx"><path d="M26 52h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-3 23Z" fill="#C9D3E3"/></g><g class="wx"><path d="M26 46h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-3 23Z" fill="#9FB0CC"/><path d="M32 54l-3 7M42 54l-3 7M52 54l-3 7" stroke="#7FA7D9" stroke-width="3.5" stroke-linecap="round"/></g></svg></div><span class="q">?</span></div>
 </div>
 <div class="txt"><p class="h">I don’t know yet if it helps people understand how they feel.</p><p class="s">I added reasons to come back, but I haven’t tested this part.</p></div>
 </div>
