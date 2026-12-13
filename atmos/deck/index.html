@@ -435,6 +435,20 @@ body.back{--dir:-1}
 .lim.open .hp{animation:beat 2.5s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.96)}45%{transform:scale(1.06)}60%{transform:scale(1)}}
 .lim.open .mood2 .dc2{animation:none}
+
+.lim .ph{width:150px;height:290px;border-radius:30px;background:#1E2A44;padding:9px;box-shadow:0 18px 36px -22px rgba(23,40,77,.7)}
+.lim .scr{position:relative;width:100%;height:100%;border-radius:22px;background:linear-gradient(#DCE7F6,#F7EEE6);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.lim .scr .isl{width:124px;height:93px}
+.lim .ph{position:relative}.lim .ph-q{position:absolute;right:-22px;top:-18px}
+.lim.open .scr .isl{animation:bob 3.2s ease-in-out infinite!important}
+.lim .spin{width:30px;height:30px;border-radius:50%;border:4px solid rgba(23,40,77,.15);border-top-color:var(--ink)}
+.lim .scr .bar{width:84px;height:6px;border-radius:9px;background:rgba(23,40,77,.12);overflow:hidden}.lim .scr .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:9px}
+.lim.open .spin{animation:spin 1.6s linear infinite}
+.lim.open .scr .bar i{animation:crawl 7s ease-in-out infinite}
+.lim.open .scr .isl{animation:clear 7s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes crawl{0%{width:0}20%{width:18%}45%{width:30%}70%{width:52%}85%{width:100%}100%{width:100%}}
+@keyframes clear{0%,80%{opacity:.35;filter:blur(1.5px)}88%,98%{opacity:1;filter:none}100%{opacity:.35;filter:blur(1.5px)}}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -470,12 +484,12 @@ body.back{--dir:-1}
 <div class="cols">
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><h3>Limit</h3></div>
-<div class="vis mood2">
-<div class="dc2"><span class="dl">Weather</span><svg viewBox="0 0 80 80"><g class="wx"><circle cx="40" cy="38" r="12" fill="#F4C25B"/><path d="M59.0 38.0L65.0 38.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M53.4 51.4L57.7 55.7" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 57.0L40.0 63.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M26.6 51.4L22.3 55.7" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M21.0 38.0L15.0 38.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M26.6 24.6L22.3 20.3" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M40.0 19.0L40.0 13.0" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/><path d="M53.4 24.6L57.7 20.3" stroke="#F4C25B" stroke-width="4" stroke-linecap="round"/></g><g class="wx"><circle cx="50" cy="30" r="10" fill="#F4C25B"/><path d="M22 56h32a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-5 23Z" fill="#C9D3E3"/></g><g class="wx"><path d="M22 48h32a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-5 23Z" fill="#9FB0CC"/><path d="M30 56l-3 7M40 56l-3 7M50 56l-3 7" stroke="#7FA7D9" stroke-width="3.5" stroke-linecap="round"/></g></svg></div>
-<span class="qm">?</span>
-<div class="dc2"><span class="dl">Feeling</span><svg viewBox="0 0 80 80"><path class="hp" d="M40 64S16 49 16 32a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 32-24 32Z" fill="#F08A8A"/></svg></div>
+<div class="vis slow">
+<div class="ph"><div class="scr">
+<svg class="isl" viewBox="0 0 120 90"><ellipse cx="60" cy="62" rx="46" ry="14" fill="#B98B62"/><ellipse cx="60" cy="56" rx="46" ry="14" fill="#8FCB72"/><path d="M48 54V40" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="36" r="6" fill="#F4B860"/><path d="M72 54V44" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M72 46c-5 0-8-3-8-7 5 0 8 3 8 7Z" fill="#7DBB63"/></svg>
+</div><span class="qm ph-q">?</span></div>
 </div>
-<div class="txt"><p class="h">I don’t know yet if it helps people understand how they feel.</p><p class="s">I added reasons to come back, but I haven’t tested this part.</p></div>
+<div class="txt"><p class="h">I haven’t tested it much on phones.</p><p class="s">People journal quickly, every day, on their phone, so that’s where it needs to work best.</p></div>
 </div>
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></span><h3>One thing you can use</h3></div>
