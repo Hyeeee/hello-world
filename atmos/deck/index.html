@@ -355,6 +355,23 @@ body.back{--dir:-1}
 .slide.open .tag{animation:tagIn .5s 3.4s both}
 @keyframes tagIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.slide.open .msg,.slide.open .msg .av,.slide.open .tag{animation:none}}
+
+.lim .vis{flex:none;height:380px;margin:20px 0 26px;padding:0;border-radius:16px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.lim .morph{flex-direction:column;gap:18px}
+.lim .mf{position:relative;width:480px;aspect-ratio:1440/900;border-radius:10px;overflow:hidden;box-shadow:0 16px 34px -22px rgba(23,40,77,.6),0 0 0 1px rgba(23,40,77,.08)}
+.lim .mf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0}
+.lim .mc{position:relative;height:24px;width:100%}
+.lim .mc span{position:absolute;inset:0;text-align:center;font-size:18px;color:var(--mute);opacity:0}.lim .mc b{color:var(--ink);font-weight:600}
+.slide.open .lim-x{}
+.lim.open .mf img,.lim.open .mc span{animation:mfr 14s infinite}
+.lim.open .mf img:nth-child(1),.lim.open .mc span:nth-child(1){animation-name:mf1}
+.lim.open .mf img:nth-child(2),.lim.open .mc span:nth-child(2){animation-delay:3.5s}
+.lim.open .mf img:nth-child(3),.lim.open .mc span:nth-child(3){animation-delay:7s}
+.lim.open .mf img:nth-child(4),.lim.open .mc span:nth-child(4){animation-delay:10.5s}
+@keyframes mfr{0%{opacity:0;transform:scale(1.03)}5%{opacity:1;transform:none}25%{opacity:1}30%{opacity:0}100%{opacity:0}}
+@keyframes mf1{0%{opacity:1}25%{opacity:1}30%{opacity:0}95%{opacity:0;transform:scale(1.03)}100%{opacity:1;transform:none}}
+.lim .mf img:nth-child(1),.lim .mc span:nth-child(1){opacity:1}
+.lim .txt{margin-top:auto}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -399,9 +416,9 @@ body.back{--dir:-1}
 </div>
 <div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></span><h3>One thing you can use</h3></div>
-<div class="vis shots2">
-<figure><div class="sh"><img src="img/v1-mood.jpg" alt=""></div><figcaption><b>Version 1</b> · a panel that is always open</figcaption></figure>
-<figure><div class="sh"><img src="img/v2-ck1.jpg" alt=""></div><figcaption><b>Version 2</b> · one tap opens a 2-step check-in</figcaption></figure>
+<div class="vis morph">
+<div class="mf"><img src="img/v1-mood.jpg" alt="Version 1"><img src="img/v2-home.jpg" alt="Version 2"><img src="img/v2-ck1.jpg" alt="Version 2 check-in step 1"><img src="img/v2-ck2.jpg" alt="Version 2 check-in step 2"></div>
+<div class="mc"><span><b>Version 1</b> · a panel that is always open</span><span><b>Version 2</b> · the garden is the screen</span><span><b>Version 2</b> · one tap opens the check-in</span><span><b>Version 2</b> · step 2, write a line</span></div>
 </div>
 <div class="txt"><p class="h">Mark what people can do on your main screen.</p><p class="s">If it’s a small corner, people look once and leave.</p></div>
 </div>
