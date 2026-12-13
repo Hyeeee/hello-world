@@ -314,6 +314,32 @@ body.back{--dir:-1}
 .saw .sh .mk{position:absolute;border-radius:8px;background:rgba(255,170,80,.28);outline:3px solid #F08A3C;outline-offset:-3px}
 .saw .shots figcaption{margin-top:8px;font-size:18px;font-weight:400;color:var(--mute)}.saw .shots figcaption b{color:var(--ink);font-weight:600}
 .saw .it.ico{display:flex;align-items:center;gap:18px}.saw .it.ico .ti{width:44px;height:44px;border-radius:12px}.saw .it.ico .ti svg{width:24px;height:24px}
+
+.lim .box.vb{gap:0}
+.lim .vis{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0 30px}
+.lim .txt .h{margin:0;font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+.lim .txt .s{margin:8px 0 0;font-size:19px;color:var(--mute2);line-height:1.4}
+.lim .plan2{gap:18px}
+.lim .stp{display:flex;flex-direction:column;align-items:center;gap:14px}
+.lim .cap{font-size:16px;color:var(--mute);letter-spacing:.01em}
+.lim .cv{width:26px;height:26px;color:var(--mute2);margin-bottom:30px;flex:none}
+.lim .ppl2{display:grid;grid-template-columns:repeat(3,44px);gap:8px;justify-content:center;height:136px;align-content:center}
+.lim .ppl2 .pp:nth-child(4){grid-column:1/2;margin-left:26px}.lim .ppl2 .pp:nth-child(5){margin-left:26px}
+.lim .pp{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.8)}.lim .pp svg{width:24px;height:24px}
+.lim .days2{display:flex;gap:10px}
+.lim .dc{width:84px;height:136px;border-radius:14px;background:rgba(255,255,255,.75);box-shadow:0 10px 24px -18px rgba(23,40,77,.5);display:flex;flex-direction:column;align-items:center;padding-top:12px}
+.lim .dl{font-size:15px;font-weight:600;color:var(--ink)}.lim .dc svg{width:72px;height:90px;margin-top:6px}
+.lim .tk{height:136px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.lim .tb{background:rgba(255,255,255,.85);border-radius:16px 16px 16px 4px;padding:12px 16px;display:flex;gap:5px;box-shadow:0 10px 24px -18px rgba(23,40,77,.5)}
+.lim .tb.me{background:var(--ink);border-radius:16px 16px 4px 16px;margin-left:26px}
+.lim .tb i{width:8px;height:8px;border-radius:50%;background:var(--mute2)}.lim .tb.me i{background:#fff}
+.lim .shots2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.lim .shots2 figure{margin:0}
+.lim .shots2 .sh{position:relative;aspect-ratio:1440/900;border-radius:10px;box-shadow:0 14px 30px -20px rgba(23,40,77,.55),0 0 0 1px rgba(23,40,77,.08)}
+.lim .shots2 .sh>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:10px;position:relative}
+.lim .shots2 .sh.stack img.back{position:absolute;left:0;top:0;transform:translate(14px,-12px);opacity:.7;box-shadow:0 0 0 1px rgba(23,40,77,.1)}
+.lim .shots2 .sh.stack{margin:12px 14px 0 0}.lim .shots2 .sh.stack img:not(.back){position:relative;z-index:1}
+.lim .shots2 figcaption{margin-top:14px;font-size:17px;color:var(--mute)}.lim .shots2 figcaption b{color:var(--ink);font-weight:600}
 .saw .tag{display:inline-block;vertical-align:4px;margin-left:12px;padding:5px 12px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.02em}
 .saw .how{margin-top:22px;font-size:18px;color:var(--mute2)}
 </style>
@@ -347,20 +373,22 @@ body.back{--dir:-1}
 <h2 class="title words" style="margin-top:22px">A limit, and one thing you can use.</h2>
 <div>
 <div class="cols">
-<div class="box" data-in>
+<div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><h3>Limit</h3></div>
-<p class="it big">I don’t know yet if it helps people understand how they feel.<small>I added reasons to come back, but I haven’t tested this part.</small></p>
-<div class="it plan"><b>Next</b>
-<div class="flow"><span class="ppl"><span class="av sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="av sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="av sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="av sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="av sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></span><span class="arw">→</span><span class="days"><span class="st d">Day 1</span><span class="st d">Day 2</span><span class="st d">Day 3</span></span><span class="arw">→</span><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Talk</span></div>
-<small>Five classmates use it for three days, then I talk to them.</small></div>
+<div class="vis plan2">
+<div class="stp"><div class="ppl2"><span class="pp" style="background:#F6CFAE"><svg viewBox="0 0 24 24" fill="none" stroke="#17284D" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><span class="pp" style="background:#C7DAF4"><svg viewBox="0 0 24 24" fill="none" stroke="#17284D" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><span class="pp" style="background:#CFE6C4"><svg viewBox="0 0 24 24" fill="none" stroke="#17284D" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><span class="pp" style="background:#F4DB8E"><svg viewBox="0 0 24 24" fill="none" stroke="#17284D" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><span class="pp" style="background:#DCCDF2"><svg viewBox="0 0 24 24" fill="none" stroke="#17284D" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span></div><span class="cap">5 classmates</span></div><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+<div class="stp"><div class="days2"><div class="dc"><span class="dl">Day 1</span><svg viewBox="0 0 80 90"><path d="M40 66V56" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 58c-6 0-9-4-9-8 5 0 9 3 9 8Z" fill="#7DBB63"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div><div class="dc"><span class="dl">Day 2</span><svg viewBox="0 0 80 90"><path d="M40 66V44" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 56c-8 0-12-5-12-10 7 0 12 4 12 10Z" fill="#7DBB63"/><path d="M40 50c7 0 11-4 11-9-6 0-11 3-11 9Z" fill="#8FCB72"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div><div class="dc"><span class="dl">Day 3</span><svg viewBox="0 0 80 90"><path d="M40 66V38" stroke="#5E9B4F" stroke-width="3" stroke-linecap="round"/><path d="M40 58c-8 0-12-5-12-10 7 0 12 4 12 10Z" fill="#7DBB63"/><path d="M40 52c7 0 11-4 11-9-6 0-11 3-11 9Z" fill="#8FCB72"/><circle cx="47.0" cy="32.0" r="5" fill="#F4B860"/><circle cx="42.16336569177993" cy="38.657315441199216" r="5" fill="#F4B860"/><circle cx="34.3371860332487" cy="36.1149165213849" r="5" fill="#F4B860"/><circle cx="34.33642360690523" cy="27.886132909344347" r="5" fill="#F4B860"/><circle cx="42.16213200629532" cy="25.342283785910265" r="5" fill="#F4B860"/><circle cx="40" cy="32" r="4" fill="#E0793F"/><path d="M30 70h20l-3 14H33z" fill="#D9A27A"/><rect x="28" y="66" width="24" height="6" rx="2" fill="#C98E64"/></svg></div></div><span class="cap">use it for 3 days</span></div><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+<div class="stp"><div class="tk"><div class="tb"><i></i><i></i><i></i></div><div class="tb me"><i></i><i></i><i></i></div></div><span class="cap">then we talk</span></div>
 </div>
-<div class="box" data-in>
+<div class="txt"><p class="h">I don’t know yet if it helps people understand how they feel.</p><p class="s">I added reasons to come back, but I haven’t tested this part.</p></div>
+</div>
+<div class="box vb" data-in>
 <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></span><h3>One thing you can use</h3></div>
-<p class="it big">Mark what people can do on your main screen.<small>If it’s a small corner, people look once and leave.</small></p>
-<div class="it shots">
-<figure><div class="sh"><img src="img/v1-mood.jpg" alt=""><i class="mk" style="left:73%;top:9%;width:26%;height:89%"></i></div><figcaption><b>Version 1</b> · a small panel</figcaption></figure>
-<figure><div class="sh"><img src="img/v2-home.jpg" alt=""><i class="mk" style="left:2%;top:3%;width:96%;height:94%"></i></div><figcaption><b>Version 2</b> · the whole garden</figcaption></figure>
+<div class="vis shots2">
+<figure><div class="sh"><img src="img/v1-mood.jpg" alt=""></div><figcaption><b>Version 1</b> · a panel that is always open</figcaption></figure>
+<figure><div class="sh"><img src="img/v2-ck1.jpg" alt=""></div><figcaption><b>Version 2</b> · one tap opens a 2-step check-in</figcaption></figure>
 </div>
+<div class="txt"><p class="h">Mark what people can do on your main screen.</p><p class="s">If it’s a small corner, people look once and leave.</p></div>
 </div>
 </div>
 </div>
