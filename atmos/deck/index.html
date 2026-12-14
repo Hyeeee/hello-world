@@ -703,8 +703,8 @@ addEventListener('keydown', e => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextK(); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prevK(); }
   else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
-  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
-  else if (e.key === 'f' || e.key === 'F') { try { document.documentElement.requestFullscreen(); } catch (_) {} }
+  else if (e.code === 'KeyN' || e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+  else if (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') { try { document.documentElement.requestFullscreen(); } catch (_) {} }
 });
 addEventListener('click', e => { if (e.target.closest('button, a') || slides[cur].hasAttribute('data-live')) return; e.clientX > innerWidth / 3 ? nextK() : prevK(); });
 let wheelT = 0; addEventListener('wheel', e => { if (slides[cur].hasAttribute('data-live')) return; if (Date.now() - wheelT < 700 || Math.abs(e.deltaY) < 20) return; wheelT = Date.now(); e.deltaY > 0 ? nextK() : prevK(); }, { passive: true });
@@ -737,7 +737,10 @@ document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('ifra
   document.body.appendChild(ov);
   const st=document.createElement('style'); st.textContent=`#remoteCode{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(23,40,77,.35);backdrop-filter:blur(6px)}#remoteCode.on{display:grid}#remoteCode>div{background:#fff;border-radius:28px;padding:40px 56px;text-align:center;color:#17284D;font-family:inherit;max-width:560px}#remoteCode small{display:block;font-size:16px;color:#7A86A1;letter-spacing:.04em}#remoteCode b{display:block;font-size:96px;font-weight:600;letter-spacing:.12em;margin:6px 0 10px}#remoteCode span{display:block;font-size:18px;color:#4B587A;line-height:1.5}#remoteCode em{display:block;margin-top:16px;font-style:normal;font-size:15px;color:#7A86A1}#remoteCode.ok em{color:#4F8A3C}`;
   document.head.appendChild(st);
-  addEventListener('keydown',e=>{ if(e.key==='r'||e.key==='R') ov.classList.toggle('on'); else if(e.key==='Escape') ov.classList.remove('on'); });
+  const rk=e=>{ if(e.code==='KeyR'||e.key==='r'||e.key==='R'||e.key==='ㄱ'){ ov.classList.toggle('on'); return true; } if(e.key==='Escape') ov.classList.remove('on'); };
+  addEventListener('keydown',rk);
+  const hook=f=>{ try{ f.contentWindow.addEventListener('keydown',e=>{ const fld=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'); if(!fld) rk(e); }); }catch(_){} };
+  document.querySelectorAll('iframe').forEach(f=>{ hook(f); f.addEventListener('load',()=>hook(f)); });
   ov.addEventListener('click',e=>{ e.stopPropagation(); ov.classList.remove('on'); });
   import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>{
     const sb=createClient('https://odlwbkeurhichjonmxdo.supabase.co','sb_publishable_z05H9o7OsZChuGLKcYWLcA_ARuRIpQs',{auth:{persistSession:false}});
