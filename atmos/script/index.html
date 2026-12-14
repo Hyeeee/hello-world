@@ -180,14 +180,20 @@ body.editing main [contenteditable]:focus{outline:2px solid var(--ink)}
   const toData=()=>[...main.querySelectorAll('section')].map(sec=>{ const t=sec.querySelector('h2').childNodes[1].textContent.trim(), tm=sec.querySelector('.tm').textContent; const parts=[]; let cur=null;
     sec.querySelectorAll('h3,p').forEach(el=>{ if(el.tagName==='H3'){ cur={h:el.textContent.trim(),p:[]}; parts.push(cur); } else { if(!cur){ cur={h:null,p:[]}; parts.push(cur); } const x=el.textContent.trim(); if(x) cur.p.push(x); } });
     return {t,tm,parts}; });
-  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(els().map(e=>e.textContent))); localStorage.setItem(DKEY,JSON.stringify(toData())); msg('Saved'); }catch(_){ msg('Could not save'); } };
+  // saved in this browser and online, so the phone remote (and any other device) gets the same script
+  let _sb=null; const getSB=()=>_sb||(_sb=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient('https://odlwbkeurhichjonmxdo.supabase.co','sb_publishable_z05H9o7OsZChuGLKcYWLcA_ARuRIpQs',{auth:{persistSession:false}})));
+  let syncCh=null; getSB().then(sb=>{ syncCh=sb.channel('deck-scripts',{config:{broadcast:{self:false}}}); syncCh.on('broadcast',{event:'saved'},()=>cloudLoad()); syncCh.subscribe(); }).catch(()=>{});
+  const cloudSave=()=>getSB().then(async sb=>{ const a=await sb.rpc('save_deck_script',{p_project:'atmos',p_slides:toData()}); const b=await sb.rpc('save_deck_script',{p_project:'atmos_text',p_slides:els().map(e=>e.textContent)}); if(a.error||b.error) throw 0; if(syncCh) syncCh.send({type:'broadcast',event:'saved',payload:{p:'atmos'}}); msg('Saved'); }).catch(()=>msg('Saved on this computer only'));
+  const cloudLoad=()=>{ if(document.body.classList.contains('editing')) return; getSB().then(sb=>sb.rpc('get_deck_scripts')).then(({data})=>{ const r=(data||[]).find(x=>x.project==='atmos_text'); const list=els(); if(r&&Array.isArray(r.slides)&&r.slides.length===list.length){ list.forEach((e,i)=>e.textContent=r.slides[i]); try{ localStorage.setItem(KEY,JSON.stringify(r.slides)); localStorage.setItem(DKEY,JSON.stringify(toData())); }catch(_){} } }).catch(()=>{}); };
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(els().map(e=>e.textContent))); localStorage.setItem(DKEY,JSON.stringify(toData())); msg('Saving…'); }catch(_){ msg('Could not save'); } cloudSave(); };
   try{ const h=JSON.parse(localStorage.getItem(KEY)||'null'); const list=els(); if(Array.isArray(h)&&h.length===list.length) list.forEach((e,i)=>e.textContent=h[i]); }catch(_){}
+  cloudLoad();
   const editable=on=>main.querySelectorAll('p:not(.sub),h3').forEach(el=>{ if(on) el.setAttribute('contenteditable','plaintext-only'); else el.removeAttribute('contenteditable'); });
   const btn=document.getElementById('edit');
   btn.onclick=()=>{ const on=!document.body.classList.contains('editing'); document.body.classList.toggle('editing',on); editable(on); btn.textContent=on?'Done':'Edit script'; if(!on){ save(); } else msg('Click any line to change it'); };
   let t=0; main.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(save,500); });
   main.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='H3'){ e.preventDefault(); e.target.blur(); } });
-  document.getElementById('reset').onclick=()=>{ if(!confirmReset()) return; els().forEach((e,i)=>e.textContent=orig[i]); try{ localStorage.removeItem(KEY); localStorage.removeItem(DKEY); }catch(_){} editable(true); msg('Back to the original'); };
+  document.getElementById('reset').onclick=()=>{ if(!confirmReset()) return; els().forEach((e,i)=>e.textContent=orig[i]); try{ localStorage.removeItem(KEY); localStorage.removeItem(DKEY); }catch(_){} editable(true); cloudSave(); msg('Back to the original'); };
   let arm=0; const confirmReset=()=>{ if(Date.now()-arm<2500) return true; arm=Date.now(); msg('Tap again to reset'); return false; };
 }
 </script>
