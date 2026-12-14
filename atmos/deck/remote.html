@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1F4">
+<title>Atmos · Remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet phone remote you glance at mid-talk
+   LAYOUT: status bar, the script for this slide, big Back / Next at the thumb */
+:root{--bg:#F5F3F5;--ink:#17284D;--mute:#7A86A1;--soft:#fff;--line:rgba(23,40,77,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;touch-action:manipulation}
+.pair{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 28px;gap:14px}
+.pair h1{font-size:28px;font-weight:600;margin:0;letter-spacing:-.02em}
+.pair p{margin:0;color:var(--mute);font-size:16px}
+.pair input{font:600 44px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;text-align:center;padding:18px 0;border:0;border-radius:18px;background:#fff;color:var(--ink);width:100%;outline:none;box-shadow:0 0 0 1px var(--line)}
+.pair input:focus{box-shadow:0 0 0 2px var(--ink)}
+.pair button{font:600 18px/1 Inter,system-ui,sans-serif;padding:18px;border:0;border-radius:18px;background:var(--ink);color:#fff}
+.pair .err{color:#C2553E;min-height:1.4em}
+.app{flex:1;display:none;flex-direction:column;min-height:0}
+body.live .pair{display:none}body.live .app{display:flex}
+header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 20px 12px;border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:#C9CED9;flex:none}.dot.on{background:#5FA15A}
+.pos{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ttl{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmr{margin-left:auto;font:500 16px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;border:0;border-radius:99px;padding:8px 12px;box-shadow:0 0 0 1px var(--line)}
+.tmr.over{color:#C2553E}
+main{flex:1;overflow-y:auto;padding:18px 20px 24px;-webkit-overflow-scrolling:touch}
+.goal{font-size:13px;color:var(--mute);margin:0 0 12px}
+.part{margin:0 0 18px;border-radius:16px;transition:background .25s,opacity .25s}
+.part h3{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+.part p{margin:0 0 10px;font-size:19px;line-height:1.6}
+.steps .part{opacity:.38;padding:12px 14px;margin:0 -14px 8px}
+.steps .part.now{opacity:1;background:#fff;box-shadow:0 8px 24px -18px rgba(23,40,77,.5)}
+.steps .part.now h3{color:var(--ink)}
+.next{font-size:14px;color:var(--mute);margin-top:10px}
+footer{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 16px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+footer button{font:600 20px/1 Inter,system-ui,sans-serif;border:0;border-radius:20px;padding:24px 0;color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--line)}
+footer .nx{background:var(--ink);color:#fff;box-shadow:none}
+footer button:active{transform:scale(.98)}
+.list{display:none;position:fixed;inset:0;background:var(--bg);z-index:5;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 20px 30px}
+.list.on{display:block}
+.list button{display:flex;gap:12px;width:100%;text-align:left;font:500 18px/1.3 Inter,system-ui,sans-serif;padding:16px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink)}
+.list button span{color:var(--mute);font-variant-numeric:tabular-nums;width:2em}
+.list button.now{font-weight:600}
+.list .close{justify-content:center;border:0;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<section class="pair">
+  <h1>Atmos remote</h1>
+  <p>On the laptop, press <b>R</b> in the deck to see the code.</p>
+  <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
+  <button id="join">Connect</button>
+  <p class="err" id="err"></p>
+</section>
+<section class="app">
+  <header><span class="dot" id="dot"></span><span class="pos" id="pos">–</span><span class="ttl" id="ttl"></span><button class="tmr" id="tmr">0:00</button></header>
+  <main id="main"></main>
+  <footer><button id="prev">Back</button><button class="nx" id="next">Next</button></footer>
+</section>
+<div class="list" id="list"></div>
+<script>
+const S=[{"t": "Atmos", "tm": "0:25", "parts": [{"h": null, "p": ["Hi, I'm Marin. I made a mood journaling app called Atmos.", "Since we check the weather every day, I thought, what if we also wrote down how we feel when we check it? That's where Atmos came from.", "Let me show you the app first."]}]}, {"t": "Live demo", "tm": "1:40", "parts": [{"h": "01 Your garden", "p": ["So when you open the app, you will see this garden. And this garden grows as you leave your mood every day. I will show you how it works."]}, {"h": "02 Check in", "p": ["First, you click the button and this modal pops up. Then you can pick your mood and write a line or two about it. When you save it, you get a new plant in your garden."]}, {"h": "03 Look after it", "p": ["And I added this feature where you can manage your garden by mowing the lawn, so there's a small reason to come back. You can also collect petals by cleaning your garden, and spend them like money in the shop."]}, {"h": "04 Days", "p": ["And this is the calendar, so you can find a specific day and read what you wrote."]}, {"h": "05 Neighbors", "p": ["I also made this Neighbors section, so you can see and visit your friends and interact with others."]}, {"h": "06 Visit", "p": ["When you visit your friend's garden, you can chat with them, send letters, and play in their garden, so we can stay in touch online."]}]}, {"t": "Version 1", "tm": "0:45", "parts": [{"h": null, "p": ["This is version 1.", "Before the redesign, I focused on the weather first. So the live weather and the 3D globe take up most of the screen, and the mood check-in is on the side. You could pick a mood, write a short note, and see it as a dot on the globe.", "Many people did try it, but after you posted, there wasn't much else to do. You could see other people's moods, but I felt like there wasn't much reason to come back."]}]}, {"t": "Version 2", "tm": "0:40", "parts": [{"h": null, "p": ["So for version 2, I wanted to make something people would be more interested in and interact with more.", "As I mentioned, every time you check in, you get a new plant. The grass grows back, plants need water, and you can visit your friends.", "So even though the check-in part is small, just like in version 1, I gave people more reasons to come back, leave their mood every day, and interact with their friends."]}]}, {"t": "How it works", "tm": "0:45", "parts": [{"h": null, "p": ["This is how the app works.", "For the outside services, I used a weather service and a hosting service that connect to my browser. In the browser, I mostly used three.js for the 3D garden, and the sound is made in code too. And for the server, I used Supabase. It stores journal entries, friends and letters. It also handles sign-in with your Google account. It also lets you chat live with your friends, and you can see your friend in their garden in real time. And if you set your mood to private, only you can read your journal."]}]}, {"t": "What I saw", "tm": "1:00", "parts": [{"h": null, "p": ["At the dry run, many classmates tried the app.", "They were really curious about the garden. They said it felt like a journal, but also like a mini game, and that it was cute. Bruno said it reminded him of Animal Crossing. That was my reference from the beginning, so I was happy he noticed it.", "I also got a few suggestions. They wanted clearer ideas for how each city should look. Fan suggested adding plants that actually grow in each city, and Bruno suggested making the menus simpler.", "So I decided to work on a guide for how each city should look, and to streamline the menus."]}]}, {"t": "Limit + one thing you can try", "tm": "0:55", "parts": [{"h": "Limit", "p": ["My limit is that I haven't tested it much on phones. And I think that matters, because when people journal, they usually use a notebook or their phone, something that's easy to reach every day. I did try it on my phone, but I'm not sure yet if it works well enough there. So next, I want to test it more on phones, with other people."]}, {"h": "One thing you can try", "p": ["And if there's one thing you can try in your own project, I'd say give people a small reason to come back every day, even if it's something really small. In my first version, once you posted, there was nothing else to do. So in version 2, I added little things, like grass that grows back, plants that need water, and letters from friends. And I think even small things like that can make people want to open the app again."]}]}, {"t": "How I used AI", "tm": "0:40", "parts": [{"h": null, "p": ["Lastly, I want to talk about how I used AI. On the left is what Claude did, and on the right is what I decided.", "So Claude wrote most of the code, like the 3D garden, the menus, sign-in, chat and the sound. It also set up the server with Supabase, tested the app, put it online, and even helped me make these slides.", "And my part was making the decisions. I decided to change it from a weather app to a journal with a garden. I picked Animal Crossing as the look I wanted. I decided what to cut, like fishing and the water around the island. And every time Claude made something, I looked at it and decided what to keep, change or drop."]}]}, {"t": "Thank you", "tm": "0:10", "parts": [{"h": null, "p": ["Thank you! Both versions are live, so you can try them on your phone. I'm happy to answer any questions."]}]}];
+const $=id=>document.getElementById(id);
+let ch=null, st={i:0,k:0,n:S.length,steps:0}, t0=0, tick=0, wake=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function render(){
+  const d=S[st.i]||S[0]; $('pos').textContent=String(st.i+1).padStart(2,'0')+' / '+String(S.length).padStart(2,'0'); $('ttl').textContent=d.t;
+  const stepped=d.parts.length>1&&st.steps>0;
+  let h=`<p class="goal">${d.tm} on this slide</p><div class="${stepped?'steps':''}">`;
+  d.parts.forEach((p,j)=>{ const now=stepped?j===Math.min(st.k,d.parts.length-1):true; h+=`<div class="part${now?' now':''}">${p.h?`<h3>${p.h}</h3>`:''}${p.p.map(x=>`<p>${x}</p>`).join('')}</div>`; });
+  h+='</div>'; const nx=S[st.i+1]; if(nx) h+=`<p class="next">Up next · ${nx.t}</p>`;
+  $('main').innerHTML=h; const now=$('main').querySelector('.steps .part.now'); if(now&&stepped) now.scrollIntoView({block:'center',behavior:'smooth'}); else $('main').scrollTop=0;
+}
+function timer(){ if(!t0) return; const s=(Date.now()-t0)/1000; $('tmr').textContent=fmt(s); $('tmr').classList.toggle('over',s>420); }
+function startTimer(){ if(!t0){ t0=Date.now(); tick=setInterval(timer,500); } }
+$('tmr').onclick=()=>{ if(!t0) return startTimer(); if(confirmReset()) { t0=0; clearInterval(tick); $('tmr').textContent='0:00'; $('tmr').classList.remove('over'); } };
+let resetArm=0; function confirmReset(){ if(Date.now()-resetArm<1500) return true; resetArm=Date.now(); $('tmr').textContent='Reset?'; setTimeout(()=>timer()||(!t0&&($('tmr').textContent='0:00')),1500); return false; }
+function cmd(a,i){ if(!ch) return; ch.send({type:'broadcast',event:'cmd',payload:{a,i}}); try{navigator.vibrate&&navigator.vibrate(12);}catch(_){} }
+$('next').onclick=()=>{ startTimer(); cmd('next'); };
+$('prev').onclick=()=>cmd('prev');
+$('ttl').onclick=$('pos').onclick=()=>{ $('list').innerHTML=S.map((d,j)=>`<button data-i="${j}" class="${j===st.i?'now':''}"><span>${String(j+1).padStart(2,'0')}</span>${d.t}</button>`).join('')+'<button class="close">Close</button>'; $('list').classList.add('on'); };
+$('list').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.i) cmd('go',+b.dataset.i); $('list').classList.remove('on'); };
+async function keepAwake(){ try{ wake=await navigator.wakeLock.request('screen'); }catch(_){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&document.body.classList.contains('live')) keepAwake(); });
+async function join(code){
+  $('err').textContent=''; $('join').textContent='Connecting…';
+  try{
+    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const sb=createClient('https://odlwbkeurhichjonmxdo.supabase.co','sb_publishable_z05H9o7OsZChuGLKcYWLcA_ARuRIpQs',{auth:{persistSession:false}});
+    ch=sb.channel('atmos-remote-'+code,{config:{broadcast:{self:false}}});
+    let heard=false;
+    ch.on('broadcast',{event:'state'},({payload})=>{ heard=true; $('dot').classList.add('on'); st=payload; render(); });
+    ch.subscribe(s=>{ if(s==='SUBSCRIBED'){ try{localStorage.setItem('atmosRoom',code);}catch(_){} document.body.classList.add('live'); render(); keepAwake(); cmd('hello');
+        setTimeout(()=>{ if(!heard){ $('dot').classList.remove('on'); } },2500); }
+      else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){ $('dot').classList.remove('on'); } });
+  }catch(e){ $('err').textContent='Could not connect. Check the internet and try again.'; }
+  $('join').textContent='Connect';
+}
+$('join').onclick=()=>{ const c=$('code').value.trim(); if(!/^\d{4}$/.test(c)) { $('err').textContent='Enter the 4-digit code from the deck.'; return; } join(c); };
+$('code').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,4); if(e.target.value.length===4) $('join').click(); });
+try{ const saved=localStorage.getItem('atmosRoom'); if(saved) $('code').value=saved; }catch(_){}
+</script>
+</body>
+</html>

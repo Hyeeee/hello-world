@@ -665,6 +665,7 @@ function setStep(sl, k) {
   updateProgress();
 }
 function updateProgress() {
+  queueMicrotask(()=>dispatchEvent(new Event('deckstate')));
   const u = sl => stepsOf(sl) + 1;
   segs.forEach(({ el, idx }) => {
     let total = 0, done = 0;
@@ -673,6 +674,7 @@ function updateProgress() {
     el.classList.toggle('now', idx.includes(cur));
   });
 }
+
 
 let cur = -1, leaveT = 0;
 const notes = document.getElementById('notes');
@@ -711,6 +713,7 @@ addEventListener('touchend', e => { if (tx === null) return; const dx = e.change
 const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
 addEventListener('hashchange', () => go(fromHash()));
 go(fromHash());
+window.__deck={next:nextK,prev:prevK,go:i=>go(i),get:()=>({i:cur,k:+(slides[cur].dataset.at||0),n:slides.length,steps:stepsOf(slides[cur])})};
 }
 // version slides: the real apps, scaled from a 1440×900 window, loaded when their slide opens
 document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('iframe'), sl=vp.closest('.slide');
@@ -725,6 +728,28 @@ document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('ifra
 // the closing garden loads only when that slide opens
 { const end=document.querySelector('.slide.end'), f=end&&end.querySelector('iframe[data-src]');
   if(f) new MutationObserver(()=>{ if(end.classList.contains('open')&&!f.src) f.src=f.dataset.src; }).observe(end,{attributes:true,attributeFilter:['class']}); }
+
+// phone remote: pair with a 4-digit code (press R), commands over Supabase realtime
+{ let code=null; try{ code=localStorage.getItem('atmosRoom'); }catch(_){}
+  if(!/^\d{4}$/.test(code||'')){ code=String(Math.floor(1000+Math.random()*9000)); try{ localStorage.setItem('atmosRoom',code); }catch(_){} }
+  const ov=document.createElement('div'); ov.id='remoteCode';
+  ov.innerHTML=`<div><small>Phone remote</small><b>${code}</b><span>Open <u>${location.host}/deck/remote.html</u> on your phone and enter this code.</span><em id="rcState">Waiting for phone…</em></div>`;
+  document.body.appendChild(ov);
+  const st=document.createElement('style'); st.textContent=`#remoteCode{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(23,40,77,.35);backdrop-filter:blur(6px)}#remoteCode.on{display:grid}#remoteCode>div{background:#fff;border-radius:28px;padding:40px 56px;text-align:center;color:#17284D;font-family:inherit;max-width:560px}#remoteCode small{display:block;font-size:16px;color:#7A86A1;letter-spacing:.04em}#remoteCode b{display:block;font-size:96px;font-weight:600;letter-spacing:.12em;margin:6px 0 10px}#remoteCode span{display:block;font-size:18px;color:#4B587A;line-height:1.5}#remoteCode em{display:block;margin-top:16px;font-style:normal;font-size:15px;color:#7A86A1}#remoteCode.ok em{color:#4F8A3C}`;
+  document.head.appendChild(st);
+  addEventListener('keydown',e=>{ if(e.key==='r'||e.key==='R') ov.classList.toggle('on'); else if(e.key==='Escape') ov.classList.remove('on'); });
+  ov.addEventListener('click',e=>{ e.stopPropagation(); ov.classList.remove('on'); });
+  import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>{
+    const sb=createClient('https://odlwbkeurhichjonmxdo.supabase.co','sb_publishable_z05H9o7OsZChuGLKcYWLcA_ARuRIpQs',{auth:{persistSession:false}});
+    const ch=sb.channel('atmos-remote-'+code,{config:{broadcast:{self:false}}});
+    const send=()=>{ if(window.__deck) ch.send({type:'broadcast',event:'state',payload:window.__deck.get()}); };
+    ch.on('broadcast',{event:'cmd'},({payload})=>{ const d=window.__deck; if(!d||!payload) return;
+      if(payload.a==='next') d.next(); else if(payload.a==='prev') d.prev(); else if(payload.a==='go') d.go(+payload.i); else if(payload.a==='hello'){ ov.classList.add('ok'); document.getElementById('rcState').textContent='Phone connected'; setTimeout(()=>ov.classList.remove('on'),900); }
+      send(); });
+    ch.subscribe(s=>{ if(s==='SUBSCRIBED') send(); });
+    addEventListener('deckstate',send);
+  }).catch(()=>{ document.getElementById('rcState').textContent='Could not reach the remote service'; });
+}
 </script>
 </body>
 </html>
