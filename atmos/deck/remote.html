@@ -147,6 +147,8 @@ async function join(code){
     // 'deck-remote-' is the shared channel for every deck; 'atmos-remote-' keeps the first Atmos deck working
     ['deck-remote-','atmos-remote-'].forEach(pre=>{
       const c=sb.channel(pre+code,{config:{broadcast:{self:false}}});
+      // a deck can hand over its own edited script (the Atmos deck sends the script page's edits)
+      c.on('broadcast',{event:'script'},({payload})=>{ if(payload&&P[payload.p]&&Array.isArray(payload.slides)&&payload.slides.length===P[payload.p].slides.length){ P[payload.p].slides=payload.slides; EDITS[payload.p]=payload.slides; try{localStorage.setItem('remoteEdits',JSON.stringify(EDITS));}catch(_){} if(!editing) render(); } });
       c.on('broadcast',{event:'state'},({payload})=>{ heard=true; $('dot').classList.add('on');
         const first=!deckP; deckP=payload.p||(pre==='atmos-remote-'?'atmos':pk);
         if(first&&P[deckP]&&deckP!==pk){ pk=deckP; try{localStorage.setItem('remoteProject',pk);}catch(_){} }   // the first word from the deck picks the script

@@ -746,7 +746,9 @@ document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('ifra
     const ch=sb.channel('atmos-remote-'+code,{config:{broadcast:{self:false}}});
     const send=()=>{ if(window.__deck) ch.send({type:'broadcast',event:'state',payload:window.__deck.get()}); };
     ch.on('broadcast',{event:'cmd'},({payload})=>{ const d=window.__deck; if(!d||!payload) return;
-      if(payload.a==='next') d.next(); else if(payload.a==='prev') d.prev(); else if(payload.a==='go') d.go(+payload.i); else if(payload.a==='hello'){ ov.classList.add('ok'); document.getElementById('rcState').textContent='Phone connected'; setTimeout(()=>ov.classList.remove('on'),900); }
+      if(payload.a==='next') d.next(); else if(payload.a==='prev') d.prev(); else if(payload.a==='go') d.go(+payload.i); else if(payload.a==='hello'){ ov.classList.add('ok'); document.getElementById('rcState').textContent='Phone connected'; setTimeout(()=>ov.classList.remove('on'),900);
+        // hand the phone the script as edited on the script page in this browser
+        try{ const ed=JSON.parse(localStorage.getItem('atmosScriptData')||'null'); if(Array.isArray(ed)) ch.send({type:'broadcast',event:'script',payload:{p:'atmos',slides:ed}}); }catch(_){} }
       send(); });
     ch.subscribe(s=>{ if(s==='SUBSCRIBED') send(); });
     addEventListener('deckstate',send);
