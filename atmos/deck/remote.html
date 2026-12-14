@@ -70,7 +70,6 @@ footer button:active{transform:scale(.98)}
   <p>Open the deck on the laptop, then tap it here.</p>
   <div class="decks" id="decks"></div>
   <p class="err" id="err"></p>
-  <div class="read" id="read"><p>Or just read a script</p></div>
 </section>
 <section class="app">
   <header><span class="dot" id="dot"></span><div class="hd" id="hd"><span class="prj" id="prj"></span><span class="row"><span class="pos" id="pos">–</span><span class="ttl" id="ttl"></span></span></div><button class="tmr" id="tmr">0:00</button></header>
@@ -151,8 +150,6 @@ async function join(code){
 }
 $('decks').innerHTML=Object.entries(P).map(([k,v])=>`<button data-p="${k}"><i>${v.code}</i><span>${v.name}<small>${v.course}</small></span></button>`).join('');
 $('decks').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const k=b.dataset.p; setProject(k); b.disabled=true; join(P[k].code).finally(()=>{ b.disabled=false; }); };
-$('read').insertAdjacentHTML('beforeend',Object.entries(P).map(([k,v])=>`<button data-p="${k}">${v.name}<small>${v.course}</small></button>`).join(''));
-$('read').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; setProject(b.dataset.p); st={i:0,k:0,n:S().length,steps:0}; document.body.classList.add('reading'); render(); keepAwake(); };
 
 </script>
 </body>
