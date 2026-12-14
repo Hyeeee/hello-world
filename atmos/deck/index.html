@@ -730,10 +730,9 @@ document.querySelectorAll('.vlive').forEach(vp=>{ const f=vp.querySelector('ifra
   if(f) new MutationObserver(()=>{ if(end.classList.contains('open')&&!f.src) f.src=f.dataset.src; }).observe(end,{attributes:true,attributeFilter:['class']}); }
 
 // phone remote: pair with a 4-digit code (press R), commands over Supabase realtime
-{ let code=null; try{ code=localStorage.getItem('atmosRoom'); }catch(_){}
-  if(!/^\d{4}$/.test(code||'')){ code=String(Math.floor(1000+Math.random()*9000)); try{ localStorage.setItem('atmosRoom',code); }catch(_){} }
+{ const code='1';   // each final deck has its own one-digit code: 1 Atmos, 2 Pottery, 3 stille, 4 Authenticity Works
   const ov=document.createElement('div'); ov.id='remoteCode';
-  ov.innerHTML=`<div><small>Phone remote</small><b>${code}</b><span>Open <u>${location.host}/deck/remote.html</u> on your phone and enter this code.</span><em id="rcState">Waiting for phone…</em></div>`;
+  ov.innerHTML=`<div><small>Phone remote</small><b>${code}</b><span>Open <u>${location.host}/deck/remote.html</u> on your phone and tap <b style="font:inherit;font-weight:700;letter-spacing:0;display:inline;margin:0">Atmos</b>.</span><em id="rcState">Waiting for phone…</em></div>`;
   document.body.appendChild(ov);
   const st=document.createElement('style'); st.textContent=`#remoteCode{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(23,40,77,.35);backdrop-filter:blur(6px)}#remoteCode.on{display:grid}#remoteCode>div{background:#fff;border-radius:28px;padding:40px 56px;text-align:center;color:#17284D;font-family:inherit;max-width:560px}#remoteCode small{display:block;font-size:16px;color:#7A86A1;letter-spacing:.04em}#remoteCode b{display:block;font-size:96px;font-weight:600;letter-spacing:.12em;margin:6px 0 10px}#remoteCode span{display:block;font-size:18px;color:#4B587A;line-height:1.5}#remoteCode em{display:block;margin-top:16px;font-style:normal;font-size:15px;color:#7A86A1}#remoteCode.ok em{color:#4F8A3C}`;
   document.head.appendChild(st);
