@@ -85,6 +85,7 @@ let resetArm=0; function confirmReset(){ if(Date.now()-resetArm<1500) return tru
 function cmd(a,i){ if(!ch) return; ch.send({type:'broadcast',event:'cmd',payload:{a,i}}); try{navigator.vibrate&&navigator.vibrate(12);}catch(_){} }
 $('next').onclick=()=>{ startTimer(); cmd('next'); };
 $('prev').onclick=()=>cmd('prev');
+$('dot').onclick=()=>{ if(confirm('Use a different code?')){ try{localStorage.removeItem('atmosRoom');}catch(_){} location.reload(); } };
 $('ttl').onclick=$('pos').onclick=()=>{ $('list').innerHTML=S.map((d,j)=>`<button data-i="${j}" class="${j===st.i?'now':''}"><span>${String(j+1).padStart(2,'0')}</span>${d.t}</button>`).join('')+'<button class="close">Close</button>'; $('list').classList.add('on'); };
 $('list').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.i) cmd('go',+b.dataset.i); $('list').classList.remove('on'); };
 async function keepAwake(){ try{ wake=await navigator.wakeLock.request('screen'); }catch(_){} }
@@ -105,7 +106,7 @@ async function join(code){
 }
 $('join').onclick=()=>{ const c=$('code').value.trim(); if(!/^\d{4}$/.test(c)) { $('err').textContent='Enter the 4-digit code from the deck.'; return; } join(c); };
 $('code').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,4); if(e.target.value.length===4) $('join').click(); });
-try{ const saved=localStorage.getItem('atmosRoom'); if(saved) $('code').value=saved; }catch(_){}
+try{ const saved=localStorage.getItem('atmosRoom'); if(/^\d{4}$/.test(saved||'')){ $('code').value=saved; join(saved); } }catch(_){}
 </script>
 </body>
 </html>
