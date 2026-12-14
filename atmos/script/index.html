@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmos · Presentation script</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quiet study sheet to glance at during a call
+   IDEA: a printed interview script with a margin index
+   PICTURE: the reading column itself, large clear answers
+   COLOUR and TYPE: white and near black, soft gray for the index, Inter
+   LAYOUT: sticky index on the left, one reading column; top row index on narrow windows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141416,#ececee);--mute:light-dark(#8a8a90,#7d7d84);--line:light-dark(#ececef,#26262a);--soft:light-dark(#f6f6f7,#1b1b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1080px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+nav{position:sticky;top:40px;align-self:start}
+nav a{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--mute);text-decoration:none;font-size:16px;line-height:1.35}
+nav a::before{content:"";width:12px;flex:none;border-top:1.5px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink)}
+nav a.on::before{border-color:var(--ink)}
+nav a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 40px;font-size:15px}
+section{padding-top:8px;margin-bottom:56px}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:600;margin:28px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.star p{margin-bottom:14px}
+.star b{display:inline-block;min-width:5.5em;font-weight:600}
+.fu{background:var(--soft);border-radius:12px;padding:6px 22px 14px;margin-top:20px}
+.fu h4{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 4px}
+.fu h3{font-size:16px;margin-top:16px}
+ol{padding-left:1.3em;margin:0}ol li{margin-bottom:10px;max-width:68ch}
+@media (max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding-top:0}
+  nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:18px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}
+  nav a{flex:none;padding:4px 0}
+  nav a::before{display:none}
+  nav a.on{text-decoration:underline;text-underline-offset:6px}
+  html{scroll-padding-top:64px}
+  h1{margin-top:24px}
+}
+
+h2{display:flex;align-items:baseline;gap:12px}
+h2 .no{font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+h2 .tm{margin-left:auto;font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+p{font-size:19px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="nav" aria-label="Slides">
+  <a href="#atmos">Atmos</a>
+  <a href="#demo">Live demo</a>
+  <a href="#v1">Version 1</a>
+  <a href="#v2">Version 2</a>
+  <a href="#how">How it works</a>
+  <a href="#saw">What I saw</a>
+  <a href="#limit">Limit + one thing you can try</a>
+  <a href="#ai">How I used AI</a>
+  <a href="#thanks">Thank you</a>
+</nav>
+<main>
+<h1>Atmos presentation script</h1>
+<p class="sub">Hello World final · Dec 14, 2026 · about 7 minutes</p>
+
+<section id="atmos">
+<h2><span class="no">01</span>Atmos<span class="tm">0:25</span></h2>
+<p>Hi, I&#x27;m Marin. I made a mood journaling app called Atmos.</p>
+<p>Since we check the weather every day, I thought, what if we also wrote down how we feel when we check it? That&#x27;s where Atmos came from.</p>
+<p>Let me show you the app first.</p>
+</section>
+
+<section id="demo">
+<h2><span class="no">02</span>Live demo<span class="tm">1:40</span></h2>
+<h3>01 Your garden</h3>
+<p>So when you open the app, you will see this garden. And this garden grows as you leave your mood every day. I will show you how it works.</p>
+<h3>02 Check in</h3>
+<p>First, you click the button and this modal pops up. Then you can pick your mood and write a line or two about it. When you save it, you get a new plant in your garden.</p>
+<h3>03 Look after it</h3>
+<p>And I added this feature where you can manage your garden by mowing the lawn, so there&#x27;s a small reason to come back. You can also collect petals by cleaning your garden, and spend them like money in the shop.</p>
+<h3>04 Days</h3>
+<p>And this is the calendar, so you can find a specific day and read what you wrote.</p>
+<h3>05 Neighbors</h3>
+<p>I also made this Neighbors section, so you can see and visit your friends and interact with others.</p>
+<h3>06 Visit</h3>
+<p>When you visit your friend&#x27;s garden, you can chat with them, send letters, and play in their garden, so we can stay in touch online.</p>
+</section>
+
+<section id="v1">
+<h2><span class="no">03</span>Version 1<span class="tm">0:45</span></h2>
+<p>This is version 1.</p>
+<p>Before the redesign, I focused on the weather first. So the live weather and the 3D globe take up most of the screen, and the mood check-in is on the side. You could pick a mood, write a short note, and see it as a dot on the globe.</p>
+<p>Many people did try it, but after you posted, there wasn&#x27;t much else to do. You could see other people&#x27;s moods, but I felt like there wasn&#x27;t much reason to come back.</p>
+</section>
+
+<section id="v2">
+<h2><span class="no">04</span>Version 2<span class="tm">0:40</span></h2>
+<p>So for version 2, I wanted to make something people would be more interested in and interact with more.</p>
+<p>As I mentioned, every time you check in, you get a new plant. The grass grows back, plants need water, and you can visit your friends.</p>
+<p>So even though the check-in part is small, just like in version 1, I gave people more reasons to come back, leave their mood every day, and interact with their friends.</p>
+</section>
+
+<section id="how">
+<h2><span class="no">05</span>How it works<span class="tm">0:45</span></h2>
+<p>This is how the app works.</p>
+<p>For the outside services, I used a weather service and a hosting service that connect to my browser. In the browser, I mostly used three.js for the 3D garden, and the sound is made in code too. And for the server, I used Supabase. It stores journal entries, friends and letters. It also handles sign-in with your Google account. It also lets you chat live with your friends, and you can see your friend in their garden in real time. And if you set your mood to private, only you can read your journal.</p>
+</section>
+
+<section id="saw">
+<h2><span class="no">06</span>What I saw<span class="tm">1:00</span></h2>
+<p>At the dry run, many classmates tried the app.</p>
+<p>They were really curious about the garden. They said it felt like a journal, but also like a mini game, and that it was cute. Bruno said it reminded him of Animal Crossing. That was my reference from the beginning, so I was happy he noticed it.</p>
+<p>I also got a few suggestions. They wanted clearer ideas for how each city should look. Fan suggested adding plants that actually grow in each city, and Bruno suggested making the menus simpler.</p>
+<p>So I decided to work on a guide for how each city should look, and to streamline the menus.</p>
+</section>
+
+<section id="limit">
+<h2><span class="no">07</span>Limit + one thing you can try<span class="tm">0:55</span></h2>
+<h3>Limit</h3>
+<p>My limit is that I haven&#x27;t tested it much on phones. And I think that matters, because when people journal, they usually use a notebook or their phone, something that&#x27;s easy to reach every day. I did try it on my phone, but I&#x27;m not sure yet if it works well enough there. So next, I want to test it more on phones, with other people.</p>
+<h3>One thing you can try</h3>
+<p>And if there&#x27;s one thing you can try in your own project, I&#x27;d say give people a small reason to come back every day, even if it&#x27;s something really small. In my first version, once you posted, there was nothing else to do. So in version 2, I added little things, like grass that grows back, plants that need water, and letters from friends. And I think even small things like that can make people want to open the app again.</p>
+</section>
+
+<section id="ai">
+<h2><span class="no">08</span>How I used AI<span class="tm">0:40</span></h2>
+<p>Lastly, I want to talk about how I used AI. On the left is what Claude did, and on the right is what I decided.</p>
+<p>So Claude wrote most of the code, like the 3D garden, the menus, sign-in, chat and the sound. It also set up the server with Supabase, tested the app, put it online, and even helped me make these slides.</p>
+<p>And my part was making the decisions. I decided to change it from a weather app to a journal with a garden. I picked Animal Crossing as the look I wanted. I decided what to cut, like fishing and the water around the island. And every time Claude made something, I looked at it and decided what to keep, change or drop.</p>
+</section>
+
+<section id="thanks">
+<h2><span class="no">09</span>Thank you<span class="tm">0:10</span></h2>
+<p>Thank you! Both versions are live, so you can try them on your phone. I&#x27;m happy to answer any questions.</p>
+</section>
+
+</main>
+</div>
+<script>
+{
+  const links=[...document.querySelectorAll('#nav a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const setOn=id=>links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  const pick=()=>{
+    let cur=secs[0].id;
+    for(const s of secs){if(s.getBoundingClientRect().top<160)cur=s.id}
+    if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4)cur=secs[secs.length-1].id;
+    setOn(cur);
+  };
+  window.addEventListener('scroll',pick,{passive:true});
+  window.addEventListener('resize',pick);
+  pick();
+}
+</script>
+</body>
+</html>
