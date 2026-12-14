@@ -53,6 +53,14 @@ h2{display:flex;align-items:baseline;gap:12px}
 h2 .no{font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 h2 .tm{margin-left:auto;font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 p{font-size:19px;line-height:1.7}
+
+.tools{position:fixed;right:max(16px,3vw);bottom:max(16px,3vw);display:flex;gap:8px;z-index:9}
+.tools button{font:500 15px/1 Inter,system-ui,sans-serif;padding:12px 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
+.tools button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools .msg{align-self:center;font-size:13px;color:var(--mute);padding:6px 10px;border-radius:99px;background:var(--bg)}.tools .msg:empty{display:none}
+body.editing main [contenteditable]{outline:1px dashed var(--mute);outline-offset:4px;border-radius:4px}
+body.editing main [contenteditable]:focus{outline:2px solid var(--ink)}
+.tools #reset{display:none}body.editing .tools #reset{display:inline-block}
 </style>
 </head>
 <body>
@@ -161,6 +169,26 @@ p{font-size:19px;line-height:1.7}
   window.addEventListener('scroll',pick,{passive:true});
   window.addEventListener('resize',pick);
   pick();
+}
+</script>
+<div class="tools"><span class="msg" id="msg"></span><button id="reset">Reset to original</button><button class="pri" id="edit">Edit script</button></div>
+<script>
+{
+  const KEY='atmosScriptText', DKEY='atmosScriptData';
+  const main=document.querySelector('main'); const els=()=>[...main.querySelectorAll('p:not(.sub),h3')]; const orig=els().map(e=>e.textContent);
+  const msg=t=>{ const m=document.getElementById('msg'); m.textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>m.textContent='',1800); };
+  const toData=()=>[...main.querySelectorAll('section')].map(sec=>{ const t=sec.querySelector('h2').childNodes[1].textContent.trim(), tm=sec.querySelector('.tm').textContent; const parts=[]; let cur=null;
+    sec.querySelectorAll('h3,p').forEach(el=>{ if(el.tagName==='H3'){ cur={h:el.textContent.trim(),p:[]}; parts.push(cur); } else { if(!cur){ cur={h:null,p:[]}; parts.push(cur); } const x=el.textContent.trim(); if(x) cur.p.push(x); } });
+    return {t,tm,parts}; });
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(els().map(e=>e.textContent))); localStorage.setItem(DKEY,JSON.stringify(toData())); msg('Saved'); }catch(_){ msg('Could not save'); } };
+  try{ const h=JSON.parse(localStorage.getItem(KEY)||'null'); const list=els(); if(Array.isArray(h)&&h.length===list.length) list.forEach((e,i)=>e.textContent=h[i]); }catch(_){}
+  const editable=on=>main.querySelectorAll('p:not(.sub),h3').forEach(el=>{ if(on) el.setAttribute('contenteditable','plaintext-only'); else el.removeAttribute('contenteditable'); });
+  const btn=document.getElementById('edit');
+  btn.onclick=()=>{ const on=!document.body.classList.contains('editing'); document.body.classList.toggle('editing',on); editable(on); btn.textContent=on?'Done':'Edit script'; if(!on){ save(); } else msg('Click any line to change it'); };
+  let t=0; main.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(save,500); });
+  main.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='H3'){ e.preventDefault(); e.target.blur(); } });
+  document.getElementById('reset').onclick=()=>{ if(!confirmReset()) return; els().forEach((e,i)=>e.textContent=orig[i]); try{ localStorage.removeItem(KEY); localStorage.removeItem(DKEY); }catch(_){} editable(true); msg('Back to the original'); };
+  let arm=0; const confirmReset=()=>{ if(Date.now()-arm<2500) return true; arm=Date.now(); msg('Tap again to reset'); return false; };
 }
 </script>
 </body>
